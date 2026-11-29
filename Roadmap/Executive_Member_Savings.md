@@ -79,7 +79,14 @@ undocumented API); (c) both, (a) first.
 
 ## Open
 
-- **Source (b), costco.ca's search API:** the one approved call (2026-11-28) was refused with *"400 Invalid search parameters provided to GRS"*. The likely cause is the empty `visitorId`: Costco's search is Google Retail Search, which requires one.
-  - The probe now sends a random `visitorId` with `personalizationEnabled: true`.
-  - It needs Maxim to run it, or to approve that exact call, before an adapter can be written against a real answer.
+- **Source (b), costco.ca's search API: probed 2026-11-29 (Maxim approved the run), not built.** What the probe established, from Canada:
+  - **The request shape that answers:** `POST https://gdx-api.costco.com/catalog/search/api/v1/search`, headers `client-identifier: 168287ea-…8ee7`, `client_id: CABC`, `locale: en-CA`, `searchResultProvider: GRS`.
+    - The body needs a random `visitorId`. The first call's 400 (2026-11-28) was the empty one.
+    - `warehouseId` must be written **`163-wh`**, not `163`. A bare number answers 200 with **0 results for every query**, even `soundbar`, which looks like "nothing found" rather than an error. An empty `warehouseId` with an empty `shipToState` is a 400 (*"Invalid request content"*).
+  - **"executive only" is read as a filter, not a text search:** the answer echoes `filterBy: attributes.pills: ANY("Executive Only")` and `pageCategories: ["pill > Executive Only"]`. At Abbotsford (163-wh) it returned **0 products**, whether sent as the query or as the explicit filter.
+  - **The search result carries no price and no Executive mark.** The Samsung soundbar (item 4000357885, variant 2336300) comes back with `marketing_statement: LIMITED TIME OFFER`, `promotional_statement: Price valid until 12/03/26` and `member_only: 0`. It has no `pills`, no `promotions` and no price fields. So the soundbar is **not** Executive-only in costco.ca's own search data, and Same-Day showing it to guests is consistent with that.
+  - **Conclusion:** today the search API gives a list of item ids at most (empty now), never a price or a saving amount. A reader would have to take its ids and price them through costco.ca's product page or the existing harvest. It cannot be proven until the "Executive Only" pill returns a product.
+    - **Recommendation:** build no adapter now. Add the pill read (one POST per province warehouse) as a cheap probe only when a booklet is live, and decide then.
+  - Probe scripts and answers (temporary): the session scratchpad, `probeExecSearch2.js` and `search-*.json`.
 - **Same-Day shows the soundbar's $50 off with no member mark** (above). If Same-Day lists the same saving, the merge rule makes it everyone's. Decide whether a saving costco.ca marks Executive-only should stay Executive-only even when Same-Day shows it to guests.
+  - 2026-11-29: costco.ca's search data does not mark the soundbar Executive-only (`member_only: 0`, no pill). The question stays open for a saving that costco.ca does mark Executive-only.
