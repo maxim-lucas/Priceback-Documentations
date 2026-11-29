@@ -54,6 +54,32 @@ Vantage point: the dev workstation, through `services/savings/httpFetch` (the ha
 live (cheap, public HTML, but empty between books); (b) costco.ca's search API for "executive only" (complete, but an
 undocumented API); (c) both, (a) first.
 
-## Next step
+**Decided (Maxim, 2026-11-28): (c) both.**
 
-Probe costco.ca for member-only offers from a Canadian vantage point (record the vantage point, Abercrombie lesson).
+## What shipped (2026-11-28, Priceback branch `feat/executive-membership-filters`)
+
+- **One rule:** `shared/membershipSavings.js` (`savingAppliesTo`, `parseMembership`), with its SQL twin `backend/lib/membershipSavingsSql.js`.
+  - An Executive-only saving (`flags.executiveOnly`) applies to an Executive member only.
+  - Gold Star and Business count as non-Executive.
+  - A read that names no membership (the admin desk) applies every saving.
+  - Tests: `membershipSavings.test.js` (pure) and `executiveSavingsDb.test.js` (SQL parity, writer, sweep).
+- **Source (a):** migration **0071** adds `costco_executive_offers`, a `costco_web` source reading `https://www.costco.ca/kirkland-signature-exec-coupons.html` with `config.executiveOnly`.
+  - Applied to prod and dev on 2026-11-28 with the ledger row (`created_at 1796500000000`, hash `48969ee7…0586`).
+  - Every saving it writes carries `executiveOnly: true`.
+  - Between booklets the page shows Costco's expired-offers banner (`<article id="EO-lp">`). The run then ends `sanity_skipped` with that reason and writes nothing.
+  - The live tile format is unproven until the next booklet goes up. The format-drift alarm (20 % of 5+ tiles unreadable) emails if it does not read.
+- **Merge rule (`savingsRepo`):** a saving stays Executive-only only while **every** source that read it says so. The same saving read for everyone (the coupon book, Same-Day) becomes everyone's.
+- **Sweep:** `savingDropRepo.findSavingDrops` offers an Executive-only saving to `users.costco_membership_type = 'executive'` only. This is the existing rule for Executive-only flyer prices (`priceDropRepo`), applied to savings.
+- **Screens:**
+  - **Warehouse prices, price history and Price Checker:** they read with `membership=` (the picked one, else the shopper's own, else Gold Star; `lib/shopperPricePlace.shopperMembership`).
+    - Executive-only savings are left out of a non-Executive price.
+    - An Executive price is marked **"Executive Members Only"** in green (`ExecutiveChip`, `prices.executiveOnly`).
+  - **Deals:** a Membership section in Filters, defaulting to the shopper's own. Older builds send none and still see every deal, with the chip.
+- **Old builds:** they send no `membership`. The price routes then use the shopper's stored type, so a Gold Star member no longer sees an Executive-only price as their own. Response fields are additive (`membership`, `executiveOnly`).
+
+## Open
+
+- **Source (b), costco.ca's search API:** the one approved call (2026-11-28) was refused with *"400 Invalid search parameters provided to GRS"*. The likely cause is the empty `visitorId`: Costco's search is Google Retail Search, which requires one.
+  - The probe now sends a random `visitorId` with `personalizationEnabled: true`.
+  - It needs Maxim to run it, or to approve that exact call, before an adapter can be written against a real answer.
+- **Same-Day shows the soundbar's $50 off with no member mark** (above). If Same-Day lists the same saving, the merge rule makes it everyone's. Decide whether a saving costco.ca marks Executive-only should stay Executive-only even when Same-Day shows it to guests.
