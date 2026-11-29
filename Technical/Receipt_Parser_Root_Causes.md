@@ -2761,11 +2761,9 @@ at the end of an item row), in the Costco parser only.
 | `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | KIBON 11.99 missing (−$11.99, −1 unit) | Open, desk repair |
 
 **Reconciliation of `r_1795902684598_oqqbn` (2026-11-28).** Paper: SOUS-TOTAL 989.67, TAXE 64.32, TOTAL 1053.99, RABAIS
-30.40, 56 items. Stored lines 971.68 (−17.99). RC-71 −11.99, RC-70 +4.00, and **−$10.00 still unexplained on one
-untaxed (food) line**: the GST check proves every F line right once RC-70 is applied, the item count is right once
-RC-71 is, so one non-taxed line is misread by exactly $10.00 (candidates: the weighted meats PTE SURLONGE 114.82 /
-OEIL DE ROND 63.01, or BOLOGNA 8.49). Needs the photo on the desk; no price history pins it. Add the root cause
-here once found.
+30.40, 56 items. Stored lines 971.68 (−17.99). Closed to the cent from the photo (R2, 2026-11-28): RC-71 −11.99, RC-70 +4.00, and **BISC SABLÉS 1855174 printed 15,99, stored 5.99 (−$10.00)**: the shopper's red-pen note ("печенья") runs into the leading "1" of the price, so the digit was lost. That is the RC-59 family (a pen is noise) on the price column, not the name: case added below. 971.68 + 11.99 − 4.00 + 10.00 = 989.67, the printed SOUS-TOTAL. Repair on the desk: add KIBON 1954199 11.99; BFG 14" 2120014 to 11.99 (was 15.99, coupon 4.00); BISC SABLÉS to 15.99.
+
+**RC-59 case (pen over a price digit):** `r_1795902684598_oqqbn`, Vaudreuil #1213, 2026-11-22, BISC SABLÉS 15.99 read 5.99. Proposed: a price whose leading digit touches handwriting is checked against the item's known price at that warehouse (the missed-quantity check's lookup) before balancing gives up. Open.
 
 ---
 

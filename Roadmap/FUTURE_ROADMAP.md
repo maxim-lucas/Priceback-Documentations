@@ -292,7 +292,8 @@ release notes.
   non-amount letters after MULTIPLE in the denoise step. Would have closed $4.00 of `r_1795902684598_oqqbn`.
 - **RC-71:** a price glued to a leading tax flag (`P11.99`) drops the line. Split the flag off in the denoise step.
   Would have closed $11.99 and the missing unit.
-- The remaining $10.00 on the same receipt needs the photo; its root cause goes in RC-71's reconciliation note.
+- RC-59 on a price: the shopper's pen touching the leading "1" of 15,99 (BISC SABLÉS) read 5.99, the last $10.00. A price that
+fails to balance is checked against the item's known price at that warehouse before flagging.
 
 ## Mailbox imports and the waiting queue (shipped 2026-11-28, hotfix)
 
