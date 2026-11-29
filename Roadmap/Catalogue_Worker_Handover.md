@@ -88,9 +88,20 @@ from 2026-11-29 → 30; the API's `*/10` cron is the rollback only (flag off: th
 backend, Supabase's own included: 18 on prod at 14:00). The app connects through the **session pooler** (5432), whose **pool_size is 15**:
 on dev, 12 extra clients got in and the 13th got `EMAXCONNSESSION … max clients are limited to pool_size: 15`. So the app's real ceiling is
 still 15, shared by the API's pool (5, ×2 during a deploy's overlap) and the worker's (`DB_POOL_MAX=5`: the lock's connection, up to 3 shard
-sessions, the tick). The worker runs only at night, when nothing deploys, so the overlap never meets it. **To use the 60:** raise the
-pooler's Pool Size in Supabase (Database → Settings → Connection pooling; prod and dev each), e.g. to 40, re-measure with the 25-client
-probe, then raise `DB_POOL_MAX` (API 10, worker 6–8) and `CATALOG_NIGHT_WORKERS` past 3. Not done: it is Maxim's Supabase setting.
+sessions, the tick). The worker runs only at night, when nothing deploys, so the overlap never meets it. 
+
+**Prod pooler raised to 48 (Maxim, 2026-11-29 ~14:30 Toronto; dev stays 15).** Re-measured: on prod, 30 extra clients opened with none
+refused (39 client backends at the peak, held 0.3 s; not pushed to 48 so shoppers were never crowded out); on dev, still 12 then
+`pool_size: 15`. Adjusted as Railway variables (not code, so dev and CI keep 5 and 3): **API `DB_POOL_MAX=10`, worker `DB_POOL_MAX=8`**.
+Worst case 2 × 10 (a deploy's overlap) + 8 = **28 of 48**. Comments and the config description: Priceback #805 (`e4293760`).
+`CATALOG_NIGHT_WORKERS` stays 2: it is Same-Day's tolerance, not the database's. It goes to 3 after a clean night (0 blocks, §5.3 of
+`Parallel_Catalogue_Harvest.md`).
+
+**"Max client connections 200" (Supabase settings, fixed by the Nano compute) is not a limit on shoppers.** Phones never connect to
+the database; they call the API over HTTPS. Only the API (10) and the worker (8) are database clients. A request borrows one of the API's
+connections for a few milliseconds, so 10 connections serve hundreds of requests a second. The 200 caps the processes connected to the
+pooler at once (we use at most 18); in session mode the binding number is the pool size (48). If the shopper load ever needs more, the
+levers are a bigger API pool (up to ~20 under 48), then a bigger compute (more `max_connections`), never one connection per shopper.
 
 **Surveillance:** two checks scheduled from the Claude session (session-only: they fire only while that session stays open): 23:17 Toronto
 on 2026-11-29 (the worker started, holds the lock, the API did not run) and 07:23 every morning until 2026-12-06 (the night's
