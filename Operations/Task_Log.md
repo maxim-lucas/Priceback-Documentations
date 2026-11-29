@@ -13331,3 +13331,14 @@ drop.
   (same with and without these PRs; test untouched since #621; not the Black Friday period: dev has no policy periods).
 - **Next session:** `Roadmap/Catalogue_Worker_Handover.md` (turn Option A on for a week first), then the savings / sweep workers (§5.5 cost).
   Always run DB suites as `node --env-file=.env --env-file=test.env --test --test-concurrency=1 …` (what run-suite does).
+
+## 2026-11-29 — catalogue worker: the cross-process lock and `workers/catalog.js` (Priceback `feat/catalogue-worker-lock`)
+
+- **Branch model check:** `main-test-features` is fully inside `main` (#792, rule #793, tag `archive/main-test-features-2026-11-28`); work is off `main` only.
+- **Prod state read:** `CATALOG_NIGHT_ENABLED`, `SAVING_DEEPER_ON_DISCOUNTED_LINES`, `SAVING_DEEPER_AFTER_CLAIM` all still `false`, so Option A's week has not started.
+- **Built (handover steps 1–5):** `lib/harvestLock` (a session advisory lock, read through `pg_locks`; tested on the 5432 pooler, so no table needed),
+  `nightCatalog.run` takes it (fails closed), `server.js` `_nightBusy` / `_nightHold` read it (every 30 s, night window only), `CATALOG_NIGHT_IN_WORKER`
+  (off) stops the API's night cron, `workers/catalog.js` (exits 0 when there is nothing to do, 1 on a throw), `lib/alertMailer` (one alert sender).
+  Tests: `harvestLock`, `harvestLockDb`, `catalogWorker`, `nightCatalog` (73 pass with the alert suites).
+- **Owed:** Maxim turns Option A on for a week; then the Railway service (`node workers/catalog.js`, cron `0 3,4 * * *`, 512 MB, no domain),
+  confirmed with him before anything is billed; then `CATALOG_NIGHT_IN_WORKER` after the worker's first good night.

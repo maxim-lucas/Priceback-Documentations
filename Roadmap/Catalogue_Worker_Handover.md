@@ -10,6 +10,29 @@ and the cost estimate: `Roadmap/Parallel_Catalogue_Harvest.md` §5 (window, hold
 - **Turn Option A on first, for at least one week**, and read `catalog_runs` every morning (did every province finish? any `blocked`?) and
   `railway usage` (the bill delta). The worker move is worth it only after A proves the shards.
 
+## Progress (2026-11-29)
+- **Steps 1–5 are coded** (Priceback PR `feat/catalogue-worker-lock`): `lib/harvestLock.js`, the API reading it (`_nightBusy`),
+  `workers/catalog.js`, `CATALOG_NIGHT_IN_WORKER` (off), tests. Nothing changes in prod while `CATALOG_NIGHT_ENABLED` is off.
+- **Option A has not started its week:** prod `CATALOG_NIGHT_ENABLED` was still `false` on 2026-11-29. Steps 6–8 wait for that week.
+- **The pooler question is answered (measured 2026-11-29, dev, `aws-1-ca-central-1.pooler.supabase.com:5432`):** a session advisory
+  lock taken on one client is seen `granted` in `pg_locks` from the pool, a second `pg_try_advisory_lock` is refused, the lock is still
+  held 5 s later and is free after release. So no `harvest_locks` table is needed. `isHeld` reads `pg_locks` and never takes the lock
+  (a reader can never make the real run's acquire fail). The holder pings its own connection every 4 min so an idle pooler session is
+  not cut. `tests/harvestLockDb.test.js` keeps proving it on a test key.
+- **What was decided along the way:**
+  - The lock **fails closed** for the harvest: a lock that cannot even be tried skips the night (`lock_unavailable`). It never risks
+    two runs. (The suite's `runLock` fails open; that is a different trade.)
+  - The API reads the lock **every 30 s, only while it can matter**: `CATALOG_NIGHT_ENABLED` on and inside the night window, or the
+    last reading said held. That is ~960 `pg_locks` reads a night and none by day. An unreadable answer keeps the last one, so a
+    blip never lifts a hold.
+  - **The worker ignores `CATALOG_NIGHT_IN_WORKER`.** It runs whenever `CATALOG_NIGHT_ENABLED` is on, so its first night can be
+    watched while the API still runs too; the lock lets only one of them through. The switch only stops the API's own cron.
+  - The worker obeys `lib/schedulerGate` like every scheduled job: non-production exits 0 (`scheduler_off:not_production`).
+  - The alert email moved to `lib/alertMailer.js` (one definition); `server.js`'s `sendBudgetAlert` is now a wrapper that keeps the
+    Resend counter for `/health`.
+  - **Railway schedule:** `0 3,4 * * *` (both DST offsets). The off-hour start exits on the window, and a second start inside the
+    window finds the lock held. Coverage now measures `workers/**`.
+
 ## Goal
 The API process serves shoppers only. The catalogue night run moves to a separate Railway service that starts at 23:00 Toronto, runs, and
 exits, so it is billed only while it runs (estimate ~$1/month, §5.5). Then the savings harvest, then the sweep, one at a time.
