@@ -2742,7 +2742,7 @@ widening the flag class. Prove on the corpus.
 
 | Receipt | Warehouse | Purchase | Effect | Status |
 |---|---|---|---|---|
-| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | BFG 14" 15.99 instead of 11.99 (+$4.00) | Open, desk repair |
+| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | BFG 14" 15.99 instead of 11.99 (+$4.00) | Repaired 2026-11-28 by SQL (`2026-11-28-oqqbn.sql`); parser fix open |
 
 ## RC-71 · An item row whose price is glued to a leading tax flag (`P11.99`) is dropped (open, 2026-11-28)
 
@@ -2758,10 +2758,10 @@ at the end of an item row), in the Costco parser only.
 
 | Receipt | Warehouse | Purchase | Effect | Status |
 |---|---|---|---|---|
-| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | KIBON 11.99 missing (−$11.99, −1 unit) | Open, desk repair |
+| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | KIBON 11.99 missing (−$11.99, −1 unit) | Repaired 2026-11-28 by SQL (`2026-11-28-oqqbn.sql`); parser fix open |
 
 **Reconciliation of `r_1795902684598_oqqbn` (2026-11-28).** Paper: SOUS-TOTAL 989.67, TAXE 64.32, TOTAL 1053.99, RABAIS
-30.40, 56 items. Stored lines 971.68 (−17.99). Closed to the cent from the photo (R2, 2026-11-28): RC-71 −11.99, RC-70 +4.00, and **BISC SABLÉS 1855174 printed 15,99, stored 5.99 (−$10.00)**: the shopper's red-pen note ("печенья") runs into the leading "1" of the price, so the digit was lost. That is the RC-59 family (a pen is noise) on the price column, not the name: case added below. 971.68 + 11.99 − 4.00 + 10.00 = 989.67, the printed SOUS-TOTAL. Repair on the desk: add KIBON 1954199 11.99; BFG 14" 2120014 to 11.99 (was 15.99, coupon 4.00); BISC SABLÉS to 15.99.
+30.40, 56 items. Stored lines 971.68 (−17.99). Closed to the cent from the photo (R2, 2026-11-28): RC-71 −11.99, RC-70 +4.00, and **BISC SABLÉS 1855174 printed 15,99, stored 5.99 (−$10.00)**: the shopper's red-pen note ("печенья") runs into the leading "1" of the price, so the digit was lost. That is the RC-59 family (a pen is noise) on the price column, not the name: case added below. 971.68 + 11.99 − 4.00 + 10.00 = 989.67, the printed SOUS-TOTAL. Repaired 2026-11-28 by SQL (`backend/data/bad-scan-repairs/2026-11-28-oqqbn.sql`), closes to 1053.99, 56 units; the BFG queue row (the coupon already received, read as a drop) rejected. Was: add KIBON 1954199 11.99; BFG 14" 2120014 to 11.99 (was 15.99, coupon 4.00); BISC SABLÉS to 15.99.
 
 **RC-59 case (pen over a price digit):** `r_1795902684598_oqqbn`, Vaudreuil #1213, 2026-11-22, BISC SABLÉS 15.99 read 5.99. Proposed: a price whose leading digit touches handwriting is checked against the item's known price at that warehouse (the missed-quantity check's lookup) before balancing gives up. Open.
 
