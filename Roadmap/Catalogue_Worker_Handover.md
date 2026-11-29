@@ -54,7 +54,7 @@ Estimate: worker ~0.3 GB × ~8 h a night ≈ **$1.00 / month** (≈ $0.03 a nigh
 | source | `maxim-lucas/Priceback`, `main`, root `/backend`, watch paths `/backend/**` |
 | start | `node workers/catalog.js` (no `npm start`: `backend/shared` is committed, the prestart sync is not needed) |
 | cron | `0 3,4 * * *` UTC, restart policy `NEVER`, no healthcheck, no public domain, us-east4 × 1 |
-| variables | **references** to the API's (`${{Priceback.X}}`), never copies: `DATABASE_URL`, `USE_DB`, `NODE_ENV`, `ALERT_EMAIL`, `ALERT_FROM`, `RESEND_API_KEY`, `OBJECT_STORE`, `R2_*`; plus `DB_POOL_MAX=3` (the 15-connection session pooler is shared). A rotated secret on the API reaches the worker by itself. |
+| variables | **references** to the API's (`${{Priceback.X}}`), never copies: `DATABASE_URL`, `USE_DB`, `NODE_ENV`, `ALERT_EMAIL`, `ALERT_FROM`, `RESEND_API_KEY`, `OBJECT_STORE`, `R2_*`; plus `DB_POOL_MAX=5` (3 at creation, 5 the same day: the session pooler's 15 is shared with the API's 5). A rotated secret on the API reaches the worker by itself. |
 
 **Proof:** first deploy `dbeea953` SUCCESS (13:46 Toronto); one run triggered by hand at ~13:50 Toronto logged
 `[catalog:worker] outside_window` and the container stopped (exit 0). The DB, the lock and the night run itself are proven only by
@@ -72,18 +72,29 @@ the first night.
 - **New services cannot use config-as-code** (`railway.json`), so the worker never reads `backend/railway.json` (which would start
   `server.js` with a healthcheck). Its settings live on the service.
 
-**🔴 Open for Maxim: the API's `backend/railway.json` is being retired by Railway.** Railway's docs disagree on the date (the IaC guide:
-files "stop being read on December 1, 2026"; the config-as-code page: existing files work "until 2027-01-01"). The API's own service
-settings today: no start command (falls back to `npm start`, fine), **no healthcheck**, and **multi-region = asia-southeast1 × 1**. The file
-is what pins it to **us-east4** with `/health` and 10 retries. If the file stops being read, the next deploy may move the API to Southeast
-Asia (every query crosses the Pacific to ca-central-1) without a healthcheck. Fix: copy the file's values into the API's service settings
-(us-east4 × 1, asia null, healthcheck `/health` 30 s, ON_FAILURE × 10). It is a production config change and may redeploy the API, so it
-waits for Maxim's go, and happens in the day (not 23:00–07:00).
+**Done (Maxim's go, 2026-11-29 ~14:15 Toronto): the API no longer depends on `backend/railway.json`.** Railway is retiring config-as-code
+and its docs disagree on the date (the IaC guide: files "stop being read on December 1, 2026"; the config-as-code page: "until
+2027-01-01"). The API's own service settings had no healthcheck and **multi-region = asia-southeast1 × 1**; only the file pinned it to
+us-east4. Copied into the service settings by `serviceInstanceUpdate`: start `node server.js`, healthcheck `/health` 30 s, ON_FAILURE × 10,
+us-east4 × 1, asia null. No redeploy was triggered (same deployment `2be8e7f5`). The file stays in the repo until Railway stops reading it;
+when it is removed, nothing changes.
 
-**First night (2026-11-29 → 30):** while `CATALOG_NIGHT_IN_WORKER` is off, the API's `*/10` cron fires at 23:00:00 and the worker's
-container needs seconds to start, so the API will most likely take the lock and the worker will log `held_elsewhere` and exit. That
-proves the worker's boot, config and lock read, not the run. To have the worker run the night, flip `CATALOG_NIGHT_IN_WORKER` on before
-23:00 (Maxim's call). Rollback either way: the flag off (the API's cron takes the night within 10 min) and pause the worker's cron.
+**`CATALOG_NIGHT_IN_WORKER` is on, for good (Maxim, 2026-11-29: *"make the catalogue night in worker set on always from now on"*).** Prod row
+set at 19:21 UTC; the code default is `true` since Priceback #804 (`7aa53819`), so a missing row keeps it on. The worker runs the night
+from 2026-11-29 → 30; the API's `*/10` cron is the rollback only (flag off: the API takes the night within 10 min; pause the worker's cron).
+
+**Database connections: 60 is Postgres, 15 is the pooler (measured 2026-11-29).** `max_connections` = 60 on dev and prod
+(`SUPABASE_MAX_CONNECTIONS` set to 60 in the prod row and the default; `/health` compares it to `pg_stat_activity`, which counts every
+backend, Supabase's own included: 18 on prod at 14:00). The app connects through the **session pooler** (5432), whose **pool_size is 15**:
+on dev, 12 extra clients got in and the 13th got `EMAXCONNSESSION … max clients are limited to pool_size: 15`. So the app's real ceiling is
+still 15, shared by the API's pool (5, ×2 during a deploy's overlap) and the worker's (`DB_POOL_MAX=5`: the lock's connection, up to 3 shard
+sessions, the tick). The worker runs only at night, when nothing deploys, so the overlap never meets it. **To use the 60:** raise the
+pooler's Pool Size in Supabase (Database → Settings → Connection pooling; prod and dev each), e.g. to 40, re-measure with the 25-client
+probe, then raise `DB_POOL_MAX` (API 10, worker 6–8) and `CATALOG_NIGHT_WORKERS` past 3. Not done: it is Maxim's Supabase setting.
+
+**Surveillance:** two checks scheduled from the Claude session (session-only: they fire only while that session stays open): 23:17 Toronto
+on 2026-11-29 (the worker started, holds the lock, the API did not run) and 07:23 every morning until 2026-12-06 (the night's
+`catalog_runs`, the worker's logs and memory, the API's memory, `railway usage`, a row in the table below).
 
 ## Option A trial: the nights
 `CATALOG_NIGHT_ENABLED` was turned on in prod on 2026-11-29 at 02:02 Toronto (Maxim). Read `catalog_runs` each morning: did every shard
