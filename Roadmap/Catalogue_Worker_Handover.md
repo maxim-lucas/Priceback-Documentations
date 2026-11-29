@@ -33,6 +33,20 @@ and the cost estimate: `Roadmap/Parallel_Catalogue_Harvest.md` §5 (window, hold
   - **Railway schedule:** `0 3,4 * * *` (both DST offsets). The off-hour start exits on the window, and a second start inside the
     window finds the lock held. Coverage now measures `workers/**`.
 
+## Option A trial: the nights
+`CATALOG_NIGHT_ENABLED` was turned on in prod on 2026-11-29 at 02:02 Toronto (Maxim). Read `catalog_runs` each morning: did every shard
+finish, any `blocked`, and did the held jobs replay at 07:05?
+
+| Night | Start → end | Weekly sources (the tick) | Shards | Held jobs | Notes |
+|---|---|---|---|---|---|
+| 1 (11-28 → 29) | 02:10 → 07:04 (294 min, ok) | BC Same-Day weekly success (72 min, a retry), costco.ca + BC web success | QC success (22 wh, 176 min); ON partial (27 wh, stopped before 1263); BC fill partial (7 wh, from 06:24) | Priority + price sweep held, both replayed 07:05; lock free after | Started at 02:10 (switch flipped then). The Same-Day Costco weekly (00:35) was killed by the 01:51 deploy (#801), abandoned at 07:35 by the tick. **Bug found: a shard a deploy killed was skipped forever** (shards are `enabled = false`, so the tick never abandoned their rows) → Priceback #802. |
+
+**What a full night should do:** 23:00 start; ON (~330 min) and QC (~180 min) first, the other 9 shards after QC on the second
+session. Oldest good run first, so ON (partial on night 1) leads night 2.
+
+**Do not deploy between 23:00 and 07:00.** A deploy kills the night run. #802 makes the next start (≤ 10 min later) abandon and re-read
+the killed shard; its warehouses already saved stay saved, but the shard reads from the start again. Merge night-time PRs after 07:00 (and after the 08:05 savings run).
+
 ## Goal
 The API process serves shoppers only. The catalogue night run moves to a separate Railway service that starts at 23:00 Toronto, runs, and
 exits, so it is billed only while it runs (estimate ~$1/month, §5.5). Then the savings harvest, then the sweep, one at a time.

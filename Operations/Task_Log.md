@@ -13342,3 +13342,6 @@ drop.
   Tests: `harvestLock`, `harvestLockDb`, `catalogWorker`, `nightCatalog` (73 pass with the alert suites).
 - **Owed:** Maxim turns Option A on for a week; then the Railway service (`node workers/catalog.js`, cron `0 3,4 * * *`, 512 MB, no domain),
   confirmed with him before anything is billed; then `CATALOG_NIGHT_IN_WORKER` after the worker's first good night.
+- **Night 1 of the trial (2026-11-29, switch on at 02:02):** ran 02:10 → 07:04 with no error. QC finished (22 warehouses), ON partial (27, stopped
+  before 1263, it leads night 2), BC fill partial (7). Sweeps were held, then replayed at 07:05; the lock was free after. Bug found and fixed:
+  a shard a deploy killed was skipped forever (Priceback #802, merged after 07:00 because a deploy kills the night run).
