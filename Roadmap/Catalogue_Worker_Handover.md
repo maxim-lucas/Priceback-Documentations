@@ -11,7 +11,7 @@ and the cost estimate: `Roadmap/Parallel_Catalogue_Harvest.md` §5 (window, hold
   `railway usage` (the bill delta). The worker move is worth it only after A proves the shards.
 
 ## Progress (2026-11-29)
-- **Steps 1–5 are coded** (Priceback PR `feat/catalogue-worker-lock`): `lib/harvestLock.js`, the API reading it (`_nightBusy`),
+- **Steps 1–5 are coded and merged** (Priceback #800). **Step 6 is done** (the Railway service, below, 2026-11-29): `lib/harvestLock.js`, the API reading it (`_nightBusy`),
   `workers/catalog.js`, `CATALOG_NIGHT_IN_WORKER` (off), tests. Nothing changes in prod while `CATALOG_NIGHT_ENABLED` is off.
 - **Option A has not started its week:** prod `CATALOG_NIGHT_ENABLED` was still `false` on 2026-11-29. Steps 6–8 wait for that week.
 - **The pooler question is answered (measured 2026-11-29, dev, `aws-1-ca-central-1.pooler.supabase.com:5432`):** a session advisory
@@ -32,6 +32,58 @@ and the cost estimate: `Roadmap/Parallel_Catalogue_Harvest.md` §5 (window, hold
     Resend counter for `/health`.
   - **Railway schedule:** `0 3,4 * * *` (both DST offsets). The off-hour start exits on the window, and a second start inside the
     window finds the lock held. Coverage now measures `workers/**`.
+
+## Step 6 done: the worker service exists (2026-11-29, Maxim: *"if we have some buffer in the 5$ cap i would prefer we implement the 2nd worker now"*)
+
+**The budget, measured 2026-11-29 ~13:40 Toronto (`railway usage --json`):** the billing period is **Nov 8 → Dec 8** (20:42 UTC),
+not the calendar month. Used $2.52 (memory $2.15, egress $0.32, CPU $0.05), Railway's estimate $3.64, hard limit $10, no soft limit.
+Room under $5: **~$1.36**.
+
+**What the harvest costs in memory (`railway metrics --memory`, API service):** day before the trial (11-28 12:00 → 11-29 06:00 UTC)
+avg 190 MB / max 432 MB; during night 1 inside the API (07:10 → 12:05 UTC) avg **417 MB** / max 587 MB; the API then stayed high
+(last 6 h at 13:40 Toronto: avg 291 MB, max 1018 MB, 874 MB at the time of reading). So the harvest adds ~230 MB while it runs, and
+the API process does not give all of it back afterwards. Moved to the worker, that memory is billed only while the worker runs.
+Estimate: worker ~0.3 GB × ~8 h a night ≈ **$1.00 / month** (≈ $0.03 a night), about **$0.30 for the 9 nights left in this period**
+→ this period ≈ $3.95. Re-read `railway usage` after a week (step 7).
+
+**The service** (project Priceback-App, environment production):
+
+| Setting | Value |
+|---|---|
+| name / id | `priceback-catalog-worker` / `79015cdd-1f6b-4b90-8fe9-6a76e467eee3` (instance `17ddcf96-…`) |
+| source | `maxim-lucas/Priceback`, `main`, root `/backend`, watch paths `/backend/**` |
+| start | `node workers/catalog.js` (no `npm start`: `backend/shared` is committed, the prestart sync is not needed) |
+| cron | `0 3,4 * * *` UTC, restart policy `NEVER`, no healthcheck, no public domain, us-east4 × 1 |
+| variables | **references** to the API's (`${{Priceback.X}}`), never copies: `DATABASE_URL`, `USE_DB`, `NODE_ENV`, `ALERT_EMAIL`, `ALERT_FROM`, `RESEND_API_KEY`, `OBJECT_STORE`, `R2_*`; plus `DB_POOL_MAX=3` (the 15-connection session pooler is shared). A rotated secret on the API reaches the worker by itself. |
+
+**Proof:** first deploy `dbeea953` SUCCESS (13:46 Toronto); one run triggered by hand at ~13:50 Toronto logged
+`[catalog:worker] outside_window` and the container stopped (exit 0). The DB, the lock and the night run itself are proven only by
+the first night.
+
+**How it was set up (traps):**
+- **Create the service empty, configure it, connect the repo last.** A service connected first deploys with Railpack's default
+  (`npm start` = `node server.js`) and would have run a second API on production with every cron on (`RAILWAY_ENVIRONMENT_NAME` is
+  `production`).
+- **`railway environment edit --service-config <svc> <path> <value>` (CLI 5.26.0) answered "No changes to apply" for every key**,
+  with the name or the id, staged or not, from Bash or PowerShell. Railway's GraphQL API did it (`https://backboard.railway.com/graphql/v2`,
+  the CLI's own token from `~/.railway/config.json`): `serviceInstanceUpdate(serviceId, environmentId, input: { rootDirectory,
+  startCommand, cronSchedule, restartPolicyType, watchPatterns, multiRegionConfig })`, `variableCollectionUpsert({ …, skipDeploys: true })`,
+  then `railway service source connect`. A manual run: `deploymentInstanceExecutionCreate(input: { serviceInstanceId })`.
+- **New services cannot use config-as-code** (`railway.json`), so the worker never reads `backend/railway.json` (which would start
+  `server.js` with a healthcheck). Its settings live on the service.
+
+**🔴 Open for Maxim: the API's `backend/railway.json` is being retired by Railway.** Railway's docs disagree on the date (the IaC guide:
+files "stop being read on December 1, 2026"; the config-as-code page: existing files work "until 2027-01-01"). The API's own service
+settings today: no start command (falls back to `npm start`, fine), **no healthcheck**, and **multi-region = asia-southeast1 × 1**. The file
+is what pins it to **us-east4** with `/health` and 10 retries. If the file stops being read, the next deploy may move the API to Southeast
+Asia (every query crosses the Pacific to ca-central-1) without a healthcheck. Fix: copy the file's values into the API's service settings
+(us-east4 × 1, asia null, healthcheck `/health` 30 s, ON_FAILURE × 10). It is a production config change and may redeploy the API, so it
+waits for Maxim's go, and happens in the day (not 23:00–07:00).
+
+**First night (2026-11-29 → 30):** while `CATALOG_NIGHT_IN_WORKER` is off, the API's `*/10` cron fires at 23:00:00 and the worker's
+container needs seconds to start, so the API will most likely take the lock and the worker will log `held_elsewhere` and exit. That
+proves the worker's boot, config and lock read, not the run. To have the worker run the night, flip `CATALOG_NIGHT_IN_WORKER` on before
+23:00 (Maxim's call). Rollback either way: the flag off (the API's cron takes the night within 10 min) and pause the worker's cron.
 
 ## Option A trial: the nights
 `CATALOG_NIGHT_ENABLED` was turned on in prod on 2026-11-29 at 02:02 Toronto (Maxim). Read `catalog_runs` each morning: did every shard
