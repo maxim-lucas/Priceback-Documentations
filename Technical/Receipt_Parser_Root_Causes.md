@@ -2715,7 +2715,7 @@ filled); a number printed with a dot or comma before 3 digits is read whole (a p
 answer line with no number takes the stored line's number when exactly one stored line has its amount and quantity
 (`keepStoredItemNumbers`). An invented number is still refused. Tests: `backend/tests/receiptAutoFixSkuRead.test.js`.
 
-## RC-70 · A `/MULTIPLE` coupon row with trailing noise is dropped (open, 2026-11-28)
+## RC-70 · A `/MULTIPLE` coupon row with trailing noise is dropped (fixed, Priceback #799, 2026-11-29)
 
 **Printed shape.** Vaudreuil #1213 (the RC-1 warehouse), Quebec, 10-digit coupon number, then OCR/pen noise after the
 word, with the amount streamed two rows lower:
@@ -2740,11 +2740,13 @@ sum to $437.11 and 5% = $21.86, the printed T.P.S. to the cent.
 (strip trailing non-amount letters after `MULTIPLE` before the rule, the RC-59 pen-is-noise principle) rather than
 widening the flag class. Prove on the corpus.
 
+**Fix (Priceback #799, 2026-11-29).** `dropNoiseAfterMultipleCoupon` (`src/services/costcoReceiptParser.js`), at the head of the warehouse preprocess: 1–6 letters right after the `MULTIPLE` keyword go when the row then ends or goes on to a signed amount. The geometry row was `9999999999 / MULTIPLE AADE 4,00 - FP` (noise between the keyword and the amount), so both shapes are covered; a flag after an amount (`/ MULTIPLE 5.50 A`) stays. The flag class was not widened.
+
 | Receipt | Warehouse | Purchase | Effect | Status |
 |---|---|---|---|---|
-| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | BFG 14" 15.99 instead of 11.99 (+$4.00) | Repaired 2026-11-28 by SQL (`2026-11-28-oqqbn.sql`); parser fix open |
+| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | BFG 14" 15.99 instead of 11.99 (+$4.00) | Repaired 2026-11-28 by SQL (`2026-11-28-oqqbn.sql`); covered by #799 |
 
-## RC-71 · An item row whose price is glued to a leading tax flag (`P11.99`) is dropped (open, 2026-11-28)
+## RC-71 · An item row whose price is glued to a leading tax flag (`P11.99`) is dropped (fixed, Priceback #799, 2026-11-29)
 
 **Printed shape.** `1954199 KIBON 1.5KG P11.99`: Quebec's `P` (T.V.Q. only) read in front of the price, no space.
 
@@ -2756,14 +2758,16 @@ the paper's `Nombre d'art. 56`). The price is confirmed by Kibon 1954199 at 11.9
 reader's merge. **Proposed fix:** the denoise step splits a lone leading flag letter off a price (`[FPN]?(\d+\.\d{2})`
 at the end of an item row), in the Costco parser only.
 
+**Fix (Priceback #799, 2026-11-29).** `splitPriceGluedToName` (same file, same place): on a row that opens with an item number and has no slash, a two-decimal amount touching a letter at the end is split off (`P11.99` → `P 11.99`, `PAN11.99`, `nee15.99`). The three captures read the flag differently (`PA`, `P`, `PAN`), so the split is on any letter, not a flag list. Proof: 778 captures (committed corpus + 591 local prod captures) parsed before and after; only the three oqqbn captures moved; closing receipts 356 → 356. The reader-2 replay is no longer owed: the shopper's capture (c1315) reproduces the drop in the parser alone.
+
 | Receipt | Warehouse | Purchase | Effect | Status |
 |---|---|---|---|---|
-| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | KIBON 11.99 missing (−$11.99, −1 unit) | Repaired 2026-11-28 by SQL (`2026-11-28-oqqbn.sql`); parser fix open |
+| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | KIBON 11.99 missing (−$11.99, −1 unit) | Repaired 2026-11-28 by SQL (`2026-11-28-oqqbn.sql`); covered by #799 |
 
 **Reconciliation of `r_1795902684598_oqqbn` (2026-11-28).** Paper: SOUS-TOTAL 989.67, TAXE 64.32, TOTAL 1053.99, RABAIS
 30.40, 56 items. Stored lines 971.68 (−17.99). Closed to the cent from the photo (R2, 2026-11-28): RC-71 −11.99, RC-70 +4.00, and **BISC SABLÉS 1855174 printed 15,99, stored 5.99 (−$10.00)**: the shopper's red-pen note ("печенья") runs into the leading "1" of the price, so the digit was lost. That is the RC-59 family (a pen is noise) on the price column, not the name: case added below. 971.68 + 11.99 − 4.00 + 10.00 = 989.67, the printed SOUS-TOTAL. Repaired 2026-11-28 by SQL (`backend/data/bad-scan-repairs/2026-11-28-oqqbn.sql`), closes to 1053.99, 56 units; the BFG queue row (the coupon already received, read as a drop) rejected. Was: add KIBON 1954199 11.99; BFG 14" 2120014 to 11.99 (was 15.99, coupon 4.00); BISC SABLÉS to 15.99.
 
-**RC-59 case (pen over a price digit):** `r_1795902684598_oqqbn`, Vaudreuil #1213, 2026-11-22, BISC SABLÉS 15.99 read 5.99. Proposed: a price whose leading digit touches handwriting is checked against the item's known price at that warehouse (the missed-quantity check's lookup) before balancing gives up. Open.
+**RC-59 case (pen over a price digit):** `r_1795902684598_oqqbn`, Vaudreuil #1213, 2026-11-22, BISC SABLÉS 15.99 read 5.99. Proposed: a price whose leading digit touches handwriting is checked against the item's known price at that warehouse (the missed-quantity check's lookup) before balancing gives up. Open. #799 covers the capture where the digit survived glued to the pen (c1314 `nee15.99`); in c1315 / c1316 the `1` is not in the OCR text at all, so only the known-price check can recover it.
 
 ---
 
