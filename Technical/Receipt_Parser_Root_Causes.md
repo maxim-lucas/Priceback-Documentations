@@ -2715,6 +2715,58 @@ filled); a number printed with a dot or comma before 3 digits is read whole (a p
 answer line with no number takes the stored line's number when exactly one stored line has its amount and quantity
 (`keepStoredItemNumbers`). An invented number is still refused. Tests: `backend/tests/receiptAutoFixSkuRead.test.js`.
 
+## RC-70 · A `/MULTIPLE` coupon row with trailing noise is dropped (open, 2026-11-28)
+
+**Printed shape.** Vaudreuil #1213 (the RC-1 warehouse), Quebec, 10-digit coupon number, then OCR/pen noise after the
+word, with the amount streamed two rows lower:
+
+```
+2120014 BFG 14" w
+0000402611 /MULTIPLE AADE
+...
+15.99 F
+4.00-F
+```
+
+**Code.** `handleCostcoTpdLine`'s MULTIPLE rule (`src/services/costcoReceiptParser.js:1164`,
+`/^\s*(?:\d{6,})?\s*\/\s*MULTIPLES?\s*(?:\$?(\d{1,5}\.\d{2})\s*-?\s*[A-Z*]{0,2})?\s*$/i`) allows at most two trailing
+letters (a tax flag). `AADE` is four, so the row is not a coupon and its `4.00-` is lost: BFG 14" stays at 15.99.
+
+**Proof.** The regex alone: `"0000402611 /MULTIPLE AADE"` → no match; `"0000402611 /MULTIPLE"` → match. The paper's
+TOTAL RABAIS is $30.40; the stored coupons sum to $26.40; the missing $4.00 is this one. With it applied, the GST lines
+sum to $437.11 and 5% = $21.86, the printed T.P.S. to the cent.
+
+**Proposed fix (not applied, needs Maxim's go-ahead, Costco parser):** move this shape into the noise vocabulary
+(strip trailing non-amount letters after `MULTIPLE` before the rule, the RC-59 pen-is-noise principle) rather than
+widening the flag class. Prove on the corpus.
+
+| Receipt | Warehouse | Purchase | Effect | Status |
+|---|---|---|---|---|
+| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | BFG 14" 15.99 instead of 11.99 (+$4.00) | Open, desk repair |
+
+## RC-71 · An item row whose price is glued to a leading tax flag (`P11.99`) is dropped (open, 2026-11-28)
+
+**Printed shape.** `1954199 KIBON 1.5KG P11.99`: Quebec's `P` (T.V.Q. only) read in front of the price, no space.
+
+**Effect.** The row has no price token the reader accepts, so the line is dropped: −$11.99 and one unit (stored 55 of
+the paper's `Nombre d'art. 56`). The price is confirmed by Kibon 1954199 at 11.99 on another Quebec receipt
+(2026-11-19).
+
+**Proof still owed:** replay through the shopper's build's parser (reader 2) to show this is the parser, not the
+reader's merge. **Proposed fix:** the denoise step splits a lone leading flag letter off a price (`[FPN]?(\d+\.\d{2})`
+at the end of an item row), in the Costco parser only.
+
+| Receipt | Warehouse | Purchase | Effect | Status |
+|---|---|---|---|---|
+| `r_1795902684598_oqqbn` | Vaudreuil #1213 | 2026-11-22 | KIBON 11.99 missing (−$11.99, −1 unit) | Open, desk repair |
+
+**Reconciliation of `r_1795902684598_oqqbn` (2026-11-28).** Paper: SOUS-TOTAL 989.67, TAXE 64.32, TOTAL 1053.99, RABAIS
+30.40, 56 items. Stored lines 971.68 (−17.99). RC-71 −11.99, RC-70 +4.00, and **−$10.00 still unexplained on one
+untaxed (food) line**: the GST check proves every F line right once RC-70 is applied, the item count is right once
+RC-71 is, so one non-taxed line is misread by exactly $10.00 (candidates: the weighted meats PTE SURLONGE 114.82 /
+OEIL DE ROND 63.01, or BOLOGNA 8.49). Needs the photo on the desk; no price history pins it. Add the root cause
+here once found.
+
 ---
 
 ## Earlier root causes (before this register)

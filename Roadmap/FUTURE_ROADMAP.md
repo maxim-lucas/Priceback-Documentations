@@ -285,3 +285,22 @@ Removed in v2.5.0; could return as a proper theme context. Users have asked for 
 
 For everything shipped since, read the GitHub releases (`gh release list`): every store version has a tag and
 release notes.
+
+## Receipt reading fixes from the 2026-11-28 queue (proposed, Costco parser: Maxim's go-ahead)
+
+- **RC-70:** a `/MULTIPLE` coupon row with trailing noise (`0000402611 /MULTIPLE AADE`) loses its coupon. Strip
+  non-amount letters after MULTIPLE in the denoise step. Would have closed $4.00 of `r_1795902684598_oqqbn`.
+- **RC-71:** a price glued to a leading tax flag (`P11.99`) drops the line. Split the flag off in the denoise step.
+  Would have closed $11.99 and the missing unit.
+- The remaining $10.00 on the same receipt needs the photo; its root cause goes in RC-71's reconciliation note.
+
+## Mailbox imports and the waiting queue (shipped 2026-11-28, hotfix)
+
+- The desk's "Not reviewed" queue (and the home tile) no longer lists a receipt whose window is closed. It stays
+  unreviewed, under Expired. Rule: `receiptsRepo._adminStatusCondition("unreviewed")`, via `lifecycleCodeSql`.
+- The server refuses a NEW mailbox import (no OCR text, no file) already past its window: 422
+  `RECEIPT_WINDOW_CLOSED`, terminal, before any charge. The window is the store's own, else the widest of any store
+  (an unrecognized store is never refused early; the admin fixes the store later). `backend/lib/expiredMailboxImport.js`.
+  The phone has refused these since 3.6.1 (`emailImportRefusal "expired"`).
+- Open: the phone's own email gate refuses a store it does not recognize as `store_locked`. If an unrecognized
+  store should be imported and fixed by the admin, the phone gate must use the widest window too (a phone build).
