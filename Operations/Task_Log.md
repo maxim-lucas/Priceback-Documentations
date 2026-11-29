@@ -13345,3 +13345,17 @@ drop.
 - **Night 1 of the trial (2026-11-29, switch on at 02:02):** ran 02:10 → 07:04 with no error. QC finished (22 warehouses), ON partial (27, stopped
   before 1263, it leads night 2), BC fill partial (7). Sweeps were held, then replayed at 07:05; the lock was free after. Bug found and fixed:
   a shard a deploy killed was skipped forever (Priceback #802, merged after 07:00 because a deploy kills the night run).
+
+## 2026-11-29 (cont.) — deferred deep links for Meta Ads, both stores (Priceback `feat/meta-deferred-deep-link`, Website #25)
+
+- **Asked:** a deferred link for Meta Ads, both stores, documented and merged. Chosen: Meta SDK + smart link,
+  destination chosen per ad; Meta access must be rebuilt (old app `934470459690263`, portfolio `1406740401360408`).
+- **Built:** `priceback://open/<destination>?promo=&c=`; kept 7 days and opened on `Main`; `plans` never for a
+  subscriber; Meta deferred link + Android install referrer; `https://priceback.ca/open/…` (live).
+- **Off:** the Meta SDK (`config/metaSdkLane.js`) until `META_APP_ID` + `META_CLIENT_TOKEN` are set. No backend change.
+- **Owed:** Meta access (`Operations/Meta_Business_Access_Setup.md`), declarations + privacy policy + the Android
+  consent decision (`Publishing-Compliance/Meta_SDK_Store_Declarations.md`), next app build, device verification.
+  Never compiled natively with the SDK.
+- **Tests:** two full mobile runs passed every test (15,287 + 1 skipped in the second) but neither exited 0: teardown
+  leaks from `homeHeroToClaim` / `heroPager` fail whichever suite shares the worker (those files pass alone, 45/45).
+  **Open:** fix the two leaking tests. Merged as #803.
