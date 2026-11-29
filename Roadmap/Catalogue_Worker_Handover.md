@@ -11,7 +11,7 @@ and the cost estimate: `Roadmap/Parallel_Catalogue_Harvest.md` §5 (window, hold
   `railway usage` (the bill delta). The worker move is worth it only after A proves the shards.
 
 ## Progress (2026-11-29)
-- **Steps 1–5 are coded** (Priceback PR `feat/catalogue-worker-lock`): `lib/harvestLock.js`, the API reading it (`_nightBusy`),
+- **Steps 1–5 are coded and merged** (Priceback #800). **Step 6 is done** (the Railway service, below, 2026-11-29): `lib/harvestLock.js`, the API reading it (`_nightBusy`),
   `workers/catalog.js`, `CATALOG_NIGHT_IN_WORKER` (off), tests. Nothing changes in prod while `CATALOG_NIGHT_ENABLED` is off.
 - **Option A has not started its week:** prod `CATALOG_NIGHT_ENABLED` was still `false` on 2026-11-29. Steps 6–8 wait for that week.
 - **The pooler question is answered (measured 2026-11-29, dev, `aws-1-ca-central-1.pooler.supabase.com:5432`):** a session advisory
@@ -32,6 +32,69 @@ and the cost estimate: `Roadmap/Parallel_Catalogue_Harvest.md` §5 (window, hold
     Resend counter for `/health`.
   - **Railway schedule:** `0 3,4 * * *` (both DST offsets). The off-hour start exits on the window, and a second start inside the
     window finds the lock held. Coverage now measures `workers/**`.
+
+## Step 6 done: the worker service exists (2026-11-29, Maxim: *"if we have some buffer in the 5$ cap i would prefer we implement the 2nd worker now"*)
+
+**The budget, measured 2026-11-29 ~13:40 Toronto (`railway usage --json`):** the billing period is **Nov 8 → Dec 8** (20:42 UTC),
+not the calendar month. Used $2.52 (memory $2.15, egress $0.32, CPU $0.05), Railway's estimate $3.64, hard limit $10, no soft limit.
+Room under $5: **~$1.36**.
+
+**What the harvest costs in memory (`railway metrics --memory`, API service):** day before the trial (11-28 12:00 → 11-29 06:00 UTC)
+avg 190 MB / max 432 MB; during night 1 inside the API (07:10 → 12:05 UTC) avg **417 MB** / max 587 MB; the API then stayed high
+(last 6 h at 13:40 Toronto: avg 291 MB, max 1018 MB, 874 MB at the time of reading). So the harvest adds ~230 MB while it runs, and
+the API process does not give all of it back afterwards. Moved to the worker, that memory is billed only while the worker runs.
+Estimate: worker ~0.3 GB × ~8 h a night ≈ **$1.00 / month** (≈ $0.03 a night), about **$0.30 for the 9 nights left in this period**
+→ this period ≈ $3.95. Re-read `railway usage` after a week (step 7).
+
+**The service** (project Priceback-App, environment production):
+
+| Setting | Value |
+|---|---|
+| name / id | `priceback-catalog-worker` / `79015cdd-1f6b-4b90-8fe9-6a76e467eee3` (instance `17ddcf96-…`) |
+| source | `maxim-lucas/Priceback`, `main`, root `/backend`, watch paths `/backend/**` |
+| start | `node workers/catalog.js` (no `npm start`: `backend/shared` is committed, the prestart sync is not needed) |
+| cron | `0 3,4 * * *` UTC, restart policy `NEVER`, no healthcheck, no public domain, us-east4 × 1 |
+| variables | **references** to the API's (`${{Priceback.X}}`), never copies: `DATABASE_URL`, `USE_DB`, `NODE_ENV`, `ALERT_EMAIL`, `ALERT_FROM`, `RESEND_API_KEY`, `OBJECT_STORE`, `R2_*`; plus `DB_POOL_MAX=5` (3 at creation, 5 the same day: the session pooler's 15 is shared with the API's 5). A rotated secret on the API reaches the worker by itself. |
+
+**Proof:** first deploy `dbeea953` SUCCESS (13:46 Toronto); one run triggered by hand at ~13:50 Toronto logged
+`[catalog:worker] outside_window` and the container stopped (exit 0). The DB, the lock and the night run itself are proven only by
+the first night.
+
+**How it was set up (traps):**
+- **Create the service empty, configure it, connect the repo last.** A service connected first deploys with Railpack's default
+  (`npm start` = `node server.js`) and would have run a second API on production with every cron on (`RAILWAY_ENVIRONMENT_NAME` is
+  `production`).
+- **`railway environment edit --service-config <svc> <path> <value>` (CLI 5.26.0) answered "No changes to apply" for every key**,
+  with the name or the id, staged or not, from Bash or PowerShell. Railway's GraphQL API did it (`https://backboard.railway.com/graphql/v2`,
+  the CLI's own token from `~/.railway/config.json`): `serviceInstanceUpdate(serviceId, environmentId, input: { rootDirectory,
+  startCommand, cronSchedule, restartPolicyType, watchPatterns, multiRegionConfig })`, `variableCollectionUpsert({ …, skipDeploys: true })`,
+  then `railway service source connect`. A manual run: `deploymentInstanceExecutionCreate(input: { serviceInstanceId })`.
+- **New services cannot use config-as-code** (`railway.json`), so the worker never reads `backend/railway.json` (which would start
+  `server.js` with a healthcheck). Its settings live on the service.
+
+**Done (Maxim's go, 2026-11-29 ~14:15 Toronto): the API no longer depends on `backend/railway.json`.** Railway is retiring config-as-code
+and its docs disagree on the date (the IaC guide: files "stop being read on December 1, 2026"; the config-as-code page: "until
+2027-01-01"). The API's own service settings had no healthcheck and **multi-region = asia-southeast1 × 1**; only the file pinned it to
+us-east4. Copied into the service settings by `serviceInstanceUpdate`: start `node server.js`, healthcheck `/health` 30 s, ON_FAILURE × 10,
+us-east4 × 1, asia null. No redeploy was triggered (same deployment `2be8e7f5`). The file stays in the repo until Railway stops reading it;
+when it is removed, nothing changes.
+
+**`CATALOG_NIGHT_IN_WORKER` is on, for good (Maxim, 2026-11-29: *"make the catalogue night in worker set on always from now on"*).** Prod row
+set at 19:21 UTC; the code default is `true` since Priceback #804 (`7aa53819`), so a missing row keeps it on. The worker runs the night
+from 2026-11-29 → 30; the API's `*/10` cron is the rollback only (flag off: the API takes the night within 10 min; pause the worker's cron).
+
+**Database connections: 60 is Postgres, 15 is the pooler (measured 2026-11-29).** `max_connections` = 60 on dev and prod
+(`SUPABASE_MAX_CONNECTIONS` set to 60 in the prod row and the default; `/health` compares it to `pg_stat_activity`, which counts every
+backend, Supabase's own included: 18 on prod at 14:00). The app connects through the **session pooler** (5432), whose **pool_size is 15**:
+on dev, 12 extra clients got in and the 13th got `EMAXCONNSESSION … max clients are limited to pool_size: 15`. So the app's real ceiling is
+still 15, shared by the API's pool (5, ×2 during a deploy's overlap) and the worker's (`DB_POOL_MAX=5`: the lock's connection, up to 3 shard
+sessions, the tick). The worker runs only at night, when nothing deploys, so the overlap never meets it. **To use the 60:** raise the
+pooler's Pool Size in Supabase (Database → Settings → Connection pooling; prod and dev each), e.g. to 40, re-measure with the 25-client
+probe, then raise `DB_POOL_MAX` (API 10, worker 6–8) and `CATALOG_NIGHT_WORKERS` past 3. Not done: it is Maxim's Supabase setting.
+
+**Surveillance:** two checks scheduled from the Claude session (session-only: they fire only while that session stays open): 23:17 Toronto
+on 2026-11-29 (the worker started, holds the lock, the API did not run) and 07:23 every morning until 2026-12-06 (the night's
+`catalog_runs`, the worker's logs and memory, the API's memory, `railway usage`, a row in the table below).
 
 ## Option A trial: the nights
 `CATALOG_NIGHT_ENABLED` was turned on in prod on 2026-11-29 at 02:02 Toronto (Maxim). Read `catalog_runs` each morning: did every shard
