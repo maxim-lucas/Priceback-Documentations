@@ -97,3 +97,6 @@ railway metrics -s Priceback -e production --since 7d --memory --cpu --network
 railway metrics -s Priceback -e Development --since 7d --memory --cpu --network
 railway metrics -s Priceback -e production --since 30d --network --raw --json   # egress per 4 h, find the spike
 ```
+
+How the infrastructure grows with the number of shoppers (tiers, tripwires, costs, zero-downtime procedures):
+`Roadmap/Scaling_Plan_By_User_Count.md`.

@@ -207,6 +207,10 @@ to a known-good state.
 
 ## The gap this doesn't cover: Supabase is on the Free plan
 
+> **Out of date, checked 2026-11-29:** the Supabase API now reports the org `vrpoqvuksexuputrkrow` on the
+> **Pro** plan, so Supabase's own daily backups (7 days) exist beside the R2 dump below. PITR is still an add-on,
+> not bought. When to buy it: `Roadmap/Scaling_Plan_By_User_Count.md` (tier T2/T3).
+
 Supabase's own managed backups (nightly, dashboard-restorable) and
 point-in-time recovery are **Pro-plan-and-above features**. The org this
 project bills under (`Prosoft Inc.`, org `vrpoqvuksexuputrkrow`) is currently
