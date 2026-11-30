@@ -13359,3 +13359,19 @@ drop.
 - **Tests:** two full mobile runs passed every test (15,287 + 1 skipped in the second) but neither exited 0: teardown
   leaks from `homeHeroToClaim` / `heroPager` fail whichever suite shares the worker (those files pass alone, 45/45).
   **Open:** fix the two leaking tests. Merged as #803.
+
+## 2026-11-30 — tests green on main, web desk third pass, Costco is apart (Priceback #815 #816 #817, Priceback-Admin)
+
+- **Asked:** fix the tests, no build, finish the web desk (bulk on Potential, the console's Costco upload, per-day
+  charts), merge everything; then a partner portal and a public prices site. Mid-way: the receipt picture too short,
+  the three image sources looked the same (kept as is: same photo, sizes Vision read), a Best Buy drop framed by
+  Costco warehouses, and the store on every admin view.
+- **#815:** 12 failing backend tests, 6 causes (mailbox-import refusal vs fixtures, `rawOcrText` not read by the
+  mailbox rule, `consumed_trials` without RLS on prod → migration **0072 applied on prod with its ledger row**,
+  rule 12 vs a stale test, a real item number in a fixture, 0059's price kinds, the calendar scan).
+- **#816:** `GET /api/admin/activity/daily`, session twins of the console's upload routes.
+- **#817:** `shared/costcoPriceRules` (one `.97` rule for server, app and web), store on the app desk's views,
+  CLAUDE.md rule "Costco is apart" (sweep rules, rule 13).
+- **Web desk:** deployed `a99a9339`. A Vite dev server left running since 10:21 broke `npm ci`; stopped with Maxim's OK;
+  `scripts/check-locks.mjs` guards installs now.
+- **Owed:** the app desk's store labels ship with the next build (not started, as asked).

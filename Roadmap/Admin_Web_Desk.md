@@ -76,6 +76,20 @@ Backend: Priceback #812 (file facts, nearby prices) and #813 (line candidates, p
 `src/shared/app/*` are now synced copies of the app's own receipt-editing rules (`adminEditForms`, `adminAutoFix`,
 `adminQualityCheck`, `receiptMath`, `receiptReviewTotals`), so the web edits a receipt exactly as the app does.
 
+### Third pass (2026-11-30 evening, Worker `a99a9339`)
+
+| Area | What it does now |
+|---|---|
+| Potential · Held for low confidence | Select several, approve or reject them through the queue's bulk route; a single reject asks first |
+| Activity | One small bar chart per counter per **Toronto day** (14 / 30 / 90 / 365 days), a table and CSV (`GET /api/admin/activity/daily`, Priceback #816; a test pins the days' sum to the overview's counters) |
+| Costco price file | The old console's price-file preview / import and product photos (many files or a folder), on the admin's session (`/api/admin/costco-import/session/*`, `PUT /api/admin/product-images/:store/:sku/session`, #816). The sweep interval was already on Price sweep. `/admin-console/` can retire once Maxim has used it once |
+| Receipt review | The picture card sticks under the overview bar and reaches the window's bottom (it was a fixed `100vh − 250px` guess). The OCR captures stay as they are: the stored photo, then the copies Vision read (1200 px, then 2000 px when the first read was unsure) |
+| Costco is apart | Store on every row (queue, held drops, receipts list and page, Potential cards); a warehouse only for Costco rows; `.97` clearance, costco.ca link and clearance actions only on Costco cards (`shared/costcoPriceRules` synced, Price_Drop_Sweep_Rules rule 13) |
+| Install guard | `npm run check-locks` / `npm run reinstall`: refuses `npm ci` while a process runs from `node_modules` (a dev server left running since the morning broke an install) |
+
+Still missing: `dropLabels` into `Priceback/shared`; the ledger linked from a drop; drag-and-drop flyer upload; bulk
+name edits; retiring `/admin-console/`.
+
 Later, desk-wide: an **audit trail of admin actions** (needs a backend table), saved views per list, notifications in
 the browser when the queue grows, a print/PDF of any report.
 
