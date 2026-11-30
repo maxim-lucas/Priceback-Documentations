@@ -114,6 +114,16 @@ finish, any `blocked`, and did the held jobs replay at 07:05?
 | Night | Start → end | Weekly sources (the tick) | Shards | Held jobs | Notes |
 |---|---|---|---|---|---|
 | 1 (11-28 → 29) | 02:10 → 07:04 (294 min, ok) | BC Same-Day weekly success (72 min, a retry), costco.ca + BC web success | QC success (22 wh, 176 min); ON partial (27 wh, stopped before 1263); BC fill partial (7 wh, from 06:24) | Priority + price sweep held, both replayed 07:05; lock free after | Started at 02:10 (switch flipped then). The Same-Day Costco weekly (00:35) was killed by the 01:51 deploy (#801), abandoned at 07:35 by the tick. **Bug found: a shard a deploy killed was skipped forever** (shards are `enabled = false`, so the tick never abandoned their rows) → Priceback #802. |
+| 2 (11-29 → 30), **first worker night** | 23:05 → 06:12 (worker cron 04:00 UTC; 03:00 UTC was outside the window); lock free after, nothing left running | none due | 8 of 11 success: BC fill (59 min), NB (24), BC (110), SK (25), MB (23), NL (9), PE (0.1), QC (178). **ON failed after 316 min** (deadlock at its last write, 04:20:52). **AB, NS failed at once** (`no_session`: Same-Day issued no guest cookie). None blocked. | Priority + price sweep held, replayed 06:13 when the lock freed; savings 07:05, tick 07:35, no errors | The API did not run the night (no `catalog:night` line). Worker memory avg 392 MB / max 651 MB; API avg 222 MB / max 448 MB. Backup still at 23:10 (inside the window; #806 moves it). Usage $2.69, estimate $3.81. **Bug found: deadlock between two shards** — see below. |
+
+**Night 2's deadlock (2026-11-30).** The second cleanup in `productCatalogRepo` (the DELETE at the end of the regular-price write
+that removes warehouse rows equal to their province row, `USING priceback.product_regular_prices pr`) has **no province filter**:
+QC's write locks warehouse rows of every province for the chunk's SKUs, ON included. ON's province write (the `WITH gone AS (DELETE …)`
+just before it) took the same rows in another order, Postgres found a deadlock (process 2900917 ↔ 2895028, `product_regular_prices`)
+and killed ON's transaction, 5 h 16 into its read. It never showed on night 1 because ON and QC never wrote at the same minute.
+Fix to propose (not made): restrict that DELETE to the chunk's provinces (`wr.province_id` in the chunk's `prov` codes), and retry a
+write that fails with `40P01` once. Until it ships, `CATALOG_NIGHT_WORKERS=1` avoids it at the cost of a longer night, and the
+workers stay at 2, not 3.
 
 **What a full night should do:** 23:00 start; ON (~330 min) and QC (~180 min) first, the other 9 shards after QC on the second
 session. Oldest good run first, so ON (partial on night 1) leads night 2.
