@@ -121,9 +121,25 @@ that removes warehouse rows equal to their province row, `USING priceback.produc
 QC's write locks warehouse rows of every province for the chunk's SKUs, ON included. ON's province write (the `WITH gone AS (DELETE …)`
 just before it) took the same rows in another order, Postgres found a deadlock (process 2900917 ↔ 2895028, `product_regular_prices`)
 and killed ON's transaction, 5 h 16 into its read. It never showed on night 1 because ON and QC never wrote at the same minute.
-Fix to propose (not made): restrict that DELETE to the chunk's provinces (`wr.province_id` in the chunk's `prov` codes), and retry a
-write that fails with `40P01` once. Until it ships, `CATALOG_NIGHT_WORKERS=1` avoids it at the cost of a longer night, and the
+**Fixed in Priceback #808 (merged 2026-11-30 09:48 Toronto, deployed to the API and the worker):** that DELETE touches only the
+(product, province) pairs its chunk wrote, and every statement of `writeRegularPrices` (each its own transaction) runs again when
+Postgres picks it as a deadlock's victim (3 tries, 250–750 ms apart; `[catalog] deadlock on a regular-price write` in the log).
+Two shards (different provinces) no longer lock the same rows. Night 3 (11-30 → 12-01) is the first night with it; the decision to
+go to 3 workers waits for one clean night on it. Before the fix, `CATALOG_NIGHT_WORKERS=1` was the stopgap, and the
 workers stay at 2, not 3.
+
+**A sequencer ("worker maestro") for the jobs? (Maxim's idea, 2026-11-30).** The question: one process that orders every workflow
+so none collide. What we have is already a small sequencer, kept inside Postgres so it needs no extra service: the advisory locks
+(`lib/harvestLock`: `catalogue_harvest`, `db_backup`) say who runs, and the API's `sweepScheduler` hold parks what competes and
+replays it after. A separate maestro service would add a process that can itself be down or deployed mid-night (and its cost),
+and it would not stop a deadlock inside the database any better than a lock does. The order to grow it in:
+1. **Writers never share rows** (done, #808): a write touches only what it wrote.
+2. **A deadlock victim runs again** (done, #808): Postgres's own advice, cheap, covers the writers that still meet in one province.
+3. **If a collision shows again:** a `catalogue_write` lane, a transaction-scoped advisory lock taken only around the write of a
+   shard (and of the savings harvest's price write). Reads stay parallel (the slow part, hours of Same-Day); writes (seconds)
+   queue one at a time. It is the maestro's benefit with no new service.
+4. **At T1 (scaling plan §5):** one schedule table for every job with its Toronto time, its lock and what it holds, read by the ops
+   worker. That is the maestro, built when the jobs leave the API process.
 
 **What a full night should do:** 23:00 start; ON (~330 min) and QC (~180 min) first, the other 9 shards after QC on the second
 session. Oldest good run first, so ON (partial on night 1) leads night 2.
