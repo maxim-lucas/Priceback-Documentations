@@ -42,9 +42,9 @@ the browser when the queue grows, a print/PDF of any report.
 | Step | State |
 |---|---|
 | 1. API allows the origin, `claimBy` on queued drops (Priceback #809) | **merged and live 2026-11-30 10:23** (`access-control-allow-origin: https://admin.priceback.ca` on `api.priceback.ca`) |
-| 2. Google OAuth web client `695135372222-jgr8…`: add **Authorized JavaScript origins** `https://admin.priceback.ca` and `http://localhost:5173` (Google Cloud Console, project 695135372222) | owed: Maxim's go (a sign-in setting) |
-| 3. `npx wrangler login` once (Cloudflare account Prosoft Inc.) | owed: Maxim (an OAuth grant on his account) |
-| 4. Point `admin.priceback.ca` at the Worker: delete the `admin` CNAME (→ Railway) and its `_railway-verify.admin` TXT in Cloudflare, then `npm run deploy` (the Worker's custom domain creates its own record). Optionally remove the Railway custom domain `43196a7c…` | owed: Maxim's go (it moves the old console off that name) |
+| 2. Google OAuth web client `695135372222-jgr8…`: add **Authorized JavaScript origins** `https://admin.priceback.ca` and `http://localhost:5173` (Google Cloud Console, project 695135372222) | **owed (Maxim)**: the Google account signed in to Chrome (the personal one) has no access to the Cloud project, and signing in the owner account needs its password. Until it is done, Google refuses the sign-in on admin.priceback.ca |
+| 3. `npx wrangler login` once (Cloudflare account Prosoft Inc.) | **done 2026-11-30** (OAuth token on this machine) |
+| 4. Point `admin.priceback.ca` at the Worker: delete the `admin` CNAME (→ Railway) and its `_railway-verify.admin` TXT in Cloudflare, then `npm run deploy` (the Worker's custom domain creates its own record). Remove the Railway custom domain `43196a7c…` | **done 2026-11-30**: records deleted, Worker `priceback-admin` deployed (version `d56e33ae`), `https://admin.priceback.ca` answers 200 with the CSP; Railway domain removed. The old console stays at `https://api.priceback.ca/admin-console/` |
 | 5. Sign in on admin.priceback.ca, approve one drop, check it left the app desk too | after 4 |
 
 ## Known follow-ups
