@@ -35,6 +35,26 @@ app** and its page says so.
 | 4 | Price sweep, Harvest jobs, Tag reviews, Unlinked warehouses, Saving Window, Product names, Barcode feeder, Flyer scan, Data cleanup | Live job status (auto-refresh); drag-and-drop multi-file flyer upload; bulk name edits in a grid |
 | 5 | Stores, Partners, Promo codes, Service health, Quotas, Incidents, App version; the Costco upload and the sweep interval of the old `/admin-console/` | Then retire `/admin-console/` (it stays reachable at `api.priceback.ca/admin-console/` until then) |
 
+### First cut of phases 2–5 (2026-11-30, live, Worker version `78379f1f`)
+
+Every menu item now opens a working page on the web (Priceback-Admin `main`); the "in the app" placeholder is gone.
+The Home page is replaced by the **Dashboard** (tiles, Needs action, and the conversion insights of Priceback #811:
+funnel, time to pay, what shoppers do before paying, breakdowns, monthly cohorts). Shared pieces: a sortable,
+searchable table with CSV on every list, a settings editor for the server's settings routes, and a page error
+boundary (a response shape a page did not expect fails that page only, with a notice).
+
+Still missing before a phase counts as done (the app's screen stays the reference until then):
+
+| Phase | Missing on the web |
+|---|---|
+| 2 | Receipt **line editor** and *Fix automatically*; zoomable photo; price-history **chart** (today a table); bulk verify/reject on Potential; `dropLabels` into `Priceback/shared` |
+| 3 | Cross-links shopper → drops → ledger checked end to end; charts per day on the activity page |
+| 4 | Drag-and-drop flyer upload (today a multi-file picker, read one after another); bulk name edits in a grid |
+| 5 | The old console's Costco upload and sweep interval; then retire `/admin-console/` |
+
+Each page was built against the backend's routes (all 61 paths it calls exist in `backend/server.js`) but not yet
+clicked through signed in: step 5 of the go-live below covers it.
+
 Later, desk-wide: an **audit trail of admin actions** (needs a backend table), saved views per list, notifications in
 the browser when the queue grows, a print/PDF of any report.
 
