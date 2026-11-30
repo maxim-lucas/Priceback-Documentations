@@ -581,6 +581,28 @@ than told") and listed line 4752 again. The card labelled the official harvest r
 it is never listed: #1367 is covered by an official reading ($11.99, already told), and the $11.49 rows are official
 and name other warehouses.
 
+### Rule 13 — Costco is apart: a drop never crosses stores (Maxim, 2026-11-30)
+
+*"costco is always appart, a product in costco is never dropped unless it is in costco warehouse, a best buy or any
+other store can be dropped only for the same store, in the future we will do price drop notifications for other stores
+(Competitors) so the buyer can claim the difference but it doesnt apply to costco still. Costco is an exception in
+every possible way."*
+
+1. A line is priced by its own store's prices only. Structural today: `products` is unique per (store, item number)
+   (`products_store_sku_uq`), and a price row's warehouse is resolved by (store, number). Checked on prod 2026-11-30:
+   every open line points at a product of its receipt's store, no line has another store's price.
+2. Costco's conventions belong to Costco only: warehouses, Same-Day, costco.ca, `.97` clearance and every price code.
+   **One rule:** `shared/costcoPriceRules` (moved from `backend/services/savings/` in Priceback #817), read by the
+   server, the app desk and the web desk.
+3. Competitor drops (not built) will never apply to a Costco line.
+4. Every admin view names the receipt's store; a warehouse is shown for Costco rows only.
+
+**The case:** queue row 12844 (Best Buy, item 19204882, paid $3,699.99, bestbuy.ca $2,848.97) and row 14703 (item
+14449832, $299.98 → $284.98, 2026-11-30). The server has treated `.97` as Costco-only since 2026-11-18, but the app's
+Potential screen and the web desk each kept a store-blind `.97` test, so the Best Buy price showed as a "warehouse
+clearance" with Club buttons, and the queue framed every row by warehouse. Fixed in Priceback #817 (app desk, next
+build) and Priceback-Admin `f9dcc9e` / `801f784` (web desk, live).
+
 ## What stays from 2026-11-12
 
 - **The savings table answers first.** A price group answers only for a line no saving covers.
