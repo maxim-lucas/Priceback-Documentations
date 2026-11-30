@@ -324,10 +324,10 @@ there (one definition, `buildQuotas` thresholds).
 
 | # | Decision | When | Cost |
 |---|---|---|---|
-| 1 | Raise `OCR_MONTHLY_LIMIT` for December (proposed 2,000; November used 883 of 1,000) | **this week** | ~$1.50 / month |
-| 2 | Add `api.priceback.ca` to the API service and ship it in the next build | next release | $0 |
-| 3 | External uptime monitor (if not already set up) | this week | $0 |
-| 4 | Railway soft alert $5, hard limit kept ≥ 2× the estimate | now, then each tier | $0 until used |
+| 1 | Raise `OCR_MONTHLY_LIMIT` for December (proposed 2,000; November used 883 of 1,000) | **Not yet (Maxim, 2026-11-30: "dont raise OCR yet").** Revisit when a month's Vision count passes 800 (`kv_state.ocr_budget`). Past 1,000, non-subscribers get 10 receipt scans a day and no price-tag scans until the month ends | ~$1.50 / month |
+| 2 | Add `api.priceback.ca` to the API service and ship it in the next build | **Started 2026-11-30** (Maxim: *"add api.priceback.ca but we should plan it correctly to avoid problems with any of the previous versions on the next build"*). The plan is §10 | $0 |
+| 3 | External uptime monitor (if not already set up) | open | $0 |
+| 4 | Railway soft alert $5, hard limit kept ≥ 2× the estimate | **Done 2026-11-30:** soft **$5** (email), hard **$15** (was $10). This period's estimate is $3.67 + the worker's nights ≈ $4.70, so $15 is ~3×, with room for the next worker. `railway usage limit status`. `app_config.RAILWAY_USAGE_LIMIT` stays 5 (the included amount `/health` compares against) | $0 until used |
 | 5 | Order of the remaining workers (savings, sweep, ops) and the replica-2 go | T1 | ~$1–2 a worker, a replica ≈ the API's memory again |
 | 6 | Supabase Small at the first T1 tripwire | T1 | +$15 − credit |
 | 7 | PITR | T2 or T3 | ~$100 |
@@ -353,3 +353,51 @@ select value from priceback.kv_state where key = 'ocr_budget';   -- Vision / Gem
 railway metrics -s Priceback -e production --since 12h      # CPU, memory, HTTP
 railway usage                                               # the bill and the estimate
 ```
+
+---
+
+## 10. `api.priceback.ca`: the rollout, planned so no build loses the backend
+
+**Why the order matters.** Every installed build (back to v2.8.3) has `https://priceback-production.up.railway.app` fixed in its
+binary. Nothing here may change what those builds reach. A new build that calls our own name adds one more thing that can break (the
+DNS record, the certificate, the domain's renewal), so it carries the Railway host as a fallback.
+
+| Step | What | State |
+|---|---|---|
+| 1 | Custom domain on the Railway API service (`railway domain api.priceback.ca -s Priceback -e production --port 8080`), domain id `d0d73f3d-b200-4462-b7e5-83a2718ad522`. The Railway host stays attached (it is the service's own domain) | **done 2026-11-30 05:21 UTC**, no redeploy |
+| 2 | **DNS in Cloudflare** (zone `priceback.ca`, Maxim): `CNAME api → iofhhx5z.up.railway.app` with **Proxy status: DNS only (grey cloud)**, and `TXT _railway-verify.api → railway-verify=4b905e88d3339b3a91706472895fa45066d801904d319cf36a3e6e41d62a3534` | **owed (Maxim)** |
+| 3 | Verify: `railway domain status d0d73f3d-b200-4462-b7e5-83a2718ad522 -s Priceback -e production` shows Verified yes and a certificate issued; `curl https://api.priceback.ca/health` answers the same body as the Railway host; the uptime monitor watches both names | after step 2 |
+| 4 | **App, the fallback** (Priceback #807): `src/services/apiHost.js` inside the global fetch wrapper. A network failure on the primary moves the session to the fallback. GET / HEAD are replayed once, other methods never; HTTP answers and aborts never switch. `priceApiFallbackUrl` is the Railway production host; local and dev profiles get none (a dev build must never fall back onto production). Shipped inert: primary == fallback | PR open, merge after the night |
+| 5 | **App, the flip** (its own one-line PR, only after step 3): `common.js` `priceApiUrl: "https://api.priceback.ca"`, `scripts/otaPreflight.js` `EXPECTED_API`, the README lines that name the host | after step 3 |
+| 6 | Ship it in the next store build with a staged rollout. Watch `/health` on both names, the Railway HTTP log by host, Sentry for network errors | next release |
+| 7 | **The Railway host is never removed** while a build that calls it is installed (backward-compat rule 5). Removing it needs store data showing no such build is left, which realistically takes years | permanent |
+
+**Why DNS only (grey cloud), not proxied.** The API trusts one proxy hop (`app.set("trust proxy", 1)`, `server.js:53`): Railway's
+edge. Cloudflare's proxy would add a second hop, so `req.ip` would become a Cloudflare address, and every per-IP limit (admin-token
+attempts, `/health` token attempts, the webhook and import brakes) would be shared by all the shoppers behind one Cloudflare node.
+Turning the proxy on is the T3 step, and it first needs `CF-Connecting-IP` read behind a check of Cloudflare's address ranges (§11 #5).
+
+**What does not fall back.** Requests that do not go through `fetch`: an `<Image>` `uri` built from the API host, or a native upload
+(`FileSystem.uploadAsync`). They keep the primary. List them before step 5, then either route them through `fetch` or accept that an
+image may be missing while `api.priceback.ca` is down.
+
+---
+
+## 11. Optimization backlog (found 2026-11-29 → 30, not done unless it says so)
+
+Each item gives what was found, how it was measured, and what to do. None is urgent.
+
+| # | Item | Found / measured | What to do |
+|---|---|---|---|
+| 1 | **The nightly backup moved out of the night** (Maxim, 2026-11-30, Priceback #806): 22:55 Toronto on the Toronto clock, from `nightCatalog.backupCron()` (window start − 5 min). It holds the `db_backup` flag and the night waits for it (re-check every 5 min, one email after 30 min) | it ran at 04:10 UTC = 23:10 Toronto, beside the first shards; it takes 42–92 s (`job_runs`, 8 nights) | done in #806. Read `job_runs.dbBackup` durations monthly: the database grows, and past ~4 min the night starts later; raise `BACKUP_LEAD_MINUTES` then |
+| 2 | **The other daily jobs run on the UTC clock** (node-cron, no timezone). Retention 03:15–03:50 UTC and the account purge 04:00 UTC are 22:15–23:00 Toronto in winter but **23:15–00:00 in summer** (inside the window). `tagCreditSettlement` / `receiptStatusUpkeep` at 08:10 / 08:20 UTC are 03:10 / 03:20 Toronto (inside it all year) | each under 1 s (`job_runs`, 8 nights): no contention today | when the jobs move to the ops worker (T1), give every daily job a Toronto time in one schedule table, outside 23:00–07:00 unless it is light |
+| 3 | **A missed backup is not caught up.** node-cron does not run a schedule it missed, so an API restart at 22:55 skips that night's backup | design reading | an ops check: no `dbBackup` success in 26 h → run one at the next safe time and alert |
+| 4 | **`admin.priceback.ca` answers Cloudflare 530** | `curl https://admin.priceback.ca/`, 2026-11-30: a proxied record, and no custom domain on the Railway service (`railway domain list` shows only the Railway host). `server.js` redirects `admin.*` to `/admin-console/`, so it was meant to point here | add it like §10 (custom domain + grey-cloud CNAME), or delete the record |
+| 5 | **The Cloudflare proxy needs the real client IP** before it is turned on for any API name | `trust proxy` = 1 | read `CF-Connecting-IP` only when the peer is in Cloudflare's published ranges; tests for every IP-keyed limit |
+| 6 | **The domain is now a dependency.** If `priceback.ca` lapses, new builds lean on the fallback and the website goes down | — | confirm auto-renew and a long registration, an expiry alert, the uptime monitor on `api.` and on the Railway host |
+| 7 | `app_config.SUPABASE_DB_LIMIT_MB` is still **500** (the Free tier) | the org is Pro (8 GB disk included); `/health` reads the 329 MB database as 66 % full | set the row to the Pro disk size |
+| 8 | Vision soft line kept at 1,000 (Maxim, 2026-11-30) | November: 883 of 1,000 with 625 accounts | §8 #1: revisit at 800 in a month |
+| 9 | The paid Gemini key answers 402 (no credit) | since October (`/health` keyStatus) | §5 T1 |
+| 10 | Price-history rows per night | 148,412 on the first catalogue night | §1b: if > 5,000 a night after week 1, find the unchanged prices being rewritten |
+| 11 | `__tests__/purchaseService.test.js` failed once in the full mobile run and passes alone | 2026-11-30: 521 of 522 suites; 159 / 159 alone, twice | a timing flake under load: find the unawaited timer before it hides a real failure |
+| 12 | Requests outside `fetch` keep the primary host | §10 | list them before the flip |

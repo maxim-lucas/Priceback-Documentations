@@ -149,6 +149,11 @@ exits, so it is billed only while it runs (estimate ~$1/month, §5.5). Then the 
 8. **Rollback:** set `CATALOG_NIGHT_IN_WORKER=false` (the API runs the night again) and pause the worker's cron in Railway. Nothing else
    changes: same code, same tables.
 
+## The backup no longer runs inside the night (2026-11-30)
+Surveillance check #1 found the nightly backup (04:10 UTC = 23:10 Toronto) running beside the night's first shards. Maxim: back it up 5
+minutes before the night, and have the night wait for a flag (*"if the backup is done he starts if not he retries 5 mins later until the
+flag clear"*). Priceback #806: 22:55 Toronto, flag `db_backup`, `nightCatalog.waitForBackup`. What is left: `Roadmap/Scaling_Plan_By_User_Count.md` §11.
+
 ## After it
 - Savings harvest worker (`workers/savings.js`, the hourly probe 06–20 as a cron `5 11-1 * * *` UTC, the full run when the probe sees
   something new), same lock pattern under `samedaySession`.

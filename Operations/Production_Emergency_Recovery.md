@@ -177,7 +177,13 @@ to a known-good state.
   tag photos (`R2_BUCKET`), under `<env>/db-backups/<ISO timestamp>/` — `env`
   is `prod`/`dev`/`preview`/`local` per `backend/storage/storageEnv.js`, so
   environments never collide in the same bucket.
-- **When:** a cron job in `backend/server.js` runs it daily at **04:10 UTC**
+- **When:** a cron job in `backend/server.js` runs it daily at **22:55 Toronto**
+  (since Priceback #806, 2026-11-30; it was 04:10 UTC). That is 5 minutes before
+  the catalogue night window, on the Toronto clock (`nightCatalog.backupCron()`).
+  The backup holds the `db_backup` flag (`lib/harvestLock`) while it runs, and the
+  night run waits for it, re-checking every 5 minutes. A manual
+  `scripts/backup-db.js` takes the same flag; a second backup while one runs is
+  skipped.
   (`trackJob("dbBackup", ...)` — a row lands in `job_runs` every night,
   success or failure; check there first if a backup is suspected missing).
   Gated on `USE_DB` and `R2_BUCKET` being set, so it's a no-op on an
