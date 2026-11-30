@@ -47,13 +47,34 @@ Still missing before a phase counts as done (the app's screen stays the referenc
 
 | Phase | Missing on the web |
 |---|---|
-| 2 | Receipt **line editor** and *Fix automatically*; zoomable photo; price-history **chart** (today a table); bulk verify/reject on Potential; `dropLabels` into `Priceback/shared` |
-| 3 | Cross-links shopper → drops → ledger checked end to end; charts per day on the activity page |
+| 2 | Bulk verify/reject on Potential; `dropLabels` into `Priceback/shared` (the confidence and re-entry words are still mirrored in the web's `lib/dropLabels.ts`) |
+| 3 | Charts per day on the activity page; the ledger linked from a drop |
 | 4 | Drag-and-drop flyer upload (today a multi-file picker, read one after another); bulk name edits in a grid |
 | 5 | The old console's Costco upload and sweep interval; then retire `/admin-console/` |
 
 Each page was built against the backend's routes (all 61 paths it calls exist in `backend/server.js`) but not yet
 clicked through signed in: step 5 of the go-live below covers it.
+
+### Second pass (2026-11-30, Maxim's review, Worker `8c30071b`)
+
+Maxim: *"the receipt viewer should be really advanced compared to the mobile app … price history as a chart … the
+price lookup should have all surrounding warehouses with their prices and search radius configuration"*, *"it should
+work as a web"*, *"products everywhere should also show the product image"*, *"not in a separate tab … a popup"*,
+*"the good/bad label, or any clicked already button … is not showing"*, and a compact layout for the sparse pages.
+
+| Area | What it does now |
+|---|---|
+| Web behaviour | A shopper's name opens their full report; a product or its item number opens the product page; a receipt opens the receipt. Quiet links (`.ent`), never the bright hyperlink. Product pictures on every product row (`GET /api/admin/products/images`, batched per page). Every picture opens in a popup over the page; a click outside closes it |
+| Receipt reviewer | Compact overview on top (warehouse, dates, shopper name · province, figures, status, confidence) with every review state shown as it stands (✓ Reviewed with its time, ✓ Good / ✓ Bad, parser flag); the photo in a viewer with zoom levels (fit, fit width, 25–800 %, wheel, drag, double click, overview map), rotation, contrast / brightness / grey / invert, full screen, OCR capture switcher; lines edited in place, one added at a time; **Find** per line: item number start × name (starts with / contains) × price, crossed into one list, plus the lists by number, name and price, in a popup to pick from (`GET /api/admin/receipts/:id/candidates`); *Fix automatically*; header editor; reject with the reason list and the reverse-drops flow; file facts (`GET /api/admin/receipts/:id/file`: size, type, dimensions, upload time, key, etag); OCR text with search and copy; previous / next with `[` `]`; unsaved-edit guard |
+| Product page | Picture, names, links out, current price at the place, price-history **chart** (official and community step lines, sightings by tier, savings bands, hover), prices at every official warehouse around a centre with a radius (5–500 mi or km) and a count (`GET /api/admin/prices/nearby`), savings, every price on file |
+| Price-drop queue | The four sending switches and the automatic-approval summary; confidence filters with counts; the score on each row; *Re-check* on Same-Day; a units picker; a details panel (checks failed / notes / passed, re-entry, balance, links); receipt and other-read links |
+| Dashboard | Each funnel step also shows its share of everyone who signed up |
+| Compact pages | Plain values as a grid of small facts, nested data as folding cards side by side, job cards in a grid with their details folded, settings in columns |
+| App desk | Receipt review shows the shopper's name and province (`adminReceiptView.ownerText`, next build) |
+
+Backend: Priceback #812 (file facts, nearby prices) and #813 (line candidates, product images, `ownerName`). The web's
+`src/shared/app/*` are now synced copies of the app's own receipt-editing rules (`adminEditForms`, `adminAutoFix`,
+`adminQualityCheck`, `receiptMath`, `receiptReviewTotals`), so the web edits a receipt exactly as the app does.
 
 Later, desk-wide: an **audit trail of admin actions** (needs a backend table), saved views per list, notifications in
 the browser when the queue grows, a print/PDF of any report.
