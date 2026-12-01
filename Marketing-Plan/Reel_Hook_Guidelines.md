@@ -1,0 +1,28 @@
+# Reel hook and content guidelines
+
+Source: four reference reels Maxim picked on 2026-12-01 as the model for PriceBack content. They are read here for their structure, not copied.
+
+| Reel | What it does | Format |
+| --- | --- | --- |
+| [Dc_SnFsxmwN](https://www.instagram.com/reel/Dc_SnFsxmwN/) (ameliagonzamonte, ~46 s) | **Shows the gap** between two options so the viewer sees the difference: before and after, cheap vs quality, method vs method. | Talking head, an example clip pasted under the face, bold pill captions. |
+| [Dd96Gexx4DJ](https://www.instagram.com/reel/Dd96Gexx4DJ/) (ameliagonzamonte, ~40 s) | **A relatable-moment hook**: on-screen text naming one specific moment the audience lives ("me the second I hear a sneeze…"), over a tutorial that solves it. The moment is specific, the wording broad. | POV, hands only, small white text, no face. |
+| [DgLoSmxKNT7](https://www.instagram.com/reel/DgLoSmxKNT7/) (itsreallyroseeee, ~42 s) | **A bold claim with proof**: a screenshot of the evidence at the top, the face below it, a short headline in the middle. | Green-screen style: proof on top, face never covered. |
+| [Df6VWK9hPZJ](https://www.instagram.com/reel/Df6VWK9hPZJ/) (devstation_ai) | **A curiosity gap**: "Everyone is doing X… but nobody shows you how", as a big headline in the first frame. | Big headline in the first frame, simple animation, one-line captions. |
+
+Three of the four drive comments with a keyword in the caption ("Comment HOOKS…").
+
+## Rules for PriceBack reels
+
+1. **The hook lands in the first 2 seconds, as text AND voice.** It is a big headline with tight line spacing, never a logo or a slow intro.
+2. **Use one of four hook shapes:**
+   - **Gap:** "Paid $139.99. Same box is $109.99 this week."
+   - **Relatable moment:** "When the thing you bought last week goes on sale."
+   - **Claim + proof:** "Costco owes you $30 and won't tell you."
+   - **Curiosity gap:** "Everyone shops at Costco… nobody checks this."
+3. **Proof sits above the face, never on it.** For a price sign, an app screen or the notification, use the split layout: proof in the top part of the frame, the presenter below. Never cover the presenter.
+4. **Real numbers only.** Every price, saving and date comes from production data on the day of the shoot: the `savings` table and the shelf prices (kind 1) for that warehouse's province. Prefer savings of $8 or more per item. The jump starter ($30) is the reference example.
+5. **Physically correct store.** A chilled item (dairy, cream cheese) is picked from the walk-in cooler, never from a dry aisle.
+6. **No made-up app screens in generated footage.** A phone in the footage either faces away from the camera or is the camera itself. The app appears only through the real renders (`Marketing-Plan/app-renders-4.0.2/`), which are green; the AI tends to invent blue screens.
+7. **Realistic presenters.** Use the car-selfie recipe: front camera at arm's length, flat light, visible pores, uneven skin, faint shadows, asymmetry, mild compression. No beauty smoothing and nothing cinematic.
+8. **End on a payoff, not a logo.** The end card repeats the hook's number ("Get the $30 back."), shows the real notification, gives three short benefits and one CTA. Keep line spacing tight, with no large gaps.
+9. **The post caption carries a comment keyword**, e.g. "Comment RECEIPT and we'll send you the app". Use it only once an auto-DM is set up to answer.
