@@ -116,3 +116,7 @@ job re-reads a changed name, the SQL signals equal the JS ones, the report's pro
   bootstrap.
 - **Production, 2026-12-01:** before, 113 of 641 accounts had no OS (93 of them carried the app's own stamp, never
   read); after: Android 220 (device 106, app 93, assumed 21), iOS 421 (device 237, app 161, session 22, Apple 1).
+
+**Update (2026-12-01, later):** each postal code carries its own optional date. Defaults: `K1W 0P9 before 2026-10-03`
+("combined"), `J0N 1P0` and `J7R 3M9` at any date ("with or without the date for now", Maxim). On the desk: one code per
+line, `before YYYY-MM-DD` optional. Production: 3 K1W 0P9 accounts, 2 J0N 1P0 (Aug 17, Oct 8), 3 J7R 3M9 (Aug 12–20) left out.
