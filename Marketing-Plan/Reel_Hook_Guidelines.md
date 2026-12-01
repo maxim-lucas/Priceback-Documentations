@@ -116,6 +116,11 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - three short benefits, one CTA;
    - "Independent app, not affiliated with Costco Wholesale" (plus Best Buy when shown).
 5. **Premium brand.** Every detail is checked: product, receipt, sign, dates, numbers, pronunciation, skin, spacing.
+6. **Edit like a senior editor at a top social agency (Maxim, 2026-12-01).**
+   - **Zooms follow the story.** Punch in (about 110–125%, quick ease) on the hook, the number and the emotional line. Punch out, or let it breathe, on context shots (the cart, the counter, the product). Use a slow push-in on a line that builds. Use a snap zoom on the payoff ("$30 back").
+   - **Cuts follow the voice.** Cut on breaths and dead air, keep the rhythm tight, and pair every zoom with a beat.
+   - Use subtle motion and sound design (whoosh or pop on cards and zooms), held well under the voice.
+   - Never zoom so far that the face crops badly. Never let a card cover the face.
 
 ## Reference reels (Maxim, 2026-12-01)
 
