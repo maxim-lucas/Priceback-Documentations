@@ -101,3 +101,18 @@ job re-reads a changed name, the SQL signals equal the JS ones, the report's pro
   `lib/ipCountryRanges.json` (AFRINIC's public allocation file: 176 IPv4 ranges + 22 IPv6 blocks for Egypt), rebuilt with
   `node scripts/build-ip-country.js <url> EG`. The IP itself is never stored. Registration country: a VPN reads as its
   network's country. Only accounts that open the app after the deploy get a country.
+
+## Phone OS: every signal, Android when nothing says iOS (2026-12-01)
+
+> *"the os detection is not accurate … the samsung is android but it is not in the dashboard, the pixel same, anything
+> that isnt IOS is android we dont support other os yet … improve the data and the device and os detection on signup"*
+
+- **One rule:** `lib/accountOs.resolveAccountOs`, fed by **one** query, `usersRepo._osSignalSql` (account list, account
+  report, segments, dashboard, profile; the segments' inline copy was folded in). Order: the latest device's reported OS
+  → the build's own platform (`users.app_platform`, X-App-Platform, 3.0.7+) → the session's platform → the latest
+  device's brand / model (Apple, iPhone, iPad → iOS; any other maker → Android) → an Apple sign-in → **Android,
+  source `assumed`**.
+- **At signup:** `GET /api/me` (called at sign-in) now stamps the app build and the IP country, not only the first
+  bootstrap.
+- **Production, 2026-12-01:** before, 113 of 641 accounts had no OS (93 of them carried the app's own stamp, never
+  read); after: Android 220 (device 106, app 93, assumed 21), iOS 421 (device 237, app 161, session 22, Apple 1).

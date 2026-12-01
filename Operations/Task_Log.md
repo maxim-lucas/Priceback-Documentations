@@ -13418,5 +13418,7 @@ drop.
   money/count fix, promo / tag review / accounts column fixes.
 - **Measured (dev DB, in-process, warm):** every desk list answers in 15–330 ms; the data-cleanup scan ~1.5 s (a full scan
   by design). First calls after a cold start take 0.5–1.8 s. No route needed a rewrite.
+- **OS (same day):** `lib/accountOs` reads every signal and assumes Android when nothing says iOS (Maxim); one signal
+  query `usersRepo._osSignalSql`; `GET /api/me` stamps the build at sign-in. 113 blank → 0 (220 Android / 421 iOS).
 - **Owed:** 0075 on production (Maxim's OK), merge, desk deploy; Maxim's list of family accounts; whether to turn on the
   created-before rule.
