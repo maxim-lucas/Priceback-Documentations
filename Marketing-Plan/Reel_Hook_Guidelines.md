@@ -70,6 +70,7 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - **Store signs are kept out of the shot in the prompt.** Frame the aisle toward the racking and pallets. Say "no store signs, no banners, no red-and-blue logo anywhere, no lettering on the walls". At the service desk, the camera faces the staff and the counter, not the sign above it.
    - **The receipt never faces the camera in the prompt.** She holds it folded, or the printed side faces the staff or her cart, and it is never raised toward the lens. When the receipt must be read on screen, it is our own render (`receipt.js`) as an app card or a composite, never the model's paper.
    - **Packaging and boxes turn their labels away** ("no readable words on any box or bottle"). Wave 1 printed "VOLEOSE" on a water case.
+   - **The claim desk is not generated.** Asked for "the membership service desk, not a checkout", Seedance drew a checkout lane (belt, registers, lane numbers, hanging signs) in 4 of 5 takes (401, 407, 416, 417). The story ends in the aisle, receipt folded in hand: "on the way out, I get my $100 back at the membership desk". The app's to-claim card is the proof on screen.
    - **Post check, every clip, before the edit:**
      - `signblur2.py`: finds a red sign with white letters (never lips or skin) and blurs it into the background. Blurred like depth of field.
      - `fixlogo.py <in> <out> <t0-t1,…>`: finds an AI receipt logo (red box + blue bar) and replaces it with the real black thermal logo, keeping the hands over it.
