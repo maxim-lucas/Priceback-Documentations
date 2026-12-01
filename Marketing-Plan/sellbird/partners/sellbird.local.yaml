@@ -1,0 +1,144 @@
+# Sellbird configuration for PriceBack: partner-programme outreach.
+# The FIRST Sellbird home (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop it in as sellbird.local.yaml. It REPLACES
+# sellbird.yaml (Sellbird does not merge the two), so every section is here.
+#
+# Fill the three <...> placeholders before the first send:
+#   persona.email               the mailbox on your SEPARATE sending domain
+#   compliance.postal_address   a mailing address you receive post at (CASL + CAN-SPAM)
+#   channels.email.warmup.start_date   the day warmup started on that mailbox
+#
+# What Sellbird does here: it RECRUITS affiliates. Influencers, marketing
+# partners and agencies are not PriceBack's customers: they market the app to
+# their audience with their own code and take a commission (partner programme,
+# partners.priceback.ca). PriceBack's customers are the shoppers who pay for
+# scans, drops and subscriptions in the app; Sellbird never emails them
+# (cold email to consumers breaks CASL), nor retailers.
+
+persona:
+  name: "Maxim"
+  company: "PriceBack"
+  role: "Founder"
+  email: "<partners@your-sending-domain.ca>"   # its own mailbox, not the business one
+  linkedin: ""
+  tone: "friendly, plain-spoken, Canadian, never pushy"
+
+product:
+  name: "PriceBack"
+  description: >-
+    An affiliate opportunity: market PriceBack to your audience with your own
+    code and earn a commission on the shoppers it brings. PriceBack is a Canadian
+    app for Costco shoppers: it scans a Costco receipt, watches the price of every
+    item bought, and tells the shopper when a price drops inside Costco's 30-day
+    price-adjustment window, with the steps to claim the difference. Shoppers pay
+    for it through scans, price-drop credits and subscriptions. The programme is
+    for influencers, marketing partners and agencies only; each partner follows
+    its sales and commission in the partner portal.
+  pricing: "Free to join; you earn a commission on the shoppers your code brings"
+  key_benefits:
+    - "A commission on every shopper your code brings, tracked in your own partner portal"
+    - "An easy product to recommend: it gets your audience money back on Costco purchases they already made"
+    - "Built in Canada for Canadian Costco shoppers, in English and French"
+  objection_responses:
+    "not interested": "No problem at all. Thanks for reading, I won't follow up."
+    "how much does it pay": "The commission depends on the deal we set for your code. Happy to share the numbers if you want to look."
+    "we only do paid sponsorships": "Understood. We can talk about a flat fee alongside the code, if your audience is a fit."
+    "is it affiliated with costco": "No. PriceBack is independent and not affiliated with Costco; it helps shoppers use Costco's own price-adjustment policy."
+  offer:
+    primary: "Your own PriceBack code: market the app to your audience and take a commission on every shopper it brings"
+    entry: "A free partner code and access to the partner portal to try it with one post, no commitment"
+    entry_ideas:
+      - "A free partner code and portal access to try it with one post"
+      - "A short walkthrough of how much a typical Costco shopper gets back"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    booking_url: ""
+    meeting_duration: "15 minutes"
+    meeting_owner: "Maxim"
+
+icp:
+  # Influencers, marketing partners and agencies ONLY (the partner programme's
+  # three audiences). No retailers, no shoppers, no other kind of business.
+  industries:
+    - "Marketing Agency"
+    - "Social Media Marketing Agency"
+    - "Influencer Marketing Agency"
+    - "Influencer Talent Management"
+    - "Content Creator"
+  company_size: "1-50 employees"
+  titles:
+    - "Influencer"
+    - "Content Creator"
+    - "Agency Founder"
+    - "Agency Owner"
+    - "Partnerships Manager"
+    - "Influencer Marketing Manager"
+    - "Talent Manager"
+  geography:
+    - "Toronto, ON"
+    - "Montreal, QC"
+    - "Vancouver, BC"
+    - "Calgary, AB"
+    - "Ottawa, ON"
+  geo_coordinates:
+    "Toronto, ON": "43.6532,-79.3832,40"
+    "Montreal, QC": "45.5019,-73.5674,35"
+    "Vancouver, BC": "49.2827,-123.1207,35"
+    "Calgary, AB": "51.0447,-114.0719,30"
+    "Ottawa, ON": "45.4215,-75.6972,30"
+  hiring_signals:
+    - "Influencer Marketing"
+    - "Partnerships"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"            # gmail | microsoft | smtp | instantly
+    max_daily_sends: 20          # low on purpose: a new domain, B2B partners only
+    require_approval: true       # every email waits for Maxim in the Outbox
+    link_domains: ["priceback.ca", "partners.priceback.ca"]
+    send_to_risky: false
+    max_bounce_rate: 0.03
+    warmup:
+      start_date: ""             # <YYYY-MM-DD the warmup started>; blank = no ramp
+      min_days: 14
+      start_sends: 5
+      daily_increase: 2
+      dkim_selector: ""
+    send_window:
+      start: "09:00"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: true
+    signature:
+      logo: ""
+      width: 120
+      alt: ""
+      link: ""
+      direction: "auto"
+  linkedin:
+    enabled: false               # stays off: automation breaks LinkedIn's terms
+
+usage:
+  max_daily_claude_percent: 40   # leave most of the Claude plan for PriceBack work
+  heartbeat_interval_minutes: 30
+  quiet_hours:
+    start: "21:00"
+    end: "08:00"
+    timezone: "America/Toronto"
+
+compliance:
+  # CASL needs the sender's name, a mailing address and a working unsubscribe in
+  # every commercial email. Leave this blank and Sellbird sends with a warning:
+  # DO NOT send until it is filled in.
+  postal_address: ""             # <PriceBack, street or PO box, city, province, postal code>
+  opt_out_line: "Not interested? Reply \"stop\" and I won't email you again. / Pas intéressé ? Répondez « stop » et je ne vous écrirai plus."
+  do_not_contact:
+    - "costco.ca"
+    - "costco.com"
+    - "costcobusinesscentre.ca"
+    - "priceback.ca"
+  precleared:
+    enabled: true                # CASL check on every new recipient before email 1
+    sender_country: "CA"
+    address_source: "unknown"    # honest default: Sellbird builds most addresses from a pattern
+    prospect_country: "CA"

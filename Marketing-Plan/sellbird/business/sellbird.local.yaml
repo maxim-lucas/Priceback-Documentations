@@ -1,0 +1,149 @@
+# Sellbird configuration for PriceBack: BUSINESS CUSTOMERS.
+# The second Sellbird home (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop this file
+# into that home as sellbird.local.yaml. It REPLACES sellbird.yaml (no merge).
+#
+# Fill the three <...> placeholders before the first send:
+#   persona.email               the mailbox on your SEPARATE sending domain
+#   compliance.postal_address   a mailing address you receive post at (CASL + CAN-SPAM)
+#   channels.email.warmup.start_date   the day warmup started on that mailbox
+#
+# Who this targets: businesses that buy at Costco and Costco Business Centre
+# (restaurants, cafes, caterers, bakeries, daycares, convenience stores, small
+# offices). They are CUSTOMERS: they would use and pay for PriceBack themselves.
+# B2B only, at the address the business publishes for its owner or manager.
+# Never individual shoppers (cold email to consumers breaks CASL).
+
+persona:
+  name: "Maxim"
+  company: "PriceBack"
+  role: "Founder"
+  email: "<maxim@your-sending-domain.ca>"   # its own mailbox, not the partners one
+  linkedin: ""
+  tone: "friendly, plain-spoken, Canadian, never pushy"
+
+product:
+  name: "PriceBack"
+  description: >-
+    PriceBack gets a business its money back on Costco and Costco Business Centre
+    purchases. Scan the receipt and PriceBack watches the price of every item
+    bought; when a price drops inside Costco's 30-day price-adjustment window it
+    says so, with the deadline and the steps to claim the difference at the
+    counter or online. Businesses that restock at Costco every week buy the same
+    items over and over, so missed price adjustments add up. Canadian, in English
+    and French, with every warehouse and Business Centre.
+  pricing: "75 free credits to start; credit packs from $3; Unlimited from $4.99 a month or $49.99 a year"
+  key_benefits:
+    - "Money back on Costco and Business Centre purchases you already made"
+    - "No manual tracking: scan the receipt once, PriceBack watches every item for 30 days"
+    - "Exact claim steps and deadline for each drop, at the counter or online"
+  objection_responses:
+    "not interested": "No problem at all. Thanks for reading, I won't follow up."
+    "we don't have time": "That is the point of it: scanning a receipt takes seconds, and PriceBack only speaks up when there is money to claim."
+    "is it affiliated with costco": "No. PriceBack is independent and not affiliated with Costco; it helps you use Costco's own price-adjustment policy."
+    "how much does it cost": "It starts free with 75 credits. After that, Unlimited is $4.99 a month or $49.99 a year."
+  offer:
+    primary: "PriceBack Unlimited: every receipt tracked and every price drop claimed"
+    entry: "75 free credits: scan this month's Costco receipts and see what you are owed"
+    entry_ideas:
+      - "75 free credits to scan this month's Costco receipts"
+      - "A short walkthrough of how PriceBack tracks a weekly Costco restock"
+    goal: "start_trial"
+    booking_method: "ask_preference"
+    booking_url: ""
+    meeting_duration: "15 minutes"
+    meeting_owner: "Maxim"
+
+icp:
+  # Businesses that restock at Costco or a Costco Business Centre.
+  industries:
+    - "Restaurant"
+    - "Cafe"
+    - "Caterer"
+    - "Bakery"
+    - "Daycare"
+    - "Convenience Store"
+    - "Food Truck"
+  company_size: "1-50 employees"
+  titles:
+    - "Owner"
+    - "General Manager"
+    - "Purchasing Manager"
+    - "Office Manager"
+  geography:
+    - "Mississauga, ON"
+    - "Scarborough, ON"
+    - "East Gwillimbury, ON"
+    - "Ottawa, ON"
+    - "St. Catharines, ON"
+    - "Anjou, QC"
+    - "Saint-Hubert, QC"
+    - "New Westminster, BC"
+    - "Edmonton, AB"
+    - "Winnipeg, MB"
+  # Around each Costco Business Centre on the official list (backend/data/warehouses.json).
+  geo_coordinates:
+    "Mississauga, ON": "43.6122,-79.6904,20"
+    "Scarborough, ON": "43.7312,-79.2831,20"
+    "East Gwillimbury, ON": "44.0712,-79.4896,20"
+    "Ottawa, ON": "45.3378,-75.7223,20"
+    "St. Catharines, ON": "43.1786,-79.2485,20"
+    "Anjou, QC": "45.6229,-73.5561,20"
+    "Saint-Hubert, QC": "45.5053,-73.4314,20"
+    "New Westminster, BC": "49.1886,-122.9524,20"
+    "Edmonton, AB": "53.5096,-113.6857,20"
+    "Winnipeg, MB": "49.8963,-97.0536,20"
+  hiring_signals: []
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"            # gmail | microsoft | smtp | instantly
+    max_daily_sends: 20          # low on purpose: a new domain, B2B partners only
+    require_approval: true       # every email waits for Maxim in the Outbox
+    link_domains: ["priceback.ca", "partners.priceback.ca"]
+    send_to_risky: false
+    max_bounce_rate: 0.03
+    warmup:
+      start_date: ""             # <YYYY-MM-DD the warmup started>; blank = no ramp
+      min_days: 14
+      start_sends: 5
+      daily_increase: 2
+      dkim_selector: ""
+    send_window:
+      start: "09:00"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: true
+    signature:
+      logo: ""
+      width: 120
+      alt: ""
+      link: ""
+      direction: "auto"
+  linkedin:
+    enabled: false               # stays off: automation breaks LinkedIn's terms
+
+usage:
+  max_daily_claude_percent: 40   # leave most of the Claude plan for PriceBack work
+  heartbeat_interval_minutes: 30
+  quiet_hours:
+    start: "21:00"
+    end: "08:00"
+    timezone: "America/Toronto"
+
+compliance:
+  # CASL needs the sender's name, a mailing address and a working unsubscribe in
+  # every commercial email. Leave this blank and Sellbird sends with a warning:
+  # DO NOT send until it is filled in.
+  postal_address: ""             # <PriceBack, street or PO box, city, province, postal code>
+  opt_out_line: "Not interested? Reply \"stop\" and I won't email you again. / Pas intéressé ? Répondez « stop » et je ne vous écrirai plus."
+  do_not_contact:
+    - "costco.ca"
+    - "costco.com"
+    - "costcobusinesscentre.ca"
+    - "priceback.ca"
+  precleared:
+    enabled: true                # CASL check on every new recipient before email 1
+    sender_country: "CA"
+    address_source: "unknown"    # honest default: Sellbird builds most addresses from a pattern
+    prospect_country: "CA"
