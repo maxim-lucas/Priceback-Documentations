@@ -16,14 +16,20 @@ accept "no tracking" for it. The answer is a new binary, **4.0.3 / build 72** (4
 | iOS reviewer account shown as a free shopper, trial open; Android unchanged | Priceback #821 | merged, live |
 | App Privacy: Coarse Location, Device ID, Product Interaction → no Third-Party Advertising, not used for tracking | ASC → App Privacy | published |
 | Ads comeback checklist: step 0b (ATT reachable by App Review) | `Roadmap/Ads_Revenue_Concept.md` §4 | written |
+| The rejected version renamed **4.0.1 → 4.0.3**; App Review Notes replaced with the paste-ready block (3,414 chars, code bare) | ASC → iOS App Version | saved 2026-12-01, read back |
+| Description EN + FR: "EARN FREE CREDITS / GAGNEZ DES CRÉDITS GRATUITS" (rewarded video) removed, "with no ads / sans publicité" dropped from the Unlimited line; EULA + Terms + Privacy links kept | ASC → Description | saved 2026-12-01 |
+| What's New EN + FR: the "earn free credits by watching a short video" line removed; 4.0.2's two lines added (deeper savings, compare with nearby warehouses) | ASC → What's New | saved 2026-12-01 |
+| Version bump 4.0.3 / 72 / 72 on `main` (no tag, no build) | Priceback #822 | merged |
+| Privacy policy EN + FR "no ads in the current version" | Priceback-Website #26 | open, merge at release |
 
 ## The release, in order
 
-1. **`<build app>`** with version 4.0.3 (bump PR → tag `v4.0.3` → GitHub release → `eas build --profile production`
-   both platforms). In the build log check `[app.config] … adsSdk=absent`. The `eas-build-post-install` guard
+1. **`<build app>`** with version 4.0.3 (bump done in #822 → tag `v4.0.3` → GitHub release → `eas build --profile
+   production` both platforms). In the build log check `[app.config] … adsSdk=absent`. The `eas-build-post-install` guard
    (`assertAdsUnlinked`) fails the build if AdMob still resolves.
 2. **iOS, once build 72 is processed in ASC:**
-   1. Create version 4.0.3; select build 72; attach **all six IAPs** (Unlimited Monthly, Annual, Monthly (Free Week),
+   1. The version is already 4.0.3 (renamed from the rejected 4.0.1, notes and texts done). Select build 72; attach
+      **all six IAPs** (Unlimited Monthly, Annual, Monthly (Free Week),
       Starter, Pro, Max). They do not carry forward.
    2. **App Privacy → Data Types → Edit → untick Advertising Data → Publish.** ASC accepts it only now (it refused on
       2026-11-30 because 4.0.1 carries the ATT string). Then read the page back: "Data Used to Track You" must be gone
@@ -35,6 +41,9 @@ accept "no tracking" for it. The answer is a new binary, **4.0.3 / build 72** (4
    5. What's New: from the v4.0.3 GitHub release. Do **not** mention ads.
    6. Submit, then **reply to App Review on the 4.0.1 thread** (text below), so the reviewer who wrote it reads it.
 3. **Android, BEFORE the 4.0.3 upload reaches production:**
+   - **Store listing (EN + FR):** remove any "watch a short video / earn free credits" and "ad-free / no ads"
+     subscription wording, as was done on the App Store (not checked on 2026-12-01: the Chrome profile used had no
+     Play Console access).
    - App content → **Ads → "No"**, once 4.0.3 is the only release on every track. (Play refuses an AD_ID permission
      without the declaration, never the reverse, so the upload itself is safe either way; the declaration must
      simply be true once nothing with ads is live.)
