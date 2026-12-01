@@ -11,6 +11,56 @@ Play's is shorter. The "Short version" at the bottom of this file fits both.
 
 ---
 
+## App Store Connect Notes — paste-ready (4.0.3+, 2026-11-30)
+
+Paste exactly this into App Review Information → Notes (3,415 of 4,000 characters). Why each part is there:
+`App_Store_Rejections.md` §5 (4.0.1). It describes a build **without ads** (`ADS_ENABLED=false`); a build with ads
+replaces section 6 (`Roadmap/Ads_Revenue_Concept.md` §4 step 0b). The access code is written bare, never in
+brackets. The iOS reviewer account is a free shopper (Priceback #821), so the paywall and the free week are visible.
+
+```text
+PriceBack helps Canadians reclaim money from retailer price-adjustment policies. Scan a receipt, we track current prices for the items on it, alert you when one drops, and hand you a one-tap claim flow. We take no part in any retailer transaction: the user files the claim with the retailer directly.
+
+1. SIGN IN WITH THE ACCESS CODE
+On the sign-in screen tap "Have an access code?" (the small link below the sign-in buttons), enter the code AppStoreConnectReviewerTempAccess and tap Sign in. No Apple ID, Google account, email or password is needed. (Sign in with Apple and Google stay on the screen for real users; on review devices they cannot complete, so please use the code.)
+
+2. SETUP (Canada only)
+Postal code M5V 3L9, province Ontario. Tick the two agreement checkboxes and tap Finish.
+
+3. IN-APP PURCHASES: WHERE THEY ARE
+Purchases are sold on the Canadian App Store only. Please test with a Sandbox Apple Account whose Country or Region is Canada (Settings > Developer > Sandbox Apple Account). On any other storefront the store returns no products and the purchase screens say "Purchases are only available in Canada" instead of prices.
+- Unlimited Monthly (Free Week), priceback_unlimited_monthly_trial: right after sign-in and setup, the "Start free. Pick your trial." screen opens. Tap "Start my free week". It opens again at every launch for the review account.
+- Unlimited Monthly and Unlimited Annual: tab "Me" > the card's "Unlimited or credits" button. The screen has a Monthly / Annual switch.
+- Credit packs (Starter, Pro, Max, consumable): same screen, below the plans.
+- Restore Purchases, Terms of Use (EULA) and Privacy Policy links are on that screen.
+- Me > Plan & credits shows the current plan, balance and history.
+Prices are read from the store, never hardcoded. Everything runs through StoreKit via RevenueCat; there is no other purchase path.
+
+4. CORE FLOW
+- Tap the camera button in the centre of the tab bar, photograph any receipt (or Choose Photo), review the items, tap Save Receipt. Scans are free on the review account.
+- Home lists the tracked items with the time left in each store's adjustment window. Tap one for its detail.
+- Me: "Download my data" (JSON export) and "Delete my account" (full erasure).
+- Stores: Costco and Best Buy are active; other Canadian retailers show "Coming soon" with their real policy data, by design.
+
+5. PERMISSIONS
+Camera (scanning), photo library (importing a receipt photo), notifications (price-drop alerts), approximate location (nearest Costco warehouse only). One explanatory screen with a single Continue button leads to the system prompts. No microphone, precise location, contacts or health data.
+
+6. NO ADS, NO TRACKING
+This build shows no ads and contains no ad SDK. It does not track users and does not use App Tracking Transparency. Our App Privacy answers declare no tracking.
+
+7. ACCOUNT-GATED MAINTAINER SCREENS
+Internal data-curation screens render only for accounts on a server allow-list, and every endpoint enforces it. The review account cannot see or reach them.
+
+INDEPENDENCE
+PriceBack is independent and is not affiliated with, endorsed by, or sponsored by Costco Wholesale or any other retailer named in the app. We use no retailer logos or trade dress.
+
+NOTES
+- The first scan after install can take 5-10 seconds.
+- Price-drop alerts arrive after a daily price check, not instantly.
+Contact: support@priceback.ca
+```
+
+---
 ## Sign-in — how the reviewer gets in
 
 ### Both stores: use the access code
@@ -61,6 +111,10 @@ looks at a demo account.
 **Both platforms since 3.0.3.** Until 3.0.2 the link was iOS-only; on Android
 the session is now used only while the stored user is this reviewer account, so
 no Google user's credential path changed.
+
+**Since 2026-11-30 (Priceback #821) this holds on Android only.** An iOS request sees the account as a free shopper
+with the trial open (`reviewerShownAsFree`, `reviewerTrialView`), because App Review on iOS must find and buy the
+in-app purchases (4.0.1, `App_Store_Rejections.md` §5); scans stay free for it server-side.
 
 **The reviewer account holds PriceBack Unlimited, complimentary.** Both stores'
 declarations promise the credentials unlock everything, and a reviewer cannot

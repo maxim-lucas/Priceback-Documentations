@@ -13376,6 +13376,21 @@ drop.
   `scripts/check-locks.mjs` guards installs now.
 - **Owed:** the app desk's store labels ship with the next build (not started, as asked).
 
+## 2026-11-30 — App Store rejected 4.0.1: ATT not found, In-App Purchases not found (Priceback #821)
+
+- **Asked:** read the refusal in App Store Connect and fix it for good. Decisions (Maxim): ship without ads, delivered
+  in the next version, with every declaration that removing ads changes; the iOS reviewer account becomes free.
+- **Causes:** 4.0.1 carried AdMob + ATT (`ADS_ENABLED=true` in the EAS production env), but the prompt needs the server
+  switch (off) and a Pay-as-you-go account (the reviewer is shown Unlimited). The notes sent the reviewer to their own
+  Apple ID first, wrote the access code in brackets, lacked the Canadian-storefront paragraph, and the reviewer was on
+  the US storefront (IAPs are Canada-only).
+- **Done:** EAS production `ADS_ENABLED=false` (introspect verified: no ATT, no tracking manifest); ASC App Privacy:
+  three types no longer tracking (Advertising Data must wait for the 4.0.3 binary); #821 merged (iOS reviewer free,
+  trial open); docs: `App_Store_Rejections.md` §5 + §0 checks, `Release_4.0.3_No_Ads.md`, `REVIEWER_NOTES.md`
+  paste-ready block, `Ads_Revenue_Concept.md` step 0b.
+- **Owed:** notes pasted in ASC (session expired, Maxim to sign in); `<build app>` 4.0.3; Play Ads/Advertising
+  ID/Data safety and the privacy-policy PR at release; US storefront on the IAPs is Maxim's call.
+
 ## 2026-12-01 — Warehouse positions: Quebec City BC was on Anjou; 35 corrected (Priceback #820)
 
 - **Asked:** warehouse 1775 (Business Centre, Quebec) had Anjou's coordinates. Is it misplaced or a duplicate of

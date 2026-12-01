@@ -4,6 +4,13 @@
 the deals section (pay as you go only) all subscribers cant see any ads anywhere. implement the mechanism also … if
 AdMob fail the design doesnt show any gabs … before ad activation it should remain as of today."*
 
+> **2026-11-30 — the ads SDK is OUT of store builds again (Maxim).** 4.0.1 was rejected under Guideline 2.1: it
+> carried AdMob and the ATT prompt (`ADS_ENABLED=true` in the EAS production environment), but the prompt only fires
+> once the server `ADS_ENABLED` switch is on (it is off: AdMob is not approved) and never for a subscriber, so App
+> Review could not find it. `ADS_ENABLED` is now `false` in the EAS production environment; from 4.0.3 the binary has
+> no AdMob, no ATT string and a privacy manifest that claims no tracking (`plugins/withIosAdsPrivacyLane.js`). Bringing
+> ads back is §4, **including step 0b** (`Publishing-Compliance/App_Store_Rejections.md` §5).
+
 Status: **mechanism shipped OFF** (app, branch into `main-test-features`). Nothing changes on screen until the build
 switch, the server switch and the AdMob units are turned on — that is Maxim's call (CLAUDE.md, ground rules §6: a
 behaviour is switched on only once measured).
@@ -56,6 +63,15 @@ Changing a rate (`firstAfter`, `every`, `max`) is one line in the table; every s
    template's 2 GB heap → `plugins/withAndroidGradleHeap.js` (4 GB). **Store declarations (Play Advertising ID, Data
    safety, Contains ads) must be done BEFORE the first upload of that build, internal track included** —
    `Publishing-Compliance/AdMob_Setup_And_Store_Declarations.md` Phase D.
+
+0b. **App Review must be able to see the ATT prompt (rejection §5, 2026-11-30).** Before the build that brings the SDK
+   back is submitted: (a) the ATT prompt is requested at first launch on a fresh install, for every account, the
+   reviewer's included, whatever the server switch and the plan say (the request is harmless for a subscriber; the ads
+   gate still decides whether an ad is shown); (b) no custom screen before it offers a way out ("Not now" is the 2.8.18
+   rejection, 5.1.1(iv)): one Continue button, then the system prompt; (c) a screen recording on a physical iPhone
+   showing (a) and (b) goes in App Review Information → Attachment; (d) App Privacy declares the tracking types again;
+   (e) the reviewer notes' "No ads, no tracking" paragraph is replaced. Never set `ADS_ENABLED=true` in the EAS
+   production environment before (a)–(c) are in the binary.
 
 1. AdMob: one banner unit per slot (`dealsFeed` MREC, `dealsFooter`, `warehousePricesFooter`), app-ads.txt crawled.
 2. Build: `ADS_ENABLED=true` in the EAS production environment (no lab lane), unit ids in `extra.admobBannerUnitId` (today one id serves every
