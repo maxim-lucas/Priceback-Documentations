@@ -43,6 +43,13 @@ funnel, time to pay, what shoppers do before paying, breakdowns, monthly cohorts
 searchable table with CSV on every list, a settings editor for the server's settings routes, and a page error
 boundary (a response shape a page did not expect fails that page only, with a notice).
 
+**2026-12-01, conversion filters and shopper profiles** (Priceback `feat/shopper-profiles-insights`, Priceback-Admin
+`feat/conversion-filters-profiles`): the Dashboard gets a filter bar (hide savings-only receipts, hide one-receipt
+one-item shoppers, paid / subscribed / credits / never paid, gender, age range, origin, household, pet, phone, phone age
+and tier, province, membership), the typical real shopper's medians, basic grocery receipts, the one-shot panel and
+breakdowns with the share of payers; the account page gets a Profile panel. Definitions:
+`Technical/Shopper_Profiles_And_Conversion_Filters.md`.
+
 Still missing before a phase counts as done (the app's screen stays the reference until then):
 
 | Phase | Missing on the web |

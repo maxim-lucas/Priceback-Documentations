@@ -1,0 +1,84 @@
+# Shopper profiles and the conversion filters
+
+**Asked (Maxim, 2026-12-01):** *"work the admin web version to include a lot more information about users and the
+behavior leading to conversion (paid users), you can analyze the name to know the nationality (or origin) and the
+gender, and save it in the database always, every new user get his name evaluated and saved after he creates the
+account not during the signup … filters to manage the data on the dashboard: remove all receipts having savings only,
+remove users with 1 time receipt on 1 item only … a median on real standard users, for basic grocery receipts …
+filters also on the final subscriptions (gender, age range or family situation [can be guessed from their receipts of
+costco], origin, mobile device age and type)."*
+
+Decisions (Maxim, 2026-12-01): name reader = **offline lists first, Gemini when unsure**; age range = **estimated from
+the first name**; "savings-only" = a receipt where **every item was bought on an instant saving**; consent: internal
+analysis for marketing only, no declaration (Maxim's call; the Law 25 s. 8.1 profiling question was raised and
+answered).
+
+## What is known about a shopper, and where each value is defined
+
+| Value | Source | Stored? | One definition |
+|---|---|---|---|
+| Gender (female / male) | the name | `shopper_profiles` (migration 0074) | `lib/shopperProfile.offlineEstimate`, `readAiAnswer`, `merge` |
+| Origin (15 cultural regions) | the name | `shopper_profiles` | `lib/shopperProfile.ORIGINS` |
+| Age range (18-24 … 65+) | the first name's popular decade | `shopper_profiles` | `ageRangeFor`; confidence 0.45 at most (0.3 for a name given to children today) |
+| Household (baby / children / no children seen / not enough receipts) | receipt lines | no, read live | `FAMILY_SIGNALS`, `householdLabel`; SQL twin `shopperProfileRepo.signalSql` |
+| Pet | receipt lines | no, read live | `FAMILY_SIGNALS.pet` |
+| Phone type, maker, release year, age, tier | `devices` (brand, model) | no, read live | `deviceProfile`, `deviceAgeLabel` |
+
+The name lists are `lib/shopperNameLists.js` (data only): first names with gender and peak decade, first names and
+surnames that mark an origin, surname endings (`-opoulos`, `-ski`, `-sson`, `-zadeh` …) and particles (`El`, `van`, `di`).
+A name in two origin lists tells none. Family-name-first names (`Nguyen Van Minh`, `Wang Wei`) are read as such.
+A Hispanic or British surname alone is unsure (Filipino and Caribbean Canadians carry them): Gemini is asked.
+
+## The background job
+
+`jobs/shopperProfiles.js`, cron `7,22,37,52 * * * *` (production only, `lib/schedulerGate`): a count first
+(`pendingCount`), the job and its `job_runs` row only when an account waits. Never on the sign-in path.
+
+- Reads live accounts with no row, or whose `md5(name|email)` changed (`NAME_KEY_SQL`, beside `keyFor`).
+- The text read: the account name, else `first.last@` from the email (never the address; Apple relay addresses skipped).
+- Offline answer sure on gender, origin (≥ 0.7) and age → saved, `reader = offline`.
+- Unsure → Gemini, **paid key only** (`backupApiKey: null`: a free tier may keep what it is sent), names only, 25 to a
+  call, 100 names a run; past the cap the name waits for the next run. Gemini down or unconfigured → the offline answer
+  is saved. `merge` keeps the surer answer per field.
+- No name to read → `reader = none`, empty estimate.
+
+**Cost:** 641 accounts in production (2026-12-01): the backfill is about 7 runs (under 2 hours), then a handful of names
+a day. One Gemini call per 25 unsure names (Flash: well under a cent a call). A quiet tick is one indexed count.
+
+## The dashboard (GET /api/admin/insights/conversion)
+
+Query (all optional, additive; `insightsRepo.parseFilters`): `excludeSavingsOnly=1`, `excludeOneShot=1`,
+`paid=payers|subscribers|credits|never`, and a label per dimension: `gender`, `ageRange`, `origin`, `household`, `pet`,
+`deviceType`, `deviceAge`, `deviceTier`, `province`, `platform`, `membership`, `trial`.
+
+Definitions, once each, in `repos/insightsRepo.js`:
+
+- **Savings-only receipt** (`isSavingsOnly`): every live item line has `original_price > line_total`. Hidden with its
+  drops when the filter is on. Production 2026-12-01: 7 of 482 live receipts.
+- **One-shot shopper** (`isOneShot`): exactly one live receipt, with one item. Production: 4 of 208 scanning accounts,
+  1 told a $75 drop, none paid.
+- **Real standard shopper** (`isStandard`): scanned, not a one-shot, not only savings-only receipts.
+- **Basic grocery receipt** (`isGroceryReceipt`): 5+ items, at least half in a known department, 60%+ of those food
+  (`FOOD_DEPARTMENTS`: Pantry, Fresh Produce, Dairy, Baked Goods, Frozen Food, Deli, Beverages, Meat, Seafood,
+  Meat Alternatives).
+
+New in the answer: `segments` (one-shot counts and what they were told, savings-only receipts, standard accounts; counted
+before the filters), `typical.standard` (medians for all / paid / never paid: receipts, items per receipt, basket, days
+between receipts, days to the first drop, drops and savings told), `typical.grocery`, and breakdowns by gender, age
+range, origin, household, pet, phone type / age / tier, receipts scanned, first receipt size and usual basket, each with
+the share of payers. The web desk's Dashboard has the filter bar; the account page has a Profile panel
+(`report.profile`, `shopperProfileRepo.forUser`).
+
+## Production steps
+
+1. Apply `0074_shopper_profiles.sql` on production with its ledger row (before the deploy).
+2. Merge (Railway deploys). The cron fills existing accounts in about 2 hours.
+3. Deploy the web desk (`npm run deploy` in Priceback-Admin): an older backend ignores the new query and the panels
+   that need the new fields stay hidden.
+
+## Tests
+
+`tests/shopperProfile.test.js` (lists, Gemini request/answer, phone table, line signals, the job with a fake Gemini),
+`tests/insightsConversion.test.js` (filters, definitions, medians), `tests/shopperProfileDb.test.js` (dev database: the
+job re-reads a changed name, the SQL signals equal the JS ones, the report's profile, the insights with filters),
+`dataCleanupRegistry` (the table goes with its account). Web desk: `src/lib/insights.test.ts`.
