@@ -28,4 +28,11 @@ Three of the four drive comments with a keyword in the caption ("Comment HOOKSâ€
 9. **Canada only, Canadian money.** Prices are Canadian dollars, and the totals say "CAD" where it helps. Cash never appears: the video models draw US dollar bills, as they did in the Dec 1 v2 counter scene. The refund is shown as a receipt and a notification.
 10. **Small drops add up.** Shoppers think a $3 drop isn't worth the trip. Show the running total across the weeks: $3, $15, $5, $12, $35 CAD back. This is Maxim's point from 2026-12-01.
 11. **A scan happens once.** If a receipt or price tag scan is shown on camera, it is one smooth action with a single tap, done. Repeated tapping makes viewers think the app is hard to use; it happened in the Dec 1 v2 clip with Maxim's persona. When the presenter's phone is the camera, the scan is spoken, and the real app screen shows the result.
-12. **The post caption carries a comment keyword**, e.g. "Comment RECEIPT and we'll send you the app". Use it only once an auto-DM is set up to answer.
+12. **Tell the claim story in the real order (Maxim, 2026-12-01).**
+    1. Buy at full price.
+    2. Scan the receipt once, after shopping.
+    3. Within 30 days, PriceBack sends a price-drop notification.
+    4. On the next trip to Costco anyway, or while returning something, stop at the customer service desk with the receipt while the item is still on sale.
+
+    Never compress this into "scan and get money". Never imply claiming from home, on old receipts outside the window, or on an item that was already discounted when bought (rule 8f). The presenter never puts an item she says she already bought into her cart.
+13. **The post caption carries a comment keyword**, e.g. "Comment RECEIPT and we'll send you the app". Use it only once an auto-DM is set up to answer.
