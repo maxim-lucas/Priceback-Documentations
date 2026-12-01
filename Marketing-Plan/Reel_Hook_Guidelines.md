@@ -25,4 +25,6 @@ Three of the four drive comments with a keyword in the caption ("Comment HOOKSâ€
 6. **No made-up app screens in generated footage.** A phone in the footage either faces away from the camera or is the camera itself. The app appears only through the real renders (`Marketing-Plan/app-renders-4.0.2/`), which are green; the AI tends to invent blue screens.
 7. **Realistic presenters.** Use the car-selfie recipe: front camera at arm's length, flat light, visible pores, uneven skin, faint shadows, asymmetry, mild compression. No beauty smoothing and nothing cinematic.
 8. **End on a payoff, not a logo.** The end card repeats the hook's number ("Get the $30 back."), shows the real notification, gives three short benefits and one CTA. Keep line spacing tight, with no large gaps.
-9. **The post caption carries a comment keyword**, e.g. "Comment RECEIPT and we'll send you the app". Use it only once an auto-DM is set up to answer.
+9. **Canada only, Canadian money.** Prices are Canadian dollars, and the totals say "CAD" where it helps. Cash never appears: the video models draw US dollar bills, as they did in the Dec 1 v2 counter scene. The refund is shown as a receipt and a notification.
+10. **Small drops add up.** Shoppers think a $3 drop isn't worth the trip. Show the running total across the weeks: $3, $15, $5, $12, $35 CAD back. This is Maxim's point from 2026-12-01.
+11. **The post caption carries a comment keyword**, e.g. "Comment RECEIPT and we'll send you the app". Use it only once an auto-DM is set up to answer.
