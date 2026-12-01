@@ -66,6 +66,14 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - Chilled items come from the walk-in cooler.
    - Claims happen at the membership counter near the entrance.
    - The setting always makes physical sense.
+5. **The video model never draws a brand mark that stays on screen (Maxim, 2026-12-01).** Wave 1 showed the same receipt black in one shot and in colour in the next, and the store sign as "COSTCO" in one video and "COSCO" in another. Seedance can't keep a logo consistent even with the exact reference, so no generated logo is trusted:
+   - **Store signs are kept out of the shot in the prompt.** Frame the aisle toward the racking and pallets. Say "no store signs, no banners, no red-and-blue logo anywhere, no lettering on the walls". At the service desk, the camera faces the staff and the counter, not the sign above it.
+   - **The receipt never faces the camera in the prompt.** She holds it folded, or the printed side faces the staff or her cart, and it is never raised toward the lens. When the receipt must be read on screen, it is our own render (`receipt.js`) as an app card or a composite, never the model's paper.
+   - **Packaging and boxes turn their labels away** ("no readable words on any box or bottle"). Wave 1 printed "VOLEOSE" on a water case.
+   - **Post check, every clip, before the edit:**
+     - `signblur2.py`: finds a red sign with white letters (never lips or skin) and blurs it into the background. Blurred like depth of field.
+     - `fixlogo.py <in> <out> <t0-t1,…>`: finds an AI receipt logo (red box + blue bar) and replaces it with the real black thermal logo, keeping the hands over it.
+     - A contact sheet every 0.4 s around each receipt and sign moment, and every 2 s over the rest. A clip with a coloured logo, a misspelled brand or a readable invented word left on screen is not delivered.
 
 ## 3. Presenter
 
