@@ -28,15 +28,29 @@ export const DEALS = [
   deal("31062", "Kirkland Signature Nanaimo Bars", "Kirkland Signature - Barres nanaimo, 1,275 kg", 14.99, 3, "2026-12-03", CDN + "7649a05c-ad6d-46ef-9189-b5542cea2501.jpg"),
 ];
 
-/* Maxim's own receipt, Costco Gloucester #1362, 2026-11-08 (r_1794787630304_xn6bs), and the two
-   official savings that started after it (production savings table). Shown as of Nov 28. */
-export const CLAIM_RECEIPT = { storeId: "costco", purchaseDate: "2026-11-08" };
-export const CLAIM_DROPS = [
-  { key: "burrata", name: "Bella Casara Burrata", nameFr: "Bella Casara - Fromage burrata, 2 × 250 g", savings: 4,
-    item: { price: 13.99, priceDrop: { savings: 4, currentPrice: 9.99, savingEnds: "2026-11-29" } } },
-  { key: "minibellas", name: "Cremini Mushroom", nameFr: "Highline - Mini-champignons Bella entiers, 680 g", savings: 1.5,
-    item: { price: 5.49, priceDrop: { savings: 1.5, currentPrice: 3.99, savingEnds: "2026-12-06" } } },
-];
+/* Maxim's real price drops (production price_drop_notifications, user maxim.louka@gmail.com).
+   Each drop carries its own receipt (store + purchase date) for the real deadline rule.
+   - Costco: Ho-Ya soy sauce, Gloucester Business Centre #802, bought 2026-11-15 at 8.49, official saving
+     $2.00 from Nov 16 to Nov 22, pushed 2026-11-16 09:08, claimed.
+   - Best Buy: Samsung 85LS03FW PRO bought 2026-10-28 at 3699.99, drop to 2848.97 pushed 2026-11-18 15:36
+     (claimed $851.02); AirPods Pro 3 bought 2026-10-30 at 279.99, drop to 259.99 pushed 2026-11-21 (claimed $20).
+   NOT used: the Nov 8 burrata (bought already at $4 off: rule 8f, no drop). */
+const HOYA = { key: "hoya", storeId: "costco", receipt: { storeId: "costco", purchaseDate: "2026-11-15" },
+  name: "Ho-Ya Naturally Brewed Soy Sauce", nameFr: "Ho-ya - Sauce soja, 2 × 1 l", savings: 2,
+  item: { price: 8.49, priceDrop: { savings: 2, currentPrice: 6.49, savingEnds: "2026-11-22" } } };
+const TV = { key: "tv", storeId: "bestbuy", receipt: { storeId: "bestbuy", purchaseDate: "2026-10-28" },
+  name: "Samsung 85LS03FW PRO", nameFr: "Samsung 85LS03FW PRO", savings: 851.02,
+  item: { price: 3699.99, priceDrop: { savings: 851.02, currentPrice: 2848.97 } } };
+const AIRPODS = { key: "airpods", storeId: "bestbuy", receipt: { storeId: "bestbuy", purchaseDate: "2026-10-30" },
+  name: "AirPods Pro 3", nameFr: "AirPods Pro 3", savings: 20,
+  item: { price: 279.99, priceDrop: { savings: 20, currentPrice: 259.99 } } };
+
+/* To claim / lock screen scenarios: which drops were open, and the push shown, at that moment. */
+export const CLAIM_SCENARIOS = {
+  costco: { drops: [HOYA], push: "hoya", stores: ["costco"] },                         // 2026-11-16 09:08
+  all: { drops: [HOYA, TV, AIRPODS], push: "airpods", stores: ["costco", "bestbuy"] }, // 2026-11-21 12:00
+  tv: { drops: [HOYA, TV], push: "tv", stores: ["costco", "bestbuy"] },                // 2026-11-18 15:36
+};
 
 /* Warehouse prices at Gloucester for "fanttik": official regular less the running saving. */
 export const WP_ROWS = [

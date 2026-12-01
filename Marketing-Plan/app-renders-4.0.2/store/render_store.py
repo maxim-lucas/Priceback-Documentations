@@ -2,7 +2,7 @@ import asyncio, pathlib
 from playwright.async_api import async_playwright
 from PIL import Image
 D = pathlib.Path(__file__).parent
-NAMES = ["01-price-drop-alerts", "02-claim-at-the-store", "03-scan-receipt", "04-warehouse-deals", "05-warehouse-prices", "06-best-buy", "07-all-your-stores"]
+NAMES = ["01-price-drop-alerts", "02-claim-at-the-store", "03-scan-receipt", "04-warehouse-deals", "05-warehouse-prices", "06-best-buy", "07-all-your-stores", "02b-claim-at-the-store-costco-only"]
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files"])

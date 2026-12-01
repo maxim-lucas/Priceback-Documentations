@@ -115,23 +115,25 @@ import SpDropRow from "@app/components/spaces/SpDropRow";
 import { claimDeadlineLabel } from "@app/components/ClaimDeadlineChip";
 import { itemClaimDeadline } from "@app/services/claimDeadline";
 import { dropPct } from "@app/services/storeSpaceData";
-import { CLAIM_DROPS, CLAIM_RECEIPT } from "./data";
+import { CLAIM_SCENARIOS } from "./data";
 
 const money = (n) => t("money.amount", { amount: (Number(n) || 0).toFixed(2) });
 
-export function claimRows(todayISO) {
-  return CLAIM_DROPS.map((d) => ({
+export function claimRows(todayISO, scenario) {
+  return CLAIM_SCENARIOS[scenario].drops.map((d) => ({
     ...d,
-    deadline: itemClaimDeadline(CLAIM_RECEIPT, d.item, todayISO),
+    deadline: itemClaimDeadline(d.receipt, d.item, todayISO),
     pct: dropPct(d.item),
   })).sort((a, b) => (a.deadline.lastDayISO || "").localeCompare(b.deadline.lastDayISO || ""));
 }
 
-export function ToClaim({ lang }) {
-  const rows = claimRows(window.__TODAY);
+const toClaim = (scenario) => function ToClaimScreen({ lang }) {
+  const rows = claimRows(window.__TODAY, scenario);
+  const stores = CLAIM_SCENARIOS[scenario].stores;
   const amount = rows.reduce((n, r) => n + r.savings, 0);
   const drops = rows.length === 1 ? t("home.toClaimDropsOne") : t("home.toClaimDropsMany", { count: rows.length });
-  const pills = [["all", t("toClaim.allStores")], ["costco", "Costco"]];
+  const names = { costco: "Costco", bestbuy: "Best Buy" };
+  const pills = [["all", t("toClaim.allStores"), rows.length]].concat(stores.map((id) => [id, names[id], rows.filter((r) => r.storeId === id).length]));
   return (
     <Frame>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 8, paddingHorizontal: 14, paddingBottom: 12 }}>
@@ -140,7 +142,7 @@ export function ToClaim({ lang }) {
         <View style={{ width: 36 }} />
       </View>
       <View style={{ flexDirection: "row", gap: 6, paddingHorizontal: 14 }}>
-        {pills.map(([id, label]) => <SpPill key={id} on={id === "all"}>{t("toClaim.pill", { label, count: rows.length })}</SpPill>)}
+        {pills.map(([id, label, count]) => <SpPill key={id} on={id === "all"}>{t("toClaim.pill", { label, count })}</SpPill>)}
       </View>
       <View style={{ marginTop: 6 }}>
         <View style={{ paddingTop: 14, paddingHorizontal: 16, paddingBottom: 8 }}>
@@ -149,7 +151,7 @@ export function ToClaim({ lang }) {
         </View>
         <Card style={{ marginHorizontal: 12 }}>
           {rows.map((d, i) => (
-            <SpDropRow key={d.key} storeId="costco" title={lang === "fr" ? d.nameFr : d.name} pct={d.pct} chip={claimDeadlineLabel(d.deadline)} savings={d.savings} last={i === rows.length - 1} />
+            <SpDropRow key={d.key} storeId={d.storeId} title={lang === "fr" ? d.nameFr : d.name} pct={d.pct} chip={claimDeadlineLabel(d.deadline)} savings={d.savings} last={i === rows.length - 1} />
           ))}
         </Card>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, marginHorizontal: 12, marginBottom: 18, padding: 12, borderRadius: 14, backgroundColor: C.accentSoft }}>
@@ -159,7 +161,7 @@ export function ToClaim({ lang }) {
       </View>
     </Frame>
   );
-}
+};
 
 /* ---------- Lock screen push (backend/priceDropNotifier.js verifiedDrop, exact copy) ---------- */
 const PUSH = {
@@ -186,10 +188,10 @@ export function pushFor(lang, drop, totalAll) {
   };
 }
 
-export function Lock({ lang }) {
-  const rows = claimRows(window.__TODAY);
+const lock = (scenario) => function LockScreen({ lang }) {
+  const rows = claimRows(window.__TODAY, scenario);
   const total = rows.reduce((n, r) => n + r.savings, 0);
-  const newest = rows.find((r) => r.key === "minibellas");
+  const newest = rows.find((r) => r.key === CLAIM_SCENARIOS[scenario].push);
   const push = pushFor(lang, newest, total);
   const d = new Date(window.__NOW || Date.now());
   const day = d.toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Toronto" });
@@ -210,7 +212,7 @@ export function Lock({ lang }) {
       </View>
     </View>
   );
-}
+};
 
 /* ---------- Warehouse prices (src/screens/WarehousePricesScreen.js), search "fanttik" ---------- */
 import ProductRow from "@app/components/spaces/ProductRow";
@@ -289,5 +291,6 @@ const slide = (i) => function Slide() {
   return <View style={{ width: 390, height: 844, backgroundColor: C.bg }}><StatusBar /><View style={{ flex: 1 }}><SlideStep index={i} onJump={() => {}} onSkip={() => {}} onNext={() => {}} /></View></View>;
 };
 
-export const SCREENS = { deals: Deals, toclaim: ToClaim, lock: Lock, warehouse: WarehousePrices, bestbuy: BestBuy,
+export const SCREENS = { deals: Deals, warehouse: WarehousePrices, bestbuy: BestBuy,
+  toclaim: toClaim("costco"), lock: lock("costco"), toclaim_bb: toClaim("all"), lock_bb: lock("tv"),
   ob1: slide(0), ob2: slide(1), ob3: slide(2), ob4: slide(3) };

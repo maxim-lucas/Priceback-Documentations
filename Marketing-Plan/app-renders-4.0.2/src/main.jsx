@@ -15,7 +15,7 @@ import { STORES } from "@app/constants/stores";
 
 // Pre-launch content (Maxim, 2026-12-01: "we always prepare the content before the live"):
 // Best Buy is drawn as shoppers will see it once stores.enabled is on.
-if (id === "bestbuy" || qs.get("bestbuyLive") === "1") {
+if (id === "bestbuy" || id.endsWith("_bb") || qs.get("bestbuyLive") === "1") {
   const bb = STORES.find((s) => s.id === "bestbuy");
   if (bb) { bb.enabled = true; bb.adminPreview = false; }
 }

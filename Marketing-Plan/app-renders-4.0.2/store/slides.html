@@ -88,15 +88,16 @@ const T = {
 // Slide → stage colour + visual. phone: an exact app render; art: the onboarding's own stage art.
 const LAYOUT = [
   { stage: "accent", phone: "lock" },
-  { stage: "ink", phone: "toclaim" },
+  { stage: "ink", phone: "toclaim_bb" },
   { stage: "lime", art: "ob1_stage" },
   { stage: "mint", phone: "deals" },
   { stage: "accent", phone: "warehouse" },
-  { stage: "ink", phone: "bestbuy" },
+  { stage: "ink", phone: "lock_bb" },
   { stage: "mint", art: "ob4_stage", disc: true },
+  { stage: "ink", phone: "toclaim", copyOf: 2 },   // 8: slide 2, Costco only (publishable before Best Buy is live)
 ];
 
-const L = LAYOUT[n - 1], S = ST[L.stage], C = T[lang].s[n - 1];
+const L = LAYOUT[n - 1], S = ST[L.stage], C = T[lang].s[(L.copyOf || n) - 1];
 const pillBg = L.stage === "ink" ? "#0d3d28" : S.pill;
 const pillInk = L.stage === "ink" ? "#bef264" : S.ink;
 const visual = L.phone

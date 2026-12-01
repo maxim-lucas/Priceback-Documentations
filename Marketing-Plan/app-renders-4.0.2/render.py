@@ -1,6 +1,6 @@
 import sys, asyncio, pathlib
 from playwright.async_api import async_playwright
-NOW = {"toclaim": "2026-11-28T09:41:00-05:00", "lock": "2026-11-28T09:41:00-05:00"}
+NOW = {"toclaim": "2026-11-16T09:10:00-05:00", "lock": "2026-11-16T09:08:00-05:00", "toclaim_bb": "2026-11-21T12:00:00-05:00", "lock_bb": "2026-11-18T15:36:00-05:00"}
 OUT = pathlib.Path(__file__).parent / "out"
 async def main(screens, langs, scale=3):
     async with async_playwright() as p:
