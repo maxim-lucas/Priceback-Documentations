@@ -82,3 +82,22 @@ the share of payers. The web desk's Dashboard has the filter bar; the account pa
 `tests/insightsConversion.test.js` (filters, definitions, medians), `tests/shopperProfileDb.test.js` (dev database: the
 job re-reads a changed name, the SQL signals equal the JS ones, the report's profile, the insights with filters),
 `dataCleanupRegistry` (the table goes with its account). Web desk: `src/lib/insights.test.ts`.
+
+## Family and friends left out of the dashboard (2026-12-01, later the same day)
+
+> *"exclude shoppers from egypt or having the same postal code K1W 0P9 (these are always my family and friends) i will
+> send you a list later … only from the dashboard as irrelevant"* (Maxim). Detection: IP country + the list + K1W 0P9;
+> family accounts were mostly made before the real users came in (around 2026-10-03).
+
+- **One rule:** `lib/dashboardExclusions.js`. Out when ANY matches: postal code in `postalCodes` (default `K1W0P9`), the
+  country the app last opened from in `countries` (default `EG`), the email or account id in `accounts` (Maxim's list),
+  or `createdBefore` set and the account's Toronto day (`displayTime.adminDay`) before it (default: off; 20 accounts were
+  made before the launch week of 2026-09-28). Stored in `app_config` `DASHBOARD_EXCLUSIONS`, edited on the Dashboard
+  ("Family & friends left out" panel), routes `GET/PUT /api/admin/dashboard-exclusions`.
+- **Dashboard only:** `insightsRepo.conversion` drops them (with their receipts) unless `includeFamily=1`; nothing else
+  reads the rule. `segments.familyExcluded` says how many.
+- **Country:** `users.ip_country` / `ip_country_at` (migration 0075), written on app open (`GET /api/me/bootstrap`) by
+  `lib/ipCountryStamp` at most hourly per account and only when it changes; read offline by `lib/ipCountry` from
+  `lib/ipCountryRanges.json` (AFRINIC's public allocation file: 176 IPv4 ranges + 22 IPv6 blocks for Egypt), rebuilt with
+  `node scripts/build-ip-country.js <url> EG`. The IP itself is never stored. Registration country: a VPN reads as its
+  network's country. Only accounts that open the app after the deploy get a country.

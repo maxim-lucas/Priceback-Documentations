@@ -13406,3 +13406,17 @@ drop.
 - **Docs:** `Technical/Shopper_Profiles_And_Conversion_Filters.md`, `Roadmap/One_Item_Trial_Receipts.md`,
   `Roadmap/Admin_Web_Desk.md`.
 - **Owed:** 0074 on production + ledger row (Maxim's OK), merge, then the web desk deploy; the roadmap's four questions.
+
+## 2026-12-01 (cont.) — family & friends off the dashboard, the "$601 Auth", Partners complete, desk audit
+
+- **Asked:** exclude Egypt and K1W 0P9 shoppers (family and friends) from the dashboard only, list to come; what is
+  "Auth $601"; fix and optimize the admin backend (audit every page); Partners: create, edit, invite.
+- **Answers:** "Auth total" = 601 sign-in refusals in the period, not money (display bug, fixed).
+- **Built:** `lib/dashboardExclusions`, `lib/ipCountry` (+ ranges JSON, `scripts/build-ip-country.js`),
+  `lib/ipCountryStamp`, migration 0075 `users.ip_country`; insights `includeFamily`; `GET/PUT /api/admin/dashboard-exclusions`;
+  `updatePartner` takes name + type; the user list sends `receiptCount` + `appSeenAt`. Web: Partners page, family panel,
+  money/count fix, promo / tag review / accounts column fixes.
+- **Measured (dev DB, in-process, warm):** every desk list answers in 15–330 ms; the data-cleanup scan ~1.5 s (a full scan
+  by design). First calls after a cold start take 0.5–1.8 s. No route needed a rewrite.
+- **Owed:** 0075 on production (Maxim's OK), merge, desk deploy; Maxim's list of family accounts; whether to turn on the
+  created-before rule.
