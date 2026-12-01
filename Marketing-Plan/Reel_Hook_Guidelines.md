@@ -106,8 +106,15 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - a closing line worth repeating ("Stop leaving money at Costco").
 
    No generic filler ("this app is amazing"). Every line earns its seconds. Scripts are approved before generation.
-4. **A scan happens once**, as one smooth action with a single tap.
-5. **The caption carries a comment keyword** ("Comment RECEIPT…"), only once an auto-DM answers it.
+
+   **Natural, everyday sentences, in English and in the French subtitles (Maxim, 2026-12-01).** Write the way people actually talk:
+   - "Costco was sitting on my thirty dollars", not "thirty of my dollars".
+   - French reads as natural Québec speech: "on compte nos cennes", "j'ai pas une heure à passer à scroller".
+   - Never a word-for-word translation.
+   - If a generated line sounds stiff, cut it in the edit rather than keep it.
+4. **Hooks get stronger every round.** Both the spoken hook and the on-screen hook must stop the scroll in under 2 seconds. Use a specific number, a sharp frustration, or a surprising claim, and test new shapes each wave.
+5. **A scan happens once**, as one smooth action with a single tap.
+6. **The caption carries a comment keyword** ("Comment RECEIPT…"), only once an auto-DM answers it.
 
 ## 6. Edit style (post, Higgsedit)
 
@@ -129,6 +136,16 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - **Cuts follow the voice.** Cut on breaths and dead air, keep the rhythm tight, and pair every zoom with a beat.
    - Use subtle motion and sound design (whoosh or pop on cards and zooms), held well under the voice.
    - Never zoom so far that the face crops badly. Never let a card cover the face.
+   - **Zoom density (Maxim, 2026-12-01):**
+     - Change the framing on every spoken line: alternate a wide (~1.04) and a tight (~1.15) framing, with a slow drift inside each line.
+     - Number and payoff lines get the strongest punch-in (~1.24).
+     - Tooling: `autozoom.py` builds the keys from the transcript, and `zoom.py` applies them.
+7. **App cards have clean rounded edges.**
+   - The notification is cut out with a transparent rounded mask (`*_rgba.png`), never a rectangle with the dark lock-screen corners showing.
+   - The card's corner radius matches the real iOS notification.
+8. **Garbled AI text is never left on screen.**
+   - This covers receipt headers, store signs, packaging and cart handles.
+   - Cover it with a real app card at that moment, frame it out with a zoom, or cut the shot.
 
 ## Reference reels (Maxim, 2026-12-01)
 
