@@ -46,7 +46,26 @@ Check the whole path, not just the last fix.
       Subscribe, which reads as a broken app.
 - [ ] The reviewer access code is in App Review Information → Notes, with the
       instructions from `REVIEWER_NOTES.md`. Both providers fail on review
-      devices; the code is the only path that works.
+      devices; the code is the only path that works. **It is the FIRST
+      instruction, and the code is written bare** — never "use your own Apple
+      ID" first (the 4.0.1 reviewer did exactly that and never reached the
+      purchases), never in angle brackets (`<code>` reads as a placeholder or
+      gets typed with the brackets). See rejection #5.
+- [ ] **The notes name the exact taps to every IAP submitted** (product name →
+      screen → button), the Free Week included. "We cannot locate the In-App
+      Purchases" is a 2.1(b) rejection on its own. See rejection #5.
+- [ ] **The notes describe THIS binary.** Every feature they claim (ads, ATT,
+      a screen) is in the build being submitted; anything the build does not
+      have is not mentioned. 4.0.1's notes said "AdMob ads, ATT on the first
+      ad-eligible screen": App Review went looking for it.
+- [ ] **ATT is either reachable by the reviewer or absent from the binary.**
+      Run `APP_ENV=production npx expo config --type introspect --json` with
+      the EAS production environment's `ADS_ENABLED` value and read
+      `ios.infoPlist.NSUserTrackingUsageDescription`. Present → the prompt must
+      appear on a fresh install for the reviewer account (no server switch, no
+      plan, no "Not now" in front of it), App Privacy declares tracking, and a
+      device recording is attached. Absent → App Privacy declares no tracking
+      and no Advertising Data. Anything in between is rejection #5.
 - [ ] The notes also carry the **Canadian-storefront instruction** ("In-app
       purchases are sold on the Canadian App Store only … use a Sandbox Apple
       Account whose Country or Region is Canada"). The five IAPs exist on the
@@ -74,6 +93,92 @@ Check the whole path, not just the last fix.
 - [ ] Every paid feature is reachable by the reviewer account without buying
       anything — Play reviewers cannot purchase or start a trial. Any new
       subscription gate must be checked against `reviewer:appstore`.
+
+---
+
+## 5. Guideline 2.1 — ATT prompt not found, and 2.1(b) — In-App Purchases not found (4.0.1, 2026-11-30)
+
+- **Version:** 4.0.1 (70) · **Submission:** `74ddcd41-c7f2-484f-9e4d-9f7971f61f77`
+- **Reviewed:** 2026-11-30, on an iPad Air 11-inch (M3), iPadOS 27.0
+- **Answered by:** 4.0.3 (72, to be built), Priceback #821 (server, live), ASC changes below
+
+### What Apple said
+
+1. *"The app uses the AppTrackingTransparency framework, but we are unable to
+   locate the App Tracking Transparency permission request."* Either show it
+   (with a device screen recording in the notes) or, if the app does not track,
+   update App Privacy to declare no tracking.
+2. *"We cannot locate the In-App Purchases, such as Unlimited Monthly ($3.99 USD
+   per month)."* Reply with the steps to find them, including any storefront
+   restriction.
+
+### What was actually wrong
+
+**1. ATT: the binary could ask, but nobody could ever see it ask.** 4.0.0 and
+4.0.1 were built with `ADS_ENABLED=true` in the EAS production environment, so
+AdMob, `NSUserTrackingUsageDescription` and a tracking privacy manifest shipped,
+and App Privacy was republished on 2026-11-25 to declare four tracking types.
+But `adsService` requests ATT only when an ad is about to load: the server
+`ADS_ENABLED` switch must be on (it is off, AdMob is not approved), the account
+must be Pay-as-you-go (the reviewer account is shown Unlimited), and a custom
+"Not now" primer stands in front of the system prompt. On a review device the
+prompt is unreachable. The primer is also the 2.8.18 pattern (rejection #2), so
+the day it became reachable it would have been the next rejection.
+
+**2. IAP: the reviewer never reached a purchase screen.** Three causes, each
+sufficient:
+
+- The notes opened with *"NO DEMO ACCOUNT NEEDED. Tap Continue with Apple…"*.
+  The access code came second, written as `<AppStoreConnectReviewerTempAccess>`
+  (brackets included). Production shows `reviewer:appstore` last seen on
+  2026-10-30 with 3.4.0: the 4.0.1 reviewer used their own Apple ID.
+- The reviewer was on the **US** storefront (they quote $3.99 USD). Every
+  PriceBack IAP is on sale in Canada only (1 of 175 regions), so the store
+  returned no products and the app said "Purchases are only available in
+  Canada". The Canadian-storefront paragraph (§0) was **missing** from the
+  4.0.1 notes.
+- Had they used the code, `reviewer:appstore` is shown complimentary Unlimited
+  (rejection #3, for Play): no paywall, and the Free Week, submitted with 4.0.1,
+  is offered only on screen H to an account that never had a trial.
+
+### What shipped
+
+- **No ads in 4.0.3** (Maxim, 2026-11-30: ship without ads, deliver it in the
+  next version). `ADS_ENABLED=false` in the EAS production environment, set the
+  same day. Verified with `expo config --type introspect`: no ATT string,
+  `NSPrivacyTracking: false`, no tracking domains, no Advertising Data type, no
+  AdMob plugin (`withIosAdsPrivacyLane`). The ads comeback checklist gained
+  step 0b (`Roadmap/Ads_Revenue_Concept.md` §4).
+- **App Privacy**: on 2026-11-30 Coarse Location, Device ID and Product
+  Interaction lost "Third-Party Advertising" and "used for tracking". ASC
+  refused to drop the last tracking type while the live binaries carry the ATT
+  string (*"Your app contains NSUserTrackingUsageDescription … upload a new
+  build"*), so **Advertising Data stays declared until 4.0.3 is uploaded**, then
+  it is removed (`Publishing-Compliance/Release_4.0.3_No_Ads.md`).
+- **Priceback #821** (live): `reviewer:appstore` is shown as a free shopper to
+  iOS requests only (`reviewerShownAsFree`), with the trial always open
+  (`reviewerTrialView`), so App Review sees screen H's free week, the paywall
+  and the packs. Android stays complimentary Unlimited for Play. Charges never
+  follow it: scans stay free for the account.
+- **Notes rewritten** (`REVIEWER_NOTES.md`, "App Store Connect Notes —
+  paste-ready"): the access code first and bare, the Canadian sandbox, the taps
+  to every IAP, "no ads, no tracking".
+- **Open, Maxim's call:** add the United States to every IAP's availability so
+  a reviewer on the US storefront sees products. The app itself stays Canada
+  only, so no US customer can buy. Not done: it changes where products are on
+  sale.
+
+### Durable rules
+
+> The binary's tracking capability, the App Privacy answers and the reviewer
+> notes say the same thing. Either ATT is reachable by the reviewer on a fresh
+> install (no server switch, no plan, no "Not now"), or it is not in the
+> binary. Never `ADS_ENABLED=true` in the EAS production environment for a
+> build whose ATT prompt depends on the server.
+
+> The reviewer notes start with the access code, written bare, and name the
+> taps to every IAP in the submission. The iOS reviewer account is a free
+> shopper; the Android one is Unlimited.
 
 ---
 
