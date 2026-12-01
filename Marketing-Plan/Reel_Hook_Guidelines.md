@@ -98,6 +98,14 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - **Claim + proof:** "Costco owed me $30. Nobody was going to tell me."
    - **Curiosity gap:** "Everyone shops at Costco… nobody checks this."
 3. **Tight copy.** No filler, no slow intro, no large gaps between text lines.
+   **Narration carries the video (Maxim, 2026-12-01).** The Dec 1 videos had good ideas and good acting, but the narration was weak. Write every script like a senior copywriter:
+   - a tension → turn → payoff arc;
+   - concrete specifics (the item, the day, the exact dollars);
+   - one feeling the viewer recognizes;
+   - short spoken sentences with rhythm;
+   - a closing line worth repeating ("Stop leaving money at Costco").
+
+   No generic filler ("this app is amazing"). Every line earns its seconds. Scripts are approved before generation.
 4. **A scan happens once**, as one smooth action with a single tap.
 5. **The caption carries a comment keyword** ("Comment RECEIPT…"), only once an auto-DM answers it.
 
