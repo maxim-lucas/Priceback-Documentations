@@ -45,11 +45,19 @@ const AIRPODS = { key: "airpods", storeId: "bestbuy", receipt: { storeId: "bestb
   name: "AirPods Pro 3", nameFr: "AirPods Pro 3", savings: 20,
   item: { price: 279.99, priceDrop: { savings: 20, currentPrice: 259.99 } } };
 
+/* Ad demo (Dec 2026 ads, presenter is fictional): the REAL Gloucester saving on the Fanttik T9 Apex Jump Starter
+   (shelf 139.99, $30 off Nov 27 to Dec 6, production savings table) for a shopper who bought it on Nov 20 at the shelf price.
+   Not Maxim's own purchase. */
+const JUMP = { key: "jump", storeId: "costco", receipt: { storeId: "costco", purchaseDate: "2026-11-20" },
+  name: "Fanttik T9 Apex Jump Starter", nameFr: "Fanttik - Démarreur d'appoint T9 APEX de 3 000 ampères", savings: 30,
+  item: { price: 139.99, priceDrop: { savings: 30, currentPrice: 109.99, savingEnds: "2026-12-06" } } };
+
 /* To claim / lock screen scenarios: which drops were open, and the push shown, at that moment. */
 export const CLAIM_SCENARIOS = {
   costco: { drops: [HOYA], push: "hoya", stores: ["costco"] },                         // 2026-11-16 09:08
   all: { drops: [HOYA, TV, AIRPODS], push: "airpods", stores: ["costco", "bestbuy"] }, // 2026-11-21 12:00
   tv: { drops: [HOYA, TV], push: "tv", stores: ["costco", "bestbuy"] },                // 2026-11-18 15:36
+  jump: { drops: [JUMP], push: "jump", stores: ["costco"] },                            // ad demo, 2026-11-27 09:05
 };
 
 /* Warehouse prices at Gloucester for "fanttik": official regular less the running saving. */

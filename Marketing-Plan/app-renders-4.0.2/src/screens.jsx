@@ -292,5 +292,5 @@ const slide = (i) => function Slide() {
 };
 
 export const SCREENS = { deals: Deals, warehouse: WarehousePrices, bestbuy: BestBuy,
-  toclaim: toClaim("costco"), lock: lock("costco"), toclaim_bb: toClaim("all"), lock_bb: lock("tv"),
+  toclaim: toClaim("costco"), lock: lock("costco"), toclaim_bb: toClaim("all"), lock_bb: lock("tv"), toclaim_jump: toClaim("jump"), lock_jump: lock("jump"),
   ob1: slide(0), ob2: slide(1), ob3: slide(2), ob4: slide(3) };

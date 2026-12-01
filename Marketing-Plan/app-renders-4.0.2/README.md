@@ -60,3 +60,7 @@ python3 store/render_store.py     # the 7 store slides, App Store + Google Play,
 - `?now=` fixes the clock per screen (`render.py` `NOW`), so deadline chips are reproducible.
 - `stubs/` replace native-only modules (AsyncStorage, auth, expo-*, navigation). Nothing in the app repo is changed.
 - New screen: add a component to `src/screens.jsx` that copies the screen file's layout and uses its real components, and real data in `src/data.js`.
+
+## Ad demo screens (Dec 2026 ads)
+
+`toclaim_jump.png` and `lock_jump.png` show the real Gloucester saving on the Fanttik T9 Apex Jump Starter (shelf $139.99, $30 off Nov 27 to Dec 6, production `savings` table) for a shopper who bought it on Nov 20 at the shelf price. It is a demo scenario for the ads with a fictional presenter, not a real user's purchase. Render with `python3 render.py toclaim_jump,lock_jump en`.
