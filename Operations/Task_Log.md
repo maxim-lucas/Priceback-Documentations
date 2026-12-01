@@ -13390,3 +13390,19 @@ drop.
   paste-ready block, `Ads_Revenue_Concept.md` step 0b.
 - **Owed:** notes pasted in ASC (session expired, Maxim to sign in); `<build app>` 4.0.3; Play Ads/Advertising
   ID/Data safety and the privacy-policy PR at release; US storefront on the IAPs is Maxim's call.
+
+## 2026-12-01 — shopper profiles (name, phone, receipts) and the conversion filters (Priceback `feat/shopper-profiles-insights`, Priceback-Admin)
+
+- **Asked:** continue the last session (skipping dev-server work on harvests, web sites and workers; saved as a rule);
+  more about shoppers and what leads to paying on the web desk: gender and origin from the name, stored, read after
+  signup; filters (savings-only receipts, one-receipt one-item shoppers, the subscribers by gender, age range, household,
+  origin, phone age and type); medians of real standard shoppers and basic grocery receipts; a roadmap item for
+  one-item trial receipts.
+- **Decisions (Maxim):** offline lists first, Gemini when unsure; age from the first name; savings-only = every item on
+  an instant saving; no declaration (internal analysis).
+- **Built:** migration 0074 `shopper_profiles`; `lib/shopperProfile` + `lib/shopperNameLists`; `jobs/shopperProfiles`
+  (cron every 15 min, probe first, Gemini paid key only); `insightsRepo` receipt facts, `deriveFacts`, filters,
+  `typical`; `report.profile`; web Dashboard filter bar and panels, account Profile panel.
+- **Docs:** `Technical/Shopper_Profiles_And_Conversion_Filters.md`, `Roadmap/One_Item_Trial_Receipts.md`,
+  `Roadmap/Admin_Web_Desk.md`.
+- **Owed:** 0074 on production + ledger row (Maxim's OK), merge, then the web desk deploy; the roadmap's four questions.
