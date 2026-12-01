@@ -1,38 +1,129 @@
-# Reel hook and content guidelines
+# Reel production rules (PriceBack)
 
-Source: four reference reels Maxim picked on 2026-12-01 as the model for PriceBack content. They are read here for their structure, not copied.
+**Every session that makes PriceBack video content reads this file first and follows all of it.** These are Maxim's rules, given on 2026-12-01. Change a rule only when Maxim asks. When he adds one, add it here in the same session.
 
-| Reel | What it does | Format |
-| --- | --- | --- |
-| [Dc_SnFsxmwN](https://www.instagram.com/reel/Dc_SnFsxmwN/) (ameliagonzamonte, ~46 s) | **Shows the gap** between two options so the viewer sees the difference: before and after, cheap vs quality, method vs method. | Talking head, an example clip pasted under the face, bold pill captions. |
-| [Dd96Gexx4DJ](https://www.instagram.com/reel/Dd96Gexx4DJ/) (ameliagonzamonte, ~40 s) | **A relatable-moment hook**: on-screen text naming one specific moment the audience lives ("me the second I hear a sneeze…"), over a tutorial that solves it. The moment is specific, the wording broad. | POV, hands only, small white text, no face. |
-| [DgLoSmxKNT7](https://www.instagram.com/reel/DgLoSmxKNT7/) (itsreallyroseeee, ~42 s) | **A bold claim with proof**: a screenshot of the evidence at the top, the face below it, a short headline in the middle. | Green-screen style: proof on top, face never covered. |
-| [Df6VWK9hPZJ](https://www.instagram.com/reel/Df6VWK9hPZJ/) (devstation_ai) | **A curiosity gap**: "Everyone is doing X… but nobody shows you how", as a big headline in the first frame. | Big headline in the first frame, simple animation, one-line captions. |
+The video tool is Higgsfield. Use the free-trial unlimited generations only (`use_unlim: true`), never credits. If unlimited is refused, stop and tell Maxim.
 
-Three of the four drive comments with a keyword in the caption ("Comment HOOKS…").
+## 0. Process: do not waste work
 
-## Rules for PriceBack reels
+1. **Analyze before generating.** Settle the product, the drop, the dates, the receipt, the presenter and the script first, then generate.
+2. **One video for approval first.** Get Maxim's approval of the presenter stills, the script and one finished video before making more.
+3. **Edit in post, on the raw Higgsfield clip.** The generation itself carries no text, captions, logos, app screens or cards. That way the raw output can be re-edited at any time without regenerating.
+4. **Audit every take before delivery.**
+   - Transcribe it (faster-whisper `medium`, primed with the script) and compare it to the script word by word. A mispronounced word, brand or number rejects the take.
+   - Check frames for the product, the receipt, the hands, the setting and the skin.
+5. **No packaging or zipping** unless Maxim asks. Deliver links or files.
 
-1. **The hook lands in the first 2 seconds, as text AND voice.** It is a big headline with tight line spacing, never a logo or a slow intro.
-2. **Use one of four hook shapes:**
-   - **Gap:** "Paid $139.99. Same box is $109.99 this week."
+## 1. Scenario: real, varied, and still valid when posted
+
+1. **Real products, real drops, matching brand.**
+   - Every product, price, saving and date comes from production data: the `savings` table, plus the shelf price (`product_regular_prices`, kind 1) for that province.
+   - Prefer savings of $8 or more per item.
+   - The product on screen is that exact product. Use the retailer's real product photos as image references, never an invented box.
+2. **Future-proof dates.**
+   - Every scenario is set at least 2–3 weeks ahead: the time it takes to prepare and post the campaign.
+   - Purchase date, drop, claim deadline and "days left" must still be valid on the posting day.
+   - Example of what went wrong: a TV bought in October was already out of its window.
+   - Pick savings that started recently and run past the posting window.
+   - The purchase is the day before the saving starts, at the shelf price.
+   - The claim window closes ON purchase + 30 days, exclusive (`trackingWindow`).
+3. **Every video is a different case and a different product.**
+   - Never reuse an example. The Fanttik jump starter appeared in every Dec 1 video, and all those videos were deleted.
+   - Vary the angle, the speech and the feature shown.
+4. **Each language version is its own video.** A French video is not a translation of the English script pasted as-is.
+5. **Cover every feature across the series:**
+   - warehouse prices;
+   - in-warehouse deals;
+   - stock by warehouse;
+   - price-tag scan cross-reference;
+   - receipt-scan drops;
+   - deals that match past receipts;
+   - Best Buy drops;
+   - more stores coming.
+6. **The real claim order (Costco):**
+   1. Buy at full price.
+   2. Scan the receipt once, at home.
+   3. A PriceBack notification arrives within 30 days.
+   4. The shopper is at Costco anyway for groceries, or returning something, and stops at the membership counter with the receipt while the item is still on sale.
+
+   Never claim from home, on an old receipt, or on an item that was already discounted when bought (rule 8f).
+7. **The cart is already full of today's groceries** when the shopper claims. Nobody goes to Costco only to claim. The product being claimed is never in the cart.
+8. **Small drops add up.** A $3 drop feels like nothing, but over the weeks drops add up: $3 + $15 + $5 + $12 = $35 CAD.
+9. **Canada only.** Prices are Canadian dollars. Cash never appears, because the models draw US bills.
+
+## 2. Store props: exact designs
+
+1. **Receipts look exactly like the store's real ones, and are as long as real ones.**
+   - **Costco:** the thermal black COSTCO WHOLESALE logo, then the warehouse name, number and address. Then a member line, item number + abbreviated name + price + `H` tax flag, SUBTOTAL / TAX, and `**** TOTAL` in a black inverted bar. Then the bilingual card block (`COMPTE`, `DATE/HEURE`, `MONTANT`), `TOTAL NUMBER OF ITEMS SOLD = n`, a barcode, Thank You / Merci, and `Whse / Trm / Trn / OP`.
+   - **Best Buy:** the black BEST BUY logo, store address, `S- R- BUS.DATE`, `SALE`, item + SKU + price, SUBTOTAL, `TAX HST 13.00% of …`, TOTAL, card. Never in colour.
+   - Costco receipts are long and narrow: a real trip has about 20 items. The arithmetic must close: subtotal, HST 13% on `H` lines only, total.
+   - Generator: Higgsfield sandbox `/home/user/pb/v4/receipt.js` + `receipt_gen.py`. Logo: Wikimedia `Costco_Wholesale_logo_2010-10-26.svg` filled black. References: Maxim's own receipts on the admin desk (Gloucester #1362, Gloucester BCTR #802) and his Best Buy Orléans receipt.
+2. **Fake identifiers, random but realistic.**
+   - Member numbers, card digits, reference, invoice, terminal, transaction, operator and barcode are all random.
+   - Never a real member number, and never a pattern like 1234567890.
+3. **Shelf price signs render the exact real design.** Take it from real price-tag photos (admin desk, Tag reviews), never an invented sign. If the exact sign can't be shown, leave it out of the scene.
+4. **Physically correct store.**
+   - Chilled items come from the walk-in cooler.
+   - Claims happen at the membership counter near the entrance.
+   - The setting always makes physical sense.
+
+## 3. Presenter
+
+1. **Natural, not AI-styled. This is the most important rule.**
+   - An ordinary pretty woman, not a model.
+   - Front camera at arm's length, flat light, phone noise.
+   - Matte skin with pores and slight redness. No shine, no glossy highlights, no beauty filter, no plastic smoothness, no perfect symmetry, no cinematic grade.
+   - No pimples or major blemishes ("real, not ugly"). Casual clothes.
+2. Once Maxim picks a presenter, her still is the image reference for every video she appears in.
+3. **POV videos are welcome.** For a phone screen in the shot, show the real app, never an AI-drawn screen. Generate the phone with a plain green screen, then replace it in post with real app renders or a screen recording.
+
+## 4. Voice and language
+
+1. **Pronunciation and dialect must be right.**
+   - Canadian English (Ontario).
+   - Write brand names phonetically in the prompt ("Price-Back", "Eco-Flow") and spell numbers the way they should be said.
+   - Reject a take with any wrong word.
+2. **French only with a real Québec French voice.** The Dec 1 French videos were rejected for a bad accent. Without a convincing Québec voice, skip French audio.
+3. **Subtitles: no English subtitles.** Add French subtitles only, timed to the English lines, in post.
+
+## 5. Hooks and script
+
+1. **Hooks are professional, in the first 2 seconds, straight to the point, and built on a frustration shoppers have today:**
+   - nobody checks prices every day;
+   - Costco won't tell you;
+   - the 30 days slip by.
+2. **Four shapes:**
+   - **Gap:** "Paid $299.99. It's $269.99 now."
    - **Relatable moment:** "When the thing you bought last week goes on sale."
-   - **Claim + proof:** "Costco owes you $30 and won't tell you."
+   - **Claim + proof:** "Costco owed me $30. Nobody was going to tell me."
    - **Curiosity gap:** "Everyone shops at Costco… nobody checks this."
-3. **Proof sits above the face, never on it.** For a price sign, an app screen or the notification, use the split layout: proof in the top part of the frame, the presenter below. Never cover the presenter.
-4. **Real numbers only.** Every price, saving and date comes from production data on the day of the shoot: the `savings` table and the shelf prices (kind 1) for that warehouse's province. Prefer savings of $8 or more per item. The jump starter ($30) is the reference example.
-5. **Physically correct store.** A chilled item (dairy, cream cheese) is picked from the walk-in cooler, never from a dry aisle.
-6. **No made-up app screens in generated footage.** A phone in the footage either faces away from the camera or is the camera itself. The app appears only through the real renders (`Marketing-Plan/app-renders-4.0.2/`), which are green; the AI tends to invent blue screens.
-7. **Realistic, attractive presenters (Maxim, 2026-12-01).** Real phone-selfie look: front camera at arm's length, flat light, mild compression, fine natural skin texture, natural asymmetry, nothing cinematic. Skin is clear and healthy, with no pimples, blemishes, spots or redness: "real, not ugly". Presenters are strikingly attractive English-Canadian and Québécoise women, in fitted casual clothes. Once a presenter is chosen, her photo is the image reference for every video she is in.
-8. **End on a payoff, not a logo.** The end card repeats the hook's number ("Get the $30 back."), shows the real notification, gives three short benefits and one CTA. Keep line spacing tight, with no large gaps.
-9. **Canada only, Canadian money.** Prices are Canadian dollars, and the totals say "CAD" where it helps. Cash never appears: the video models draw US dollar bills, as they did in the Dec 1 v2 counter scene. The refund is shown as a receipt and a notification.
-10. **Small drops add up.** Shoppers think a $3 drop isn't worth the trip. Show the running total across the weeks: $3, $15, $5, $12, $35 CAD back. This is Maxim's point from 2026-12-01.
-11. **A scan happens once.** If a receipt or price tag scan is shown on camera, it is one smooth action with a single tap, done. Repeated tapping makes viewers think the app is hard to use; it happened in the Dec 1 v2 clip with Maxim's persona. When the presenter's phone is the camera, the scan is spoken, and the real app screen shows the result.
-12. **Tell the claim story in the real order (Maxim, 2026-12-01).**
-    1. Buy at full price.
-    2. Scan the receipt once, after shopping.
-    3. Within 30 days, PriceBack sends a price-drop notification.
-    4. On the next trip to Costco anyway, or while returning something, stop at the customer service desk with the receipt while the item is still on sale.
+3. **Tight copy.** No filler, no slow intro, no large gaps between text lines.
+4. **A scan happens once**, as one smooth action with a single tap.
+5. **The caption carries a comment keyword** ("Comment RECEIPT…"), only once an auto-DM answers it.
 
-    Never compress this into "scan and get money". Never imply claiming from home, on old receipts outside the window, or on an item that was already discounted when bought (rule 8f). The presenter never puts an item she says she already bought into her cart.
-13. **The post caption carries a comment keyword**, e.g. "Comment RECEIPT and we'll send you the app". Use it only once an auto-DM is set up to answer.
+## 6. Edit style (post, Higgsedit)
+
+1. **The video stays full-size, full-screen, the whole time.** No split layout that pushes the video down: Maxim rejected it as unprofessional.
+2. **Proof is small and animated.**
+   - Use the real app renders (`Marketing-Plan/app-renders-4.0.2/`, built by the render harness with the exact production push copy) as small rounded cards that pop in below the face.
+   - They never cover the face and never stay long.
+3. **Hook title at the top** for the first 2–3 seconds.
+4. **End card:**
+   - straight, never tilted;
+   - tight spacing, premium;
+   - repeats the hook's number;
+   - shows the real notification for the same product and drop;
+   - three short benefits, one CTA;
+   - "Independent app, not affiliated with Costco Wholesale" (plus Best Buy when shown).
+5. **Premium brand.** Every detail is checked: product, receipt, sign, dates, numbers, pronunciation, skin, spacing.
+
+## Reference reels (Maxim, 2026-12-01)
+
+These are read for their structure, not copied.
+
+| Reel | What it does |
+| --- | --- |
+| [Dc_SnFsxmwN](https://www.instagram.com/reel/Dc_SnFsxmwN/) | Shows the gap between two options |
+| [Dd96Gexx4DJ](https://www.instagram.com/reel/Dd96Gexx4DJ/) | Relatable-moment hook, POV hands |
+| [DgLoSmxKNT7](https://www.instagram.com/reel/DgLoSmxKNT7/) | Bold claim with proof |
+| [Df6VWK9hPZJ](https://www.instagram.com/reel/Df6VWK9hPZJ/) | Curiosity gap headline |
