@@ -71,6 +71,15 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
    - **The receipt never faces the camera in the prompt.** She holds it folded, or the printed side faces the staff or her cart, and it is never raised toward the lens. When the receipt must be read on screen, it is our own render (`receipt.js`) as an app card or a composite, never the model's paper.
    - **Packaging and boxes turn their labels away** ("no readable words on any box or bottle"). Wave 1 printed "VOLEOSE" on a water case.
    - **The claim desk is not generated.** Asked for "the membership service desk, not a checkout", Seedance drew a checkout lane (belt, registers, lane numbers, hanging signs) in 4 of 5 takes (401, 407, 416, 417). The story ends in the aisle, receipt folded in hand: "on the way out, I get my $100 back at the membership desk". The app's to-claim card is the proof on screen.
+   - **Post fixes must be invisible, or the take is rejected (Maxim, 2026-12-01 18:36).** On the first delivered batch:
+     - The 403 freeze-frame over the receipt read as "a cut and a bug in the middle".
+     - The 415 blur left shady areas around the presenter and around the warehouse exterior.
+     - So: no freeze-frames, no mid-line jump cuts and no visible blur patches. A take with a sign, logo or receipt problem that can't be fixed invisibly is regenerated, not patched. A clean cut on a shot change, or an app card that naturally covers a corner, is fine.
+   - **POV phone videos (Maxim, same review of 406):**
+     - Short and straight to the point: about 12–15 s, three tips at most, no slow intro.
+     - Every second has to add value.
+     - The phone is held steady from a locked, stable angle (phone on a stand, or both hands braced), so the screen replacement never jitters.
+     - The screen follows the camera: the preview shows what the phone's lens would see as it moves (the receipt sliding into the frame, moving as the phone moves, the green frame staying fixed). It is never a still image pasted in.
    - **Post check, every clip, before the edit:**
      - `signblur2.py`: finds a red sign with white letters (never lips or skin) and blurs it into the background. Blurred like depth of field.
      - `fixlogo.py <in> <out> <t0-t1,…>`: finds an AI receipt logo (red box + blue bar) and replaces it with the real black thermal logo, keeping the hands over it.
