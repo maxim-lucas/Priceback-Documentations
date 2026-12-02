@@ -167,6 +167,22 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - Give the presenter one real feeling.
    - Never reuse a line from an earlier reel. "Price-Back told me", "on the way out", "membership desk" and "that's two weeks of groceries" are now used up as stock phrases.
 
+
+## 0. Delivery audit: every reel, every time, one at a time (Maxim, 2026-12-02 17:22)
+
+Maxim: quality dropped once reels were handled in batches and details were missed. Process one reel at a time. Nothing is sent until every line below passes, checked on a contact sheet at one frame per second (`audit.py`) plus the transcript.
+
+1. **Look.** Real front-camera selfie at arm's length, flat everyday light, phone noise. Not polished or cinematic. A first approved presenter (new generations).
+2. **Framing.** Mid-chest up with headroom, face in the upper half, never a head-only close-up.
+3. **Nothing fake on screen.** No signs, garbled words, wrong or mirrored logos, product boxes held to camera, labelled cart items. No cart moving by itself, no checkout desk, no cash, no receipt print facing the camera. The setting makes physical sense.
+4. **Speech.** Every line is said once, in order, in Canadian English. She says "Price-Back". Numbers match the card. No mumble, no repeat.
+5. **Timing story.** The days and amount she says match the notification card ("N days later", days left, $).
+6. **Hook.** No payoff text in the first ~3 s. The card appears when she says the amount.
+7. **Cards and subtitles.** The card never covers her face, and no subtitle sits on a card or on her mouth. French subtitles are correct and timed to her lines.
+8. **Edit.** One continuous take, no jump cuts. Only silent head and tail are trimmed. Natural reactions are kept.
+9. **Ending.** She finishes her last word, smiles, and the end card dissolves in. Nothing is cut off.
+10. **Data.** The product, price and saving are real Ontario savings, and the % and days left on the card are right.
+
 ## 2a. Presenters: the first approved models only (Maxim, 2026-12-02 15:21 ET)
 
 - **Every new Higgsfield generation uses one of the first approved presenters as reference image 1.** Maxim: "they were younger, hotter and more attractive and even the acting was better".
