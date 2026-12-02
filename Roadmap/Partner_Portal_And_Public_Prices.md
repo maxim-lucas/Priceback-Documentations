@@ -46,6 +46,61 @@ the website soon once completed"*.
 - **"Live" price and stock:** the latest official reading with its date (the harvest's), never a live Same-Day call per
   visitor: that would bill and expose the readers to anyone.
 
+## Version 2 (2026-12-02)
+
+Maxim, 2026-12-01: *"develop the partners system more to be ready for social media partners and agencies … do the same
+for the app.priceback.ca too to be ready for users … dont mix products of business and warehouses together (same in
+the app) should always be separate and the filter switch … more filters … provinces in the warehouse selector … grid,
+list … custom price filter, availability … preview spaces for ads also in both of them (space should be hidden until i
+turn the ads on these 2 sites) … on the long run i want to link it to the user account"*; 2026-12-02: *"optimize the 3
+web versions, also add filters to the app.priceback.ca for categories"*.
+
+### Costco warehouses and Business Centres are never mixed (one rule)
+
+`backend/lib/storefrontScope.js`: a warehouse lists its own store type only (a Costco warehouse never lists a product
+only the Business Centre sells); away from a warehouse (nationwide, a province) the store type asked for
+(`storefront=costco|business_centre`), Costco's by default. A Business Centre's list is its own products plus every
+product it has a regular price for. Applied in the price lookup's two searches (`adminPriceLookupRepo`), the official
+line away from a warehouse (`priceHistoryService.officialInputs`), the app's Warehouse prices and the public site, so
+installed app builds get it from the server. The app (next build) has a "Costco warehouses / Business Centres" switch
+under Nationwide / a province (`WarehouseFilter`); the public site has it in the header and the warehouse picker.
+
+### app.priceback.ca
+
+- Store type switch, a warehouse picker by store type and province (with counts), nearest by location, or all of Canada.
+- Filters (a column on desktop, a panel on the phone): departments with counts, price presets and a custom min–max,
+  on sale, Executive offers, in stock / out of stock (at a warehouse), membership. Sort: latest, biggest saving, price,
+  name. Every filter is in the address (shareable).
+- Views: grid, list, table (remembered). Cards show the regular price, the % off, Executive offers, stock, dates.
+- Saved products (☆), kept in this browser only: the first step toward the account link Maxim wants later.
+- Faster: the product and saved pages load on demand, search as you type, the next page loads on scroll, the API is
+  connected early, hashed files are cached a year.
+- Server (additive, `/api/{me,public}/warehouse-prices`): `storefront`, `min` / `max` (`productFilters.parsePriceRange`),
+  `quick=outstock,executive`, `sort=saving`; the answer says its `storefront`.
+
+### partners.priceback.ca
+
+- Tabs: overview (totals, a sign-up → scan → paid funnel, months), codes and share kit, creators (agencies), payouts.
+- **Share kit:** pick a live code and a platform (Instagram, TikTok, YouTube, Facebook, X, other): a priceback.ca link
+  tagged `utm_source/medium/campaign` and `code`, and a caption in English or French that always starts with the
+  paid-partnership disclosure (`#ad Paid partnership with @PriceBack` / `#pub Partenariat rémunéré`), the code, what
+  the audience gets; "link in bio" where links are not clickable; X kept to 280 characters.
+- **Agencies (migration 0076):** `partners.agency_id` names the agency that manages a creator; an agency's portal lists
+  its creators with their codes and totals, and a "whole network" line. A creator sees its agency's name, never the
+  other creators. `partner_codes.label` names a code's campaign ("TikTok, December"), shown on both sides; never a
+  deal term. Admin desk: "Managed by agency" on the partner form, "Campaign" on the code form.
+
+### Ad spaces (off until Maxim turns them on)
+
+Flags `WEB_ADS_PRICES_ENABLED`, `WEB_ADS_PARTNERS_ENABLED` (Admin desk → General → **Web sites**,
+`POST /api/admin/web-sites/settings`); the sites read `GET /api/public/site-config` and draw no space while off.
+Spaces: public site banner above the results, one every 12 products, one in the filters column, one on a product page;
+portal one banner under the tabs. Each is a labelled preview until an ad network is chosen.
+
+### Admin desk
+
+The Web sites page; agency and campaign on partners; every page loads on first visit (first load 503 kB → 251 kB).
+
 ## Owed
 
 1. **Google sign-in on the partner portal:** add `https://partners.priceback.ca` to the web OAuth client's *Authorized
@@ -59,3 +114,9 @@ the website soon once completed"*.
    `officialInputs` (the page's path) applies a saving only to a warehouse of the same storefront; the search applies it
    where it is listed. Which one is right decides the fix (one definition for both).
 4. Product pictures are missing for some catalogue items (an empty box on the cards).
+5. **Migration 0076 on production** (partners.agency_id, partner_codes.label) before the backend merge, then its
+   ledger pin in `migrationJournalLedger.test.js`.
+6. priceback.ca does not read the share link's `?code=` yet (the caption tells the audience to type the code in the
+   app); a landing that shows the code is a website change.
+7. An ad network for the spaces, and the account link for saved products (Maxim's "on the long run").
+8. Filters by shelf (0064) need a server parameter; departments only today.
