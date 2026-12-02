@@ -155,6 +155,9 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - **No abrupt endings.** Never end on the last word. The end card dissolves in over ~0.6 s, starting just after the last word. Prompts ask for "after her last line she smiles and holds about one second in silence".
    - **Every presenter says PriceBack in the video**, naturally, as the reason she got the money ("Price-Back caught it", "It's Price-Back", "I only know because of Price-Back"). The end card alone is not enough. Waves 10 and 11 forgot it: never again.
    - **Raw takes are re-edited, never regenerated:** a delivered reel with an edit problem gets a v2 from its raw file. The same idea is not generated again; new takes are always new ideas.
+   - **No jump cuts inside a take (Maxim, 2026-12-02 17:18).** Shortening every pause with cuts (`tighten.py`, 14:40) made the reels jumpy, with no transitions and reactions chopped. Maxim wanted the dead air avoided *at generation*, not cut out in the edit.
+     - Edit: one continuous take. Only the silent head before her first word and the tail after the end-card dissolve are trimmed (`trimonly.py`). Cutting between two scripted shots (home → aisle) is still fine.
+     - Generation: the prompt asks her to speak continuously, no silent pause longer than half a second, reactions quick and lively while she keeps talking. Write enough script to fill the clip (about 55–65 words for 30 s).
    - **No product box held to the camera, and no big brand logo on the product.**
      - Wave 11 lost 2 of 3 takes this way: 1103's shaver box front came out as garbled words ("Fhcidure Waeer"), and 1101's vacuum logo read "Sicsrk" instead of Shark.
      - Show the product out of its box, at an angle where its logo is small or turned away, or not at all: the app card names it.
