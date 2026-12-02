@@ -43,6 +43,13 @@ funnel, time to pay, what shoppers do before paying, breakdowns, monthly cohorts
 searchable table with CSV on every list, a settings editor for the server's settings routes, and a page error
 boundary (a response shape a page did not expect fails that page only, with a notice).
 
+**2026-12-01, conversion filters and shopper profiles** (Priceback `feat/shopper-profiles-insights`, Priceback-Admin
+`feat/conversion-filters-profiles`): the Dashboard gets a filter bar (hide savings-only receipts, hide one-receipt
+one-item shoppers, paid / subscribed / credits / never paid, gender, age range, origin, household, pet, phone, phone age
+and tier, province, membership), the typical real shopper's medians, basic grocery receipts, the one-shot panel and
+breakdowns with the share of payers; the account page gets a Profile panel. Definitions:
+`Technical/Shopper_Profiles_And_Conversion_Filters.md`.
+
 Still missing before a phase counts as done (the app's screen stays the reference until then):
 
 | Phase | Missing on the web |
@@ -109,3 +116,12 @@ the browser when the queue grows, a print/PDF of any report.
   testing #809. Not caused by it; to look at.
 - The app desk's pending-tab rule (`isHighConfidence`) and the badge rules live inside the app screen file: phase 2
   moves them to `Priceback/shared` so the phone and the web read one copy.
+
+**2026-12-01, audit and Partners** (Priceback `feat/dashboard-exclusions-partners`, Priceback-Admin): every `/api` call
+the desk makes was checked against the server's routes (all exist) and every list it reads against the real answer.
+Fixed blanks: Partners (read `stats.*`, the server sends `summary.*`), Promo codes (`discountPct`/`expiresAt` vs
+`subDiscountPct`/`creditBonusPct`/`endsAt`), Tag reviews (price and end date are in `parsed`), Accounts (receipts and
+last seen: the server list now sends `receiptCount` and `appSeenAt`); the Incidents page showed 601 sign-in refusals as
+"$601.00" (a `total` under `auth` is a count, `format.isMoneyKey`). Partners is a complete page: create, edit (name and
+type now editable on the server), retire, codes (make, edit the deal until first use, dates, cap, end/reactivate),
+statement + CSV, payouts, portal invite (emailed to an address typed in when the partner has none on file).

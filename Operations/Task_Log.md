@@ -13391,6 +13391,38 @@ drop.
 - **Owed:** notes pasted in ASC (session expired, Maxim to sign in); `<build app>` 4.0.3; Play Ads/Advertising
   ID/Data safety and the privacy-policy PR at release; US storefront on the IAPs is Maxim's call.
 
+## 2026-12-01 — shopper profiles (name, phone, receipts) and the conversion filters (Priceback `feat/shopper-profiles-insights`, Priceback-Admin)
+
+- **Asked:** continue the last session (skipping dev-server work on harvests, web sites and workers; saved as a rule);
+  more about shoppers and what leads to paying on the web desk: gender and origin from the name, stored, read after
+  signup; filters (savings-only receipts, one-receipt one-item shoppers, the subscribers by gender, age range, household,
+  origin, phone age and type); medians of real standard shoppers and basic grocery receipts; a roadmap item for
+  one-item trial receipts.
+- **Decisions (Maxim):** offline lists first, Gemini when unsure; age from the first name; savings-only = every item on
+  an instant saving; no declaration (internal analysis).
+- **Built:** migration 0074 `shopper_profiles`; `lib/shopperProfile` + `lib/shopperNameLists`; `jobs/shopperProfiles`
+  (cron every 15 min, probe first, Gemini paid key only); `insightsRepo` receipt facts, `deriveFacts`, filters,
+  `typical`; `report.profile`; web Dashboard filter bar and panels, account Profile panel.
+- **Docs:** `Technical/Shopper_Profiles_And_Conversion_Filters.md`, `Roadmap/One_Item_Trial_Receipts.md`,
+  `Roadmap/Admin_Web_Desk.md`.
+- **Owed:** 0074 on production + ledger row (Maxim's OK), merge, then the web desk deploy; the roadmap's four questions.
+
+## 2026-12-01 (cont.) — family & friends off the dashboard, the "$601 Auth", Partners complete, desk audit
+
+- **Asked:** exclude Egypt and K1W 0P9 shoppers (family and friends) from the dashboard only, list to come; what is
+  "Auth $601"; fix and optimize the admin backend (audit every page); Partners: create, edit, invite.
+- **Answers:** "Auth total" = 601 sign-in refusals in the period, not money (display bug, fixed).
+- **Built:** `lib/dashboardExclusions`, `lib/ipCountry` (+ ranges JSON, `scripts/build-ip-country.js`),
+  `lib/ipCountryStamp`, migration 0075 `users.ip_country`; insights `includeFamily`; `GET/PUT /api/admin/dashboard-exclusions`;
+  `updatePartner` takes name + type; the user list sends `receiptCount` + `appSeenAt`. Web: Partners page, family panel,
+  money/count fix, promo / tag review / accounts column fixes.
+- **Measured (dev DB, in-process, warm):** every desk list answers in 15–330 ms; the data-cleanup scan ~1.5 s (a full scan
+  by design). First calls after a cold start take 0.5–1.8 s. No route needed a rewrite.
+- **OS (same day):** `lib/accountOs` reads every signal and assumes Android when nothing says iOS (Maxim); one signal
+  query `usersRepo._osSignalSql`; `GET /api/me` stamps the build at sign-in. 113 blank → 0 (220 Android / 421 iOS).
+- **Owed:** 0075 on production (Maxim's OK), merge, desk deploy; Maxim's list of family accounts; whether to turn on the
+  created-before rule.
+
 ## 2026-12-01 — Warehouse positions: Quebec City BC was on Anjou; 35 corrected (Priceback #820)
 
 - **Asked:** warehouse 1775 (Business Centre, Quebec) had Anjou's coordinates. Is it misplaced or a duplicate of
