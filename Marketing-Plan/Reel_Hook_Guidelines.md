@@ -155,6 +155,10 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - **No abrupt endings.** Never end on the last word. The end card dissolves in over ~0.6 s, starting just after the last word. Prompts ask for "after her last line she smiles and holds about one second in silence".
    - **Every presenter says PriceBack in the video**, naturally, as the reason she got the money ("Price-Back caught it", "It's Price-Back", "I only know because of Price-Back"). The end card alone is not enough. Waves 10 and 11 forgot it: never again.
    - **Raw takes are re-edited, never regenerated:** a delivered reel with an edit problem gets a v2 from its raw file. The same idea is not generated again; new takes are always new ideas.
+   - **No product box held to the camera, and no big brand logo on the product.**
+     - Wave 11 lost 2 of 3 takes this way: 1103's shaver box front came out as garbled words ("Fhcidure Waeer"), and 1101's vacuum logo read "Sicsrk" instead of Shark.
+     - Show the product out of its box, at an angle where its logo is small or turned away, or not at all: the app card names it.
+     - Wave 13's Costco take (1303) has no product in frame for this reason.
 5. **Speech.**
    - Open differently every time: a question, a confession, a number, a dialogue line.
    - Give the presenter one real feeling.
