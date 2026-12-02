@@ -149,6 +149,12 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - 504: an empty cart rolling toward the camera with nobody pushing it, plus a garbled milk label.
 
    A full cart in the foreground means Seedance draws fake labels. Home, car and parking-lot settings with plain or turned-away products pass far more often.
+   **Edit rules from Maxim's 2026-12-02 12:01 review:**
+   - **No payoff text in the first seconds.** The hook overlay showing "$100 back" at 0 s killed the curiosity. Her spoken opening is the hook. No text over the first ~3 s. The amount first appears when she says it (the notification card), integrated into the moment.
+   - **Cards never cover the face.** `placecards.py` detects the face at each card's time and puts the card below the chin if there is room, otherwise above the head.
+   - **No abrupt endings.** Never end on the last word. The end card dissolves in over ~0.6 s, starting just after the last word. Prompts ask for "after her last line she smiles and holds about one second in silence".
+   - **Every presenter says PriceBack in the video**, naturally, as the reason she got the money ("Price-Back caught it", "It's Price-Back", "I only know because of Price-Back"). The end card alone is not enough. Waves 10 and 11 forgot it: never again.
+   - **Raw takes are re-edited, never regenerated:** a delivered reel with an edit problem gets a v2 from its raw file. The same idea is not generated again; new takes are always new ideas.
 5. **Speech.**
    - Open differently every time: a question, a confession, a number, a dialogue line.
    - Give the presenter one real feeling.
@@ -179,6 +185,7 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - Persona stills (601 to 606) are used as image references for the face.
    - Front-camera takes can **mirror product logos** (1002: "BOSE" backwards). Check every logo; if it is mirrored, hflip the whole clip (invisible, allowed).
    - In a front-camera close-up the face sits low. Place cards at y ≈ 1560 (below the chin), never 1150. Check that no card covers the mouth in the audit frames (1001 and 1005 had to be rebuilt).
+   - **Framing (Maxim, 2026-12-02 12:02):** never a head-only close-up. In the prompt: "arm's length, framed from mid-chest up, clear headroom above her head, her face in the upper half of the frame".
    - A cart handle may carry garbled lettering. A uniform reframe (crop scale ~1.18, anchored at the top) that pushes it out of frame is allowed; blur is not.
 1. **Natural, not AI-styled. This is the most important rule.**
    - An ordinary pretty woman, not a model.
