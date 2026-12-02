@@ -122,6 +122,32 @@ cookies; then the publisher and units on Web sites, the site switch on, and one 
 
 The Web sites page; agency and campaign on partners; every page loads on first visit (first load 503 kB → 251 kB).
 
+## Version 3 and launch (2026-12-02)
+
+Maxim: *"all the filters are not accurate, products still shown for both warehouse and business are scrambled … some
+filters are showing numbers but on click nothing show … filters on top … the selector for warehouse location and type
+more visible … the most modern website for groceries … make the site visible to search engine … start launching both"*.
+
+**Root causes found on production and fixed (Priceback #828, #829):**
+1. Price sorts, bands, on sale, Executive and stock ran over a window of the 300 most recent products. Now every
+   filter, sort, page and department count comes from the place's **whole list**, built once and cached 5 minutes
+   (`server.js _warehousePriceList`, up to 12,000 products, 24 lists). Counts equal clicks (checked live: 0 mismatches).
+2. Department counts were store-wide. Now counted from that same list; empty departments are not listed.
+3. A store type was the catalogue mark. Now each store type's **own regular price list** decides
+   (`lib/storefrontScope`); 4,490 products are on both lists and say "Also at …"; `only=1` = "Only at …".
+4. With no search words the list held only products with a recent price reading (Costco nationwide 2,254). Now
+   `adminPriceLookupRepo._searchCatalogue`: the store type's whole price list at the place (warehouse 524: 1,479 → 7,906).
+5. Stock is read for a few products only: the stock filters show only where readings exist (`stockKnown`).
+
+**Design v3 (app.priceback.ca):** a "where you shop" bar above the filters (two-colour store-type switch, the
+warehouse), filters on top (department chips with exact counts, price menu, deals, Executive, only-at, stock),
+removable filter pills, −% ribbons, frosted header, glow background, staggered and hover motion, reduced motion respected.
+
+**Launch (2026-12-02):** `noindex` removed on app. and partners.priceback.ca; robots.txt (+ sitemap on app.); AdSense
+publisher `ca-pub-4663837040719790`: meta tag, `ads.txt`, `WEB_ADS_CONFIG` on prod, both sites' ads switched on.
+Google's script loads while ads are on, so **Auto ads** serve if they are on in AdSense; the placed units serve once
+their ad unit IDs are entered on the admin desk's Web sites page (no deploy).
+
 ## Owed
 
 1. **Google sign-in on the partner portal:** add `https://partners.priceback.ca` to the web OAuth client's *Authorized
