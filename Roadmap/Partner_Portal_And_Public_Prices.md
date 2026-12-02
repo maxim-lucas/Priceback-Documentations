@@ -97,6 +97,27 @@ Flags `WEB_ADS_PRICES_ENABLED`, `WEB_ADS_PARTNERS_ENABLED` (Admin desk → Gener
 Spaces: public site banner above the results, one every 12 products, one in the filters column, one on a product page;
 portal one banner under the tabs. Each is a labelled preview until an ad network is chosen.
 
+### Google AdSense (2026-12-02, Priceback #827)
+
+Maxim: *"add the ads to both subdomains so we can start monetizing ads on app.priceback.ca, take spots in the search
+results as products, both page sides … page bottom … dont overload the page with ads, target the best formats and
+spaces"*. One value `WEB_ADS_CONFIG` (`backend/lib/webAds.js`): the publisher (`ca-pub-…`) and one AdSense unit per
+space, entered on Admin desk → Web sites; the site switch still decides whether a site shows ads at all. A space with no
+unit is a labelled preview. `ads.txt` is written into each site at build from `GET /api/public/ads.txt`.
+
+| Space (app.priceback.ca) | Format | Rule |
+|---|---|---|
+| In the results | Native in-feed (fluid, layout key) | After the 6th product, then every 15th (`src/lib/adPlan.ts`); not in the table view |
+| Both page sides | Vertical display 160×600 (300×600 at ≥1820 px), sticky | Only on screens ≥1500 px, where the page leaves empty margins; never a hidden unit |
+| Foot of the filters | Rectangle | Desktop filter column |
+| Product page | Rectangle 300×250 | Between the price and the history |
+| Page bottom | Responsive / Multiplex | Prices, Deals, a product, Saved |
+| partners.priceback.ca | Horizontal | Under the tabs |
+
+No top banner (it pushes the results down). **Before AdSense serves:** an AdSense account approves both sites; the sites
+are indexable (remove `noindex`, the launch is Maxim's call); priceback.ca's privacy policy names third-party ads and
+cookies; then the publisher and units on Web sites, the site switch on, and one `npm run deploy` per site for ads.txt.
+
 ### Admin desk
 
 The Web sites page; agency and campaign on partners; every page loads on first visit (first load 503 kB → 251 kB).
