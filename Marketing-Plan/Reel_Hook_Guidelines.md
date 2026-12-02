@@ -177,6 +177,9 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - No lamp-lit evening glow, no shallow depth of field, no dolly or push-in, no cinematic grade.
    - A second person in the shot means a friend holding the phone, still handheld and imperfect, never a tripod or a cinematic two-shot.
    - Persona stills (601 to 606) are used as image references for the face.
+   - Front-camera takes can **mirror product logos** (1002: "BOSE" backwards). Check every logo; if it is mirrored, hflip the whole clip (invisible, allowed).
+   - In a front-camera close-up the face sits low. Place cards at y ≈ 1560 (below the chin), never 1150. Check that no card covers the mouth in the audit frames (1001 and 1005 had to be rebuilt).
+   - A cart handle may carry garbled lettering. A uniform reframe (crop scale ~1.18, anchored at the top) that pushes it out of frame is allowed; blur is not.
 1. **Natural, not AI-styled. This is the most important rule.**
    - An ordinary pretty woman, not a model.
    - Front camera at arm's length, flat light, phone noise.
