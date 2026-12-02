@@ -98,7 +98,17 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - Totalling a year of claims.
    - A skeptic friend converted.
    - A gift bought early.
-2. **Act and setting.** Use many places, and the aisle selfie no more than once per wave:
+   **Vary WHEN the drop happened (Maxim, 2026-12-02 10:06).** Waves 7 to 9 all said "the next day it dropped", because every purchase was set the day before the Nov 23 savings. Never repeat a timing within a wave. Use real savings whose start dates allow a real gap, and set the purchase date from it:
+   - 5 days later;
+   - a week and a day later;
+   - 12 days later;
+   - nearly three weeks later, "I'd forgotten about it";
+   - 29 days later, two days before the 30-day window closed;
+   - the notification arriving while she's at Costco for something else;
+   - the drip receipt.
+
+   Query: `savings` where `valid_from` is not the batch date (Nov 14, 18, 20 and Dec 1 starts exist). The past tense "last month" is fine for recaps.
+2. **Act and setting.** Mix every wave: about half at Costco (the proven home → aisle selfie format of 426 to 435, with no full-label cart in the foreground) and half at home or in the car. Use many places:
    - unpacking groceries in the kitchen;
    - pinning the receipt to the fridge;
    - morning coffee as notifications come in;
@@ -161,6 +171,12 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
 
 ## 3. Presenter
 
+0. **Camera = her own phone, front camera, flat light (Maxim, 2026-12-02 10:06).** Waves 6 to 9 drifted to "filmed by an unseen camera" / a tripod with warm lamp light, slow push-ins and soft background blur. That reads polished and AI. The reels Maxim approved (426 to 435) all opened with this block, which is now mandatory in every prompt:
+   - "Vertical 9:16 real phone footage. She films herself with her phone's FRONT camera at arm's length, like an Instagram story; the phone itself is never visible."
+   - "No studio or cinematic light; flat everyday light, mild phone-camera noise."
+   - No lamp-lit evening glow, no shallow depth of field, no dolly or push-in, no cinematic grade.
+   - A second person in the shot means a friend holding the phone, still handheld and imperfect, never a tripod or a cinematic two-shot.
+   - Persona stills (601 to 606) are used as image references for the face.
 1. **Natural, not AI-styled. This is the most important rule.**
    - An ordinary pretty woman, not a model.
    - Front camera at arm's length, flat light, phone noise.
