@@ -164,6 +164,17 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - Give the presenter one real feeling.
    - Never reuse a line from an earlier reel. "Price-Back told me", "on the way out", "membership desk" and "that's two weeks of groceries" are now used up as stock phrases.
 
+## 2a. Presenters: the first approved models only (Maxim, 2026-12-02 15:21 ET)
+
+- **Every new Higgsfield generation uses one of the first approved presenters as reference image 1.** Maxim: "they were younger, hotter and more attractive and even the acting was better".
+  - These are the women of reels 426, 427, 428, 431, 434 and 435.
+  - Brunette with bangs (426, 431): `cdc4e6b9-b3f2-448b-9a09-bbb7d58735d3`.
+  - Long blonde (427, 435): `42f5b410-85fc-4581-9b92-44b531ae2767`.
+  - Brunette (428): `c465260f-0479-4181-8982-7be7c9ce238a`.
+  - Wavy blonde (434): `090d8a81-827c-4568-b7cb-dfa581bc1ea3`.
+- The 40–60 personas (601–606 stills) are no longer used for new generations. Takes already generated or in edit with them are finished as they are.
+- Scripts fit these presenters: a young woman or young mom (late 20s to 30s) managing a household budget, not a grandmother. Everything else in this guide still applies: front-camera selfie, real savings data, varied timing, says "Price-Back", no boxes or big logos on camera.
+
 ## 2b. Audience: who we are talking to (Maxim, 2026-12-02, from current subscriber data)
 
 - **Women aged 40–60.**
