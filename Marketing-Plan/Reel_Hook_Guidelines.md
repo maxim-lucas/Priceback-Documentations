@@ -85,6 +85,21 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
      - `fixlogo.py <in> <out> <t0-t1,…>`: finds an AI receipt logo (red box + blue bar) and replaces it with the real black thermal logo, keeping the hands over it.
      - A contact sheet every 0.4 s around each receipt and sign moment, and every 2 s over the rest. A clip with a coloured logo, a misspelled brand or a readable invented word left on screen is not delivered.
 
+## 2b. Audience: who we are talking to (Maxim, 2026-12-02, from current subscriber data)
+
+- **Women aged 40–60.**
+- **They own a standard or premium smartphone, 1–4 years old.** They are not on a very low budget and can afford a subscription.
+- **Inflation is squeezing their grocery bill.** They will pay for a subscription that saves them more than it costs, all year long.
+- **What that means for every reel:**
+  - Presenters are women in their 40s and 50s: natural, well kept, attractive and relatable. They look like a mom or homeowner who manages the family budget, not a 25-year-old influencer.
+  - Homes are tidy, comfortable and middle to upper-middle class.
+  - Hooks and scripts speak to:
+    - the household budget and the family grocery run;
+    - year-round savings ("it pays for itself", "every receipt, every month");
+    - the peace of mind of not checking prices yourself.
+  - No slang aimed at Gen Z.
+  - Neat and premium on screen: sharp faces, no blur anywhere, no garbled brands, clean app screens. That neatness converts.
+
 ## 3. Presenter
 
 1. **Natural, not AI-styled. This is the most important rule.**
