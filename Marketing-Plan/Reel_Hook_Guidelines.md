@@ -181,6 +181,9 @@ Maxim: quality dropped once reels were handled in batches and details were misse
 5. **Timing story.** The days and amount she says match the notification card ("N days later", days left, $).
 6. **Hook.** No payoff text in the first ~3 s. The card appears when she says the amount.
 7. **Cards and subtitles.** The card never covers her face, and no subtitle sits on a card or on her mouth. French subtitles are correct and timed to her lines.
+   - Every subtitle stays on screen for at least 0.8 s. Whisper can squeeze a short line ("C'est PriceBack" on 1302 got 0.28 s). When it does, extend the line until the next one starts. `audit.py` lists these as SHORT SUBS.
+   - A number never wraps away from its unit. Write `40 $` and `1 448,99 $` with no-break spaces. (1303 broke as "mes 40 / $.") `placecards.py` adds the no-break spaces.
+   - No silent stretch over 2 s. `audit.py` lists these as SILENT GAPS. A gap like that comes from the generation and is never cut out: a take with one is rejected (1701: 7.5 s of holding a watch up with no speech).
 8. **Edit.** One continuous take, no jump cuts. Only silent head and tail are trimmed. Natural reactions are kept.
 9. **Ending.** She finishes her last word, smiles, and the end card dissolves in. Nothing is cut off.
 10. **Data.** The product, price and saving are real Ontario savings, and the % and days left on the card are right.
