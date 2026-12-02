@@ -124,6 +124,21 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - a POV screen with the live app.
    
    **Notification cut-outs:** made with `fixnotif.py`, which floods the dark wallpaper out, anti-aliases the edge and trims to the bubble. They are placed with `alpha: true` (no extra radius, no box shadow). The end card uses `filter: drop-shadow`, never `box-shadow` on a rounded image: a box-shadow or a smaller radius leaves black corners.
+   **Animation set in `edit_v4.jsx`** (since 2026-12-02): every card takes `anim`, one of:
+   - `pop` (the old default);
+   - `slideDown` (a real phone banner from the top, placed at y ≈ 150);
+   - `slideIn` (from the side);
+   - `rise` (slow);
+   - `hold` (fade only).
+
+   Subtitles take an optional `color` (dialogue: one colour per speaker). The hook takes `style: "card"` (a white card with dark text) as well as the lime kicker. When a card is at the top, check that `fixsubs.py` did not move a subtitle up under it: it moves a subtitle by time overlap, not by position.
+
+   **The aisle costs us takes (wave 5 audit, 2026-12-02):** 4 of 6 aisle reels were rejected:
+   - 502, 506: garbled brand text on milk and cartons in the cart ("CASSP", "Cassco");
+   - 505: the printed side of the receipt held to the camera for 20 s;
+   - 504: an empty cart rolling toward the camera with nobody pushing it, plus a garbled milk label.
+
+   A full cart in the foreground means Seedance draws fake labels. Home, car and parking-lot settings with plain or turned-away products pass far more often.
 5. **Speech.**
    - Open differently every time: a question, a confession, a number, a dialogue line.
    - Give the presenter one real feeling.
