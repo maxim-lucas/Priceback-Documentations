@@ -85,6 +85,50 @@ The video tool is Higgsfield. Use the free-trial unlimited generations only (`us
      - `fixlogo.py <in> <out> <t0-t1,…>`: finds an AI receipt logo (red box + blue bar) and replaces it with the real black thermal logo, keeping the hands over it.
      - A contact sheet every 0.4 s around each receipt and sign moment, and every 2 s over the rest. A clip with a coloured logo, a misspelled brand or a readable invented word left on screen is not delivered.
 
+## 1b. No two reels alike (Maxim, 2026-12-02 01:03)
+
+Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop while walking down an aisle, the cart rolling by itself, and the same hook-card-card-end edit. Every new reel must differ from every reel already made on all four of these:
+
+1. **Scenario: the savings story.**
+   - One big item, one drop.
+   - One grocery receipt hiding many small drops over the 30-day window: a drop or two every week, so 6 to 10 drops add up. Real case: a receipt from Nov 8 at Gloucester picked up 10 drops in 4 weeks (Dawn, Finish, Kirkland shrimp; Activia, Kicking Horse coffee, Dove; Kirkland chicken, Oikos, Rougemont; Beemster), $38.70.
+   - Several drops landing on the same Sunday morning.
+   - A return and a claim on the same trip.
+   - Checking the warehouse price and stock before driving.
+   - Totalling a year of claims.
+   - A skeptic friend converted.
+   - A gift bought early.
+2. **Act and setting.** Use many places, and the aisle selfie no more than once per wave:
+   - unpacking groceries in the kitchen;
+   - pinning the receipt to the fridge;
+   - morning coffee as notifications come in;
+   - loading the trunk in the parking lot;
+   - two friends at a kitchen island;
+   - the dining table with the family budget;
+   - the couch at night;
+   - a POV of the app.
+3. **Camera.** Mix these:
+   - selfie;
+   - a friend filming her;
+   - a static tripod shot at a table;
+   - top-down hands;
+   - over-the-shoulder.
+   
+   Physics stays real: a cart moves only when she pushes it with a hand on the handle. If she is filming and walking, she walks without a cart, or the cart stays parked.
+4. **Edit and animation.** Each concept gets its own motion design, never the same template twice in a row:
+   - a weekly timeline that adds drops week by week, with a running total;
+   - notifications stacking one after another;
+   - the receipt with its items lighting up one by one;
+   - a dialogue edit with speaker-coloured subtitles;
+   - a big counter;
+   - a POV screen with the live app.
+   
+   **Notification cut-outs:** made with `fixnotif.py`, which floods the dark wallpaper out, anti-aliases the edge and trims to the bubble. They are placed with `alpha: true` (no extra radius, no box shadow). The end card uses `filter: drop-shadow`, never `box-shadow` on a rounded image: a box-shadow or a smaller radius leaves black corners.
+5. **Speech.**
+   - Open differently every time: a question, a confession, a number, a dialogue line.
+   - Give the presenter one real feeling.
+   - Never reuse a line from an earlier reel. "Price-Back told me", "on the way out", "membership desk" and "that's two weeks of groceries" are now used up as stock phrases.
+
 ## 2b. Audience: who we are talking to (Maxim, 2026-12-02, from current subscriber data)
 
 - **Women aged 40–60.**
