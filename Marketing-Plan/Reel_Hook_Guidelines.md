@@ -4,6 +4,8 @@
 
 The video tool is Higgsfield. Use the free-trial unlimited generations only (`use_unlim: true`), never credits. If unlimited is refused, stop and tell Maxim.
 
+> **Generation rules for a one-shot reel (no cutting) live in [`Higgsfield_OneShot_Reel_Guide.md`](Higgsfield_OneShot_Reel_Guide.md).** Read it before every Higgsfield request.
+
 ## 0. Process: do not waste work
 
 1. **Analyze before generating.** Settle the product, the drop, the dates, the receipt, the presenter and the script first, then generate.
