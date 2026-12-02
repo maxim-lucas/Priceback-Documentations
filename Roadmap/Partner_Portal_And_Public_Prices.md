@@ -148,6 +148,30 @@ publisher `ca-pub-4663837040719790`: meta tag, `ads.txt`, `WEB_ADS_CONFIG` on pr
 Google's script loads while ads are on, so **Auto ads** serve if they are on in AdSense; the placed units serve once
 their ad unit IDs are entered on the admin desk's Web sites page (no deploy).
 
+## Version 4: compact layout and ads configured (2026-12-02)
+
+Maxim: *"the costco hero search bar is so good but too big … the warehouse selector is redundant … i see only today the
+first row of products and even the prices is not visible and i have a 24 inch screen … the search bar goes into the
+header … the membership is redundant with the Executive offers selector … the 3 pages should have the same style as
+prices"*. Prices #5, deployed `f492a181`.
+
+- **Search in the header** on every page (`SearchBox`, `/` focuses it); the hero is removed; the h1 is a one-line title.
+- **One place picker**, at the top of a sticky **left side panel** (`PlaceCard`), with the Executive switch and the
+  departments (vertical, exact counts) under it. Left, not right: it is where costco.ca / Amazon / Best Buy put
+  departments, and the right margin keeps the ad rail. Prices, Deals and Saved share the layout.
+- **One Executive control** (`ExecToggle` = `membership=executive`). Under Gold Star an Executive-only saving never
+  applies (`shared/membershipSavings`), so the old "Executive offers" filter was empty: the two were one thing. The
+  `quick=executive` filter is no longer sent; old `?exec=1` links open as Executive.
+- **EN | FR switch** (`LangToggle`), no flags: in Canada a flag names a country, not a language.
+- Page up to 1600 px, one filter row. Measured live at 1920×953: 6 columns, products from y=177, first prices by y=432.
+- **AdSense units** (created 2026-12-02, entered on the desk, served by `/api/public/site-config`): feed `6249035840`
+  (layout key `-6t+ed+2i-1n-4w`, "Image above"), rail `6337287878`, bottom `2469572932`, product `9367435038`,
+  side panel `2398042860`, partners `8054353366`. All responsive display except the in-feed. They show "unfilled"
+  until AdSense approves priceback.ca (status "Getting ready" on 2026-12-02). **Auto ads are off** (on would also put
+  ads on priceback.ca itself).
+- Admin desk #6: the account menu no longer closes on mouse leave (the gap under the picture closed it before
+  Sign out).
+
 ## Owed
 
 1. **Google sign-in on the partner portal:** add `https://partners.priceback.ca` to the web OAuth client's *Authorized
