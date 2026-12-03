@@ -200,7 +200,8 @@ Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson f
    - Use a different story and a different product each time (2301: Dyson R2 robot vacuum, $200).
 12. **The store's real name, real logo and real receipt** (Maxim 22:46). Pass them as references every time a store brand can appear:
    - Costco logo: media `1c553147-0c86-4c99-9a0b-369d9d2328e0`, red COSTCO over blue WHOLESALE, rendered from `costco_logo.svg`.
-   - Receipt: media `7b1bc246-4b76-4005-92f9-7796f6a30ea9`, a realistic synthetic Costco receipt with random ids. Never Maxim's real receipt or member number.
+   - Receipt: media `947a9403-aae7-4e67-8b46-fb3b86c91fe3` (`costco_receipt_bw_ref.jpg`), a realistic synthetic Costco receipt with random ids. Never Maxim's real receipt or member number.
+   - Receipts are ALWAYS black and white, like the real ones: the logo is printed in black, with no red or blue anywhere on a receipt (Maxim, 22:52). The colour logo is for the cart handle and the building only. The old colour reference `7b1bc246` is retired.
    - The prompt allows only that lettering: correct spelling, never mirrored.
    - For Best Buy, add the real Best Buy logo the same way before generating.
 9. **Raw first, then a minimal edit** (Maxim 22:37 + 22:50). Send every take raw. Once Maxim approves one, add only:
