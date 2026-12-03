@@ -13422,3 +13422,11 @@ drop.
   query `usersRepo._osSignalSql`; `GET /api/me` stamps the build at sign-in. 113 blank → 0 (220 Android / 421 iOS).
 - **Owed:** 0075 on production (Maxim's OK), merge, desk deploy; Maxim's list of family accounts; whether to turn on the
   created-before rule.
+
+## 2026-12-03 — release 4.0.4 (73), both stores
+
+- **Asked:** bump, tag, release and build both stores on EAS, without running tests.
+- **Done:** Priceback #832, tag `v4.0.4` (`b52a5eaf`), GitHub release with EN + FR store copy. EAS: Android `2177e9ac`
+  (`ADS_ENABLED=true`), iOS `2e00cb10` (`ADS_ENABLED=false`), same split as 4.0.3; the env var is left `false`.
+- **Submitted (same day):** iOS to App Store Connect (`63d1a5fe`), Android to Play production (`99c004c8`).
+- **Play key:** `sa.json` is not on disk; EAS holds the key. Submit with a config that has no `serviceAccountKeyPath`.
