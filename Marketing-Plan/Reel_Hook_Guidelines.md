@@ -194,6 +194,15 @@ Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson f
    - the real notification;
    - one line on what is free;
    - the brand and "Free on iPhone & Android".
+10. **The quality bar is 2001 / 2002** (Maxim, 22:46: *"finaly they are perfect, same quality from now on"*). One-shot guide blocks, 70–80 words, first presenters.
+11. **The 401 concept, redone to the guidelines** (Maxim 22:46). Home with the product, then a HARD CUT to Costco: she pushes a cart already full of groceries, holds the receipt and shows it for one second, then hands it to a smiling employee at the membership service counter.
+   - The counter is a service counter, NOT a checkout lane: no conveyor belt, no registers.
+   - Use a different story and a different product each time (2301: Dyson R2 robot vacuum, $200).
+12. **The store's real name, real logo and real receipt** (Maxim 22:46). Pass them as references every time a store brand can appear:
+   - Costco logo: media `1c553147-0c86-4c99-9a0b-369d9d2328e0`, red COSTCO over blue WHOLESALE, rendered from `costco_logo.svg`.
+   - Receipt: media `7b1bc246-4b76-4005-92f9-7796f6a30ea9`, a realistic synthetic Costco receipt with random ids. Never Maxim's real receipt or member number.
+   - The prompt allows only that lettering: correct spelling, never mirrored.
+   - For Best Buy, add the real Best Buy logo the same way before generating.
 9. **Raw first, then a minimal edit** (Maxim 22:37). Send every take raw. Once Maxim approves one, add only the FR subtitles and the end card: no zoom, no cards, no trim. Anything else only on request. See the one-shot guide §1.
 8. **Only drops of $70 or more** (Maxim, 2026-12-02 22:25: *"no more drops lower than 70$ from real drops in the database any dates"*).
    - Every reel's saving is a real drop from the database, of at least $70.
