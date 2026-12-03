@@ -172,6 +172,39 @@ prices"*. Prices #5, deployed `f492a181`.
 - Admin desk #6: the account menu no longer closes on mouse leave (the gap under the picture closed it before
   Sign out).
 
+## Version 5: store type by availability, stock everywhere, one list (2026-12-03)
+
+Maxim's third report of Business Centre products on Costco's list (1300894, 1178208, 1300899, the big spice jars).
+
+**Root cause: the harvest, not the site.** Same-Day answers an item at a warehouse that does not carry it, *with a
+price*, marked `availability.available: false` (probed live 2026-12-02: Heinz Ketchup 1178208 at Costco 531, 1265,
+1619 "Out of stock", $6.49 to $7.99; in stock at every Business Centre). The price pass saved that price on Costco's
+list, so the product was "sold by both", and the store-type rule (decided by the price lists since 2026-12-02) let it
+through. The cumin and coriander (1300894, 1300899) were answered in stock at Costco 1261 Vaughan only and not listed
+at the others.
+
+1. **The harvest** (`samedayCatalogSource`, price pass): a not-available reading is never a price; every in-store
+   reading is that warehouse's stock (`warehouseStockRepo.saveHarvestReads`, the same `warehouse_stock_reads` row as the
+   daily watched read), and a product asked for and not answered is saved *not listed*. One availability rule:
+   `samedayItems.samedayAvailable`. Volume: up to ~1M rows (≈9k products × 107 warehouses + 6k × 11), ≈150–250 MB on the
+   Pro plan (8 GB, 358 MB used on 2026-12-02), upserted nightly in 2,000-row statements.
+2. **The store-type rule** (`storefrontScope.storefrontScopeSql`, the one rule, `soldBy` now calls it too): on this store
+   type's price list, **unless** the other store type also sells it and every stock reading at this store type's
+   warehouses says not available; on no list, the catalogue mark. Old rows heal as the harvest re-reads: nothing is
+   deleted.
+3. **Stock** (`priceCheck.stockOf`, additive): `notSold: true` when the warehouse does not list it. The site says In
+   stock / Out of stock / ⊘ Not sold at this warehouse / Stock not read yet, at a warehouse, on every list and page.
+4. **Product page**: "Business Centres only" / "Costco warehouses only" / both (`soldAt`), and one link per official
+   page the product was harvested from (`links`, `lib/productLinks`: Same-Day, Business Centre Same-Day, costco.ca,
+   costcobusinesscentre.ca), never a costco.ca search.
+5. **The site**: no Executive switch (prices read every official saving; an Executive-only one says "Executive members
+   only"); Prices and Deals are one page (Deals = the "On sale" filter, `/deals` still opens it); Saved is a ★ in the
+   header; the warehouse picker is a table (Code, Name, Province) with a province filter on top and a search across
+   every province; the place is kept in localStorage and a 400-day cookie; more ad spaces (in-feed after the 4th then
+   every 8th product, two in the side panel, top and bottom of each page).
+6. **Ads not showing (2026-12-02)**: the script loads and the ad requests go out; Google answers every unit
+   `unfilled`. Not a page bug: check the site's status in AdSense (Sites → app.priceback.ca must be "Ready").
+
 ## Owed
 
 1. **Google sign-in on the partner portal:** add `https://partners.priceback.ca` to the web OAuth client's *Authorized
