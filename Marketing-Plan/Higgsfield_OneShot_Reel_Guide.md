@@ -67,7 +67,7 @@ These are the women of reels 426, 427, 428, 431, 434 and 435.
 - **Numbers match the card.** The days and amount she says match the notification card: N days later, days left, $.
 - **Shape.** A relatable hook line, then the purchase, the drop and Price-Back telling her, then the payoff with a feeling, then a smile.
 - **Nothing that can't be backed.** No stock claims without stock data, and no "claim at the desk" scene.
-- **No phones (Maxim, 2026-12-02 18:20 ET).** Never a reel about a cell phone or smartphone. Costco sells phones through the wireless kiosk, which is a different concept, and PriceBack does not track them. Tablets (iPad), TVs, laptops and other electronics are fine. 1402 (Moto G phone for her mom) was withdrawn for this reason.
+- **No phones (Maxim, 2026-12-02 18:20 ET).** Never a reel about a cell phone or smartphone. Costco sells phones through the wireless kiosk, which is a different concept, and PriceBack does not track them. Tablets (iPad), TVs, laptops and other electronics are fine. This applies to new generations only: takes already made with a phone (1402, Moto G for her mom) are kept (Maxim: "this video is good, keep it … don't remove any of the videos").
 
 ## 5. Prompt blocks
 
@@ -111,7 +111,7 @@ Use these verbatim, in this order.
 | Receipt in hand | 421, 505, 1604 (printed side to camera) | No receipt in the scene; she only talks about it |
 | Checkout, desk or counter | 401, 416–418, 422–424 | Story ends in the aisle or at home |
 | Cart rolling by itself, labelled cart items, cart-handle text | 504, 433, 1001, 1101 | Plain grey cart she pushes; plain items |
-| A phone as the product | 1402 (Moto G), S26 | Pick a tablet, TV, laptop or other item: phones are sold through the wireless kiosk and are not tracked |
+| A phone as the product | rule of 2026-12-02 (1402 kept) | Pick a tablet, TV, laptop or other item: phones are sold through the wireless kiosk and are not tracked |
 | Children in a reference image or frame | 1304 (blocked by safety filter) | No children anywhere, even in a photo on a screen |
 | Silent start | 1008 (7 s unboxing) | "She speaks continuously from the first second" |
 | Script too long or too short | 1004 (last line dropped); 12xx–16xx (dead air) | 70–80 words for 30 s |
