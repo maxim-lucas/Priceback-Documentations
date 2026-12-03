@@ -52,7 +52,7 @@ money or a decision. A default that leaves the account empty costs the shopper.
 |---|---|
 | Server (every build, at once) | `TRIAL_CHOICE_SCREEN_ENABLED` ops switch, **off** by default (`backend/config/defaults.js`). Off: `_defersTrialCredits` is false for every request, so a 4.0.x signup gets the 75 credits automatically, and `/api/me` sends no `trial`, so the 4.0.x screen H and Home strip never show. An account a 4.0.x build left empty gets the grant at its next opening |
 | App 4.0.5 | `src/constants/trialChoice.js` `TRIAL_CHOICE_SCREEN_ENABLED = false`: the build no longer sends the `trial-choice` cap, never opens screen H (after account creation or at launch: `postAccountRoute` → "today", onboarding then Home), never shows the Home strip. The screen, route and service stay |
-| Prod data | The 11 accounts the screen had left empty (created 2026-11-30 to 12-03, live, no subscription, email never used for a trial) got the 75 credits: `signup_grant` ledger rows, notes "free trial credits: left the trial screen with nothing on 4.0.x, granted when the screen was hidden (2026-12-03)". One more had deleted its account and was skipped |
+| Prod data | The 11 accounts the screen had left empty (created 2026-11-30 to 12-03, live, no subscription, email never used for a trial) got the 75 credits: `signup_grant` ledger rows, the standard signup note ("free trial credits on verified signup", shown as "Welcome credits" from 4.0.5) so the credit history reads the same as every signup. One more had deleted its account and was skipped |
 
 Tests: `__tests__/trialChoiceHidden.test.js` (the shipped build), `backend/tests/trialChoiceHiddenDb.test.js`
 (the server switch off). The screen's own suites run with the switch forced on, for the day it comes back.
