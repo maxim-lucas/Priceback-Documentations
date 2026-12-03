@@ -203,7 +203,12 @@ Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson f
    - Receipt: media `7b1bc246-4b76-4005-92f9-7796f6a30ea9`, a realistic synthetic Costco receipt with random ids. Never Maxim's real receipt or member number.
    - The prompt allows only that lettering: correct spelling, never mirrored.
    - For Best Buy, add the real Best Buy logo the same way before generating.
-9. **Raw first, then a minimal edit** (Maxim 22:37). Send every take raw. Once Maxim approves one, add only the FR subtitles and the end card: no zoom, no cards, no trim. Anything else only on request. See the one-shot guide §1.
+9. **Raw first, then a minimal edit** (Maxim 22:37 + 22:50). Send every take raw. Once Maxim approves one, add only:
+   - the real notification, a clean alpha cutout with no black edges or border, shown when she says the amount and never over her face or anything important;
+   - the FR subtitles;
+   - the end card.
+   
+   No zoom, no claim card, no trim. Anything else only on request. See the one-shot guide §1.
 8. **Only drops of $70 or more** (Maxim, 2026-12-02 22:25: *"no more drops lower than 70$ from real drops in the database any dates"*).
    - Every reel's saving is a real drop from the database, of at least $70.
    - It may come from any date range, but the reel itself never says a date.

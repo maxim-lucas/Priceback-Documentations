@@ -91,7 +91,7 @@ WAVES 21/22 (Maxim 22:17-22:26: biggest savings, no dates, end card v2 = endcard
 - Ready to submit when slots free: wave22.json = 2201 Samsung S90H OLED $500 (Costco aisle) + 2202 diamond hoops $300 (bedroom); wave21b.json = 2103 Best Buy Samsung 85 $851 (post only once Best Buy is enabled for shoppers).
 - End cards v2 are ready: end_2001, end_2101, end_2102, end_2103, end_2201, end_2202. For 2002, make a notification-only v2 card, because its to-claim card shows a "Claim by" date.
 
-EDIT RULE (Maxim 22:37): send takes RAW after the audit (the Higgsfield result link). After Maxim approves one, run `bash runr.sh <idx>`. That adds the FR subs and the end card v2 only: no zoom, no cards, no trim. runc.sh / prep_video.py (which zooms) are not used for new reels. On D:, raw takes awaiting review go in Remaining\Raw_for_review; approved edits go in Approved\1_final_edits.
+EDIT RULE (Maxim 22:37): send takes RAW after the audit (the Higgsfield result link). After Maxim approves one, run `bash runr.sh <idx> <notif_key> <trigger_word>`. That adds the real notification (alpha, off her face, when she says the amount), the FR subs and the end card v2: no zoom, no claim card, no trim (Maxim 22:50). runc.sh / prep_video.py (which zooms) are not used for new reels. On D:, raw takes awaiting review go in Remaining\Raw_for_review; approved edits go in Approved\1_final_edits.
 
 FIRST STEPS:
 1. Poll the 6 queued jobs.

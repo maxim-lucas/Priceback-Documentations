@@ -10,7 +10,12 @@ The rules are distilled from every rule Maxim set and every fix the edits needed
 
 **Rule since 2026-12-02 22:37 (Maxim):** *"i dont want you to edit the videos, keep them raw once i approve you edit the reels without even the zoom in and out … just put the ending card and subtitles nothing more for now"*
 - A finished take is audited, then sent to Maxim **raw**: untouched, no trim, no zoom, no cards.
-- Only after he approves it does it get its edit, and that edit is ONLY the French subtitles plus the end card (v2, dissolving in after her last word). It has no zoom, no notification or claim card overlays and no trim. Script: `rawedit.py` / `runr.sh` in the sandbox.
+- Only after he approves it does it get its edit. That edit is ONLY these overlays on the untouched take:
+  - the real notification (alpha cutout, no black edges, at the moment she says the amount, placed off her face; Maxim 22:50);
+  - the French subtitles;
+  - the end card (v2, dissolving in after her last word).
+  
+  It has no zoom, no claim card and no trim. Script: `runr.sh <idx> <notif_key> <trigger_word>` (`rawedit.py`).
 - Anything more (cards, zooms, trims) only when Maxim asks.
 - The list below is the older edit set, kept for reference.
 
