@@ -170,6 +170,26 @@ Waves 3 to 5 were "copy-paste": the same woman explaining one product's drop whi
    - Never reuse a line from an earlier reel. "Price-Back told me", "on the way out", "membership desk" and "that's two weeks of groceries" are now used up as stock phrases.
 
 
+## 0b. Content direction (Maxim, 2026-12-02 22:17 ET)
+
+Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson for 200$ or more … dont mention the dates anymore in the reels … always with scenario variations. save these guidlines too"*
+
+1. **The biggest real savings first.** Pick the largest real drops in the data: TVs ($300–600), Dyson ($200–300), laptops ($300–400), drones, soundbars. Small drops ($10–40) only when the story is "small drops add up".
+2. **No calendar dates in the reel.** Not spoken, not in a subtitle, not on an end card. Say relative time only: "I bought it eleven days ago and today it dropped", "this week it dropped". The rendered app cards keep their real "N days left".
+3. **Scenario: the missed drop.**
+   - Someone finds out, too late, that the price dropped and went back up, and missed $200 or more because they did not know PriceBack yet.
+   - Real basis: the Samsung QN80H 65" was $600 off for one day only, then went back up.
+   - The feeling is regret turned into a tip ("if I'd had Price-Back…"), never shame.
+4. **Scenario: what is free.** In some reels, not all:
+   - The tools are free. The warehouse savings finder shows the hidden savings at your own warehouse, live.
+   - Price-drop alerts are free to try: one week of Unlimited (unlimited drops), or free credits worth about $5 of drops with no time limit.
+   - Wording must match the app (the `trialChoice.*` strings, `FREE_TRIAL_CREDITS` 75 = about $5 of drops at 15 credits per $1).
+5. **Scenario: other stores, not only Costco.** After the Black Friday sales, some items go even lower at any store to clear stock, and nobody notices except PriceBack.
+   - Example: Best Buy. Maxim's real Best Buy drop was a Samsung 85" that dropped $851.02, 21 days after he bought it.
+   - Check first: Best Buy is still `enabled = false` (admin preview). A Best Buy reel is posted only once Best Buy is on for shoppers.
+6. **Vary everything** (still §1b): setting, opener, feeling, presenter, who speaks, how the drop is found.
+7. **End card: a better design** (Maxim did not like the previous one). See `Higgsfield_OneShot_Reel_Guide.md` §8.
+
 ## 0. Delivery audit: every reel, every time, one at a time (Maxim, 2026-12-02 17:22)
 
 Maxim: quality dropped once reels were handled in batches and details were missed. Process one reel at a time. Nothing is sent until every line below passes, checked on a contact sheet at one frame per second (`audit.py`) plus the transcript.
