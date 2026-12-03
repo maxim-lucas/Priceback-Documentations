@@ -35,10 +35,15 @@ STATUS AT HANDOFF (2026-12-03 07:30 UTC):
   2201 OLED $500 aisle; 2202 diamond hoops $300; 2103 Best Buy $851 (not postable); 2301 robot vacuum $200 (colour receipt, misspelled logo, checkout lane -> regenerate with B&W ref if approved); 2302 Sonos $330 (colour receipt, checkout lane 29, third-person store shot);
   2401 laptop $400 401-concept; 2402 tablet $280 what-is-free; 2403 TCL TV $400 husband; 2404 espresso redo $130 (Maxim liked the idea); 2501 drone gift $600; 2502 school laptop $300; 2503 parents' TV $250; 2504 laptop $250 (B&W receipt TEST: receipt truly B&W, selfie all the way, desk still has a small terminal + price sign).
 - 1901 + 1902: Maxim said "very bad, a lot of silence" (kept, never deleted).
-- Queue: empty (0 active) at handoff.
+- Queue at handoff: wave 26 (mkwave26.py) generating:
+  2601 Insta360 360 camera $150 ski trip (42f5b410) 36133fd9-8920-4922-af97-1e3c5069f03e;
+  2602 Ninja Slushi $100 kids (c465260f) 25f758ab-c1ac-4432-8741-10a7e0eb0e52;
+  2603 Shark cordless vacuum $100, store scene with the B&W-only method (090d8a81) 99ffae88-5d7a-4544-8ffd-de2cc256448c;
+  2604 MSI gaming monitor $100 boyfriend gift (cdc4e6b9) 9333bdd1-2aae-4c4a-84a3-0a16cef0569c.
+  Poll them with jobs_wait, audit for notes, send raw, add to links.csv.
 
 FIRST STEPS:
-1. Read the docs above and the end of the run log.
+1. jobs_wait the 4 wave-26 jobs above. Read the docs above and the end of the run log.
 2. Ask nothing; check for Maxim's verdicts in the chat on the takes above. Finish approved ones with runr.sh (one at a time, audit each).
 3. Fill the queue (8 max) with new reels before Unlimited ends (Dec 4 01:01 UTC), store scenes with the B&W-only reference method.
 ```
