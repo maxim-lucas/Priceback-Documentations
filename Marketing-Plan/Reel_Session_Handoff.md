@@ -75,6 +75,17 @@ STATUS AT HANDOFF:
   - 1902 e5f0d6fb-40c4-4f07-931e-ed36aac01145 / Fanttik jump starter / jump19
 - Open question to Maxim: should new reels be written to the one-shot guide (70-80 words, first presenters, no phones), 2 at a time, while the queue drains?
 
+SAVING (Maxim, 2026-12-02 22:06): everything goes to D:\PriceBack_Reels on the linked PC "sandra-laptop" (connect it with Add folder if missing), in Approved\ and Remaining\.
+- The PC and the workspace cannot download from the Higgsfield file host, so D:\PriceBack_Reels\links.csv lists every video and Download_All_Reels.bat downloads it (it skips what it already has).
+- After each delivery, add a line to links.csv (folder,kind,name,url; kind = file for an mp4, zip for a zip part) and commit it to D: again. Also copy the updated docs into D:\PriceBack_Reels\Docs.
+- Keep generating until the session limit (Maxim 22:07), always saving before.
+
+WAVE 20/21 (written to the one-shot guide):
+- 2001: office chair $40, job c2d9e244-2788-4ca6-a5ba-95deb13d8510, render key chair20.
+- 2002: space heater $30, job 9fdccc5f-7612-437a-b3e6-dc8e8a4a6965, render key heater20.
+- 2101: self-care cream + masks $40, render key selfcare21, 2-row card. wave21.json is ready; submit it when slots free (8 active max).
+- 2102: robe + lit wreath $25, render key cozy21, 2-row card. Also in wave21.json.
+
 FIRST STEPS:
 1. Poll the 6 queued jobs.
 2. Process each completed one with the pipeline above, one at a time, with the full audit.
