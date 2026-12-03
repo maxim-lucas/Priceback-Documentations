@@ -59,8 +59,8 @@ SELECT screen, coalesce(warehouse_code, place) place, count(*) picks, count(DIST
  GROUP BY 1, 2 ORDER BY 3 DESC;
 ```
 
-## Next
+## On the admin desk
 
-- A page on the web admin desk (`admin.priceback.ca`) over these three queries, by Toronto day
-  (`displayTime.adminDayStart`), with the dashboard's exclusions (family & friends, admins).
-- Searches that found nothing are the catalogue's gaps: worth a weekly look.
+Dashboard → "How the app is used" (admin.priceback.ca, 2026-12-03): most used screens, most searched words, searches
+that found nothing (the catalogue's gaps: worth a weekly look), warehouses looked at, per Toronto day; 7 days, 30 days
+or all time. Route: `GET /api/admin/insights/usage`.
