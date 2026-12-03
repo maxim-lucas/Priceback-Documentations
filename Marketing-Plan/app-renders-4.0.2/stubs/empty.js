@@ -1,0 +1,17 @@
+const handler = { get: (t, p) => (p === "__esModule" ? true : p === "default" ? proxy : (() => null)) };
+const proxy = new Proxy(function () { return null; }, handler);
+export default proxy;
+export const Ionicons = () => null;
+export const MaterialCommunityIcons = () => null;
+export const authedFetch = async () => ({ ok: false, json: async () => ({}) });
+export const expoConfig = { extra: {} };
+export const getAssetByID = () => null;
+export const isLabEnabled = () => false;
+export const useFocusEffect = () => {};
+export const useNavigation = () => ({ navigate() {}, goBack() {}, setParams() {} });
+export const useIsFocused = () => true;
+export const useSafeAreaInsets = () => ({ top: 47, bottom: 22, left: 0, right: 0 });
+export const SafeAreaView = ({ children, style }) => children;
+export const NavigationContainer = ({ children }) => children;
+export const getRandomBytes = (n) => new Uint8Array(n);
+export const getRandomBytesAsync = async (n) => new Uint8Array(n);

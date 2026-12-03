@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>PriceBack 4.0.2 store screenshots (1320x2868)</title>
+<!--
+  App Store (iPhone 6.9", 1320x2868) and Google Play (1080x2340, the same layout scaled).
+  Style: the app's own onboarding (src/screens/onboarding/SlideStep.js): caps pill, Inter Tight
+  800 headline, Plus Jakarta Sans body, the four onboarding stage colours with their glows.
+  Every phone screen is an exact render of the 4.0.2 app (../out/png/<lang>/<screen>.png) and the
+  stage art is the onboarding's own (ob*_stage.png). Headlines B-E are the app's onboarding copy.
+  ?lang=en|fr&n=1..7
+-->
+<style>
+  @font-face { font-family: IT8; src: url(../out/fonts/InterTight_800ExtraBold.ttf); }
+  @font-face { font-family: IT7; src: url(../out/fonts/InterTight_700Bold.ttf); }
+  @font-face { font-family: PJ5; src: url(../out/fonts/PlusJakartaSans_500Medium.ttf); }
+  @font-face { font-family: PJ7; src: url(../out/fonts/PlusJakartaSans_700Bold.ttf); }
+  @font-face { font-family: PJ8; src: url(../out/fonts/PlusJakartaSans_800ExtraBold.ttf); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #eef5f1; -webkit-font-smoothing: antialiased; }
+  .slide { width: 1320px; height: 2868px; position: relative; overflow: hidden; background: #eef5f1; }
+  .head { position: absolute; left: 96px; right: 96px; top: 150px; }
+  .brand { display: flex; align-items: center; gap: 22px; margin-bottom: 56px; }
+  .brand img { width: 92px; height: 92px; border-radius: 24px; box-shadow: 0 10px 26px rgba(6,42,26,.22); }
+  .brand span { font-family: IT8; font-size: 54px; letter-spacing: -1.5px; color: #0d3d28; }
+  .caps { display: inline-block; font-family: PJ8; font-size: 34px; letter-spacing: 3px; text-transform: uppercase;
+          padding: 12px 26px; border-radius: 999px; }
+  h1 { font-family: IT8; font-size: 128px; line-height: 1.02; letter-spacing: -4.5px; color: #0d3d28; margin-top: 34px; }
+  .sub { font-family: PJ5; font-size: 50px; line-height: 1.34; color: #5b6b7e; margin-top: 30px; max-width: 1100px; }
+  .stage { position: absolute; left: 56px; right: 56px; top: 1060px; bottom: -120px; border-radius: 110px; overflow: hidden; }
+  .glow { position: absolute; border-radius: 50%; }
+  .phone { position: absolute; left: 50%; transform: translateX(-50%); width: 880px; border-radius: 132px; background: #0b0f0d; padding: 20px;
+           box-shadow: 0 0 0 4px #24302b, 0 60px 120px rgba(6,42,26,.45); }
+  .phone img.screen { display: block; width: 840px; border-radius: 112px; }
+  .island { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); width: 230px; height: 66px; border-radius: 40px; background: #000; }
+  .art { position: absolute; left: 50%; transform: translateX(-50%); width: 1080px; border-radius: 70px; box-shadow: 0 40px 90px rgba(6,42,26,.25); }
+  .disc { position: absolute; left: 96px; right: 96px; bottom: 70px; font-family: PJ5; font-size: 30px; color: #5b6b7e; text-align: center; }
+  .float { position: absolute; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const lang = Q.get("lang") || "en";
+const n = Number(Q.get("n") || 1);
+const P = (s) => `../out/png/${lang}/${s}.png`;
+
+// The onboarding's four stages (OB_SLIDES): bg, glow, pill, ink.
+const ST = {
+  accent: { bg: "#10b981", glow: "rgba(255,255,255,0.14)", pill: "#dcfce7", ink: "#15803d" },
+  lime:   { bg: "#bef264", glow: "rgba(255,255,255,0.35)", pill: "#ecfccb", ink: "#3f6212" },
+  ink:    { bg: "#0d3d28", glow: "rgba(16,185,129,0.22)", pill: "#e2ece6", ink: "#0d3d28" },
+  mint:   { bg: "#a7f3d0", glow: "rgba(255,255,255,0.4)",  pill: "#dcfce7", ink: "#15803d" },
+};
+
+const T = {
+  en: {
+    brand: "PriceBack",
+    disc: "PriceBack is an independent app and is not affiliated with Costco Wholesale or Best Buy.",
+    s: [
+      // 1-3: the app's onboarding copy (onboarding.s1*, s2*, s0*)
+      { caps: "Get alerted", h: "Prices drop. You get the difference back.", b: "We tell you the moment something you bought gets cheaper." },
+      { caps: "Claim", h: "Claim it in minutes at the store.", b: "Show your receipt and claim card at the desk. Keep the difference." },
+      { caps: "Scan", h: "Snap your receipt. We watch every price.", b: "Every item is checked daily until its refund window closes." },
+      { caps: "Deals", h: "Every saving at your warehouse.", b: "This week's instant savings where you shop, biggest first." },
+      { caps: "Warehouse prices", h: "Know the price before you drive.", b: "Search any product and see today's price and stock at your warehouse." },
+      { caps: "New · Best Buy", h: "Now tracking Best Buy too.", b: "Scan a Best Buy receipt and we watch for price drops the same way." },
+      { caps: "Your stores", h: "All your stores, one app.", b: "Costco and Best Buy today. More stores coming soon, and you vote for what comes next." },
+    ],
+  },
+  fr: {
+    brand: "PriceBack",
+    disc: "PriceBack est une application indépendante, non affiliée à Costco Wholesale ni à Best Buy.",
+    s: [
+      { caps: "Soyez alerté", h: "Le prix baisse. Récupérez la différence.", b: "On vous avertit dès qu’un article acheté coûte moins cher." },
+      { caps: "Réclamez", h: "Réclamez en quelques minutes en magasin.", b: "Montrez votre reçu et votre fiche au comptoir. Gardez la différence." },
+      { caps: "Numérisez", h: "Photographiez votre reçu. On surveille chaque prix.", b: "Chaque article est vérifié tous les jours jusqu’à la fin de sa période de remboursement." },
+      { caps: "Aubaines", h: "Tous les rabais de votre entrepôt.", b: "Les remises instantanées de la semaine là où vous magasinez, les plus grosses d’abord." },
+      { caps: "Prix en entrepôt", h: "Connaissez le prix avant d’y aller.", b: "Cherchez un produit et voyez le prix et le stock du jour à votre entrepôt." },
+      { caps: "Nouveau · Best Buy", h: "Best Buy est maintenant suivi.", b: "Numérisez un reçu Best Buy et on surveille les baisses de prix de la même façon." },
+      { caps: "Vos magasins", h: "Tous vos magasins, une seule appli.", b: "Costco et Best Buy aujourd’hui. D’autres magasins arrivent bientôt, et vous votez pour la suite." },
+    ],
+  },
+};
+
+// Slide → stage colour + visual. phone: an exact app render; art: the onboarding's own stage art.
+const LAYOUT = [
+  { stage: "accent", phone: "lock" },
+  { stage: "ink", phone: "toclaim_bb" },
+  { stage: "lime", art: "ob1_stage" },
+  { stage: "mint", phone: "deals" },
+  { stage: "accent", phone: "warehouse" },
+  { stage: "ink", phone: "lock_bb" },
+  { stage: "mint", art: "ob4_stage", disc: true },
+  { stage: "ink", phone: "toclaim", copyOf: 2 },   // 8: slide 2, Costco only (publishable before Best Buy is live)
+];
+
+const L = LAYOUT[n - 1], S = ST[L.stage], C = T[lang].s[(L.copyOf || n) - 1];
+const pillBg = L.stage === "ink" ? "#0d3d28" : S.pill;
+const pillInk = L.stage === "ink" ? "#bef264" : S.ink;
+const visual = L.phone
+  ? `<div class="phone" style="top:150px"><img class="screen" src="${P(L.phone)}"/><div class="island"></div></div>`
+  : `<img class="art" style="top:170px" src="${P(L.art)}"/>`;
+document.getElementById("root").innerHTML = `
+<div class="slide">
+  <div class="head">
+    <div class="brand"><img src="../out/icon.png"/><span>${T[lang].brand}</span></div>
+    <span class="caps" style="background:${pillBg};color:${pillInk}">${C.caps}</span>
+    <h1>${C.h}</h1>
+    <div class="sub">${C.b}</div>
+  </div>
+  <div class="stage" style="background:${S.bg}">
+    <div class="glow" style="width:1100px;height:1100px;right:-420px;top:-380px;background:${S.glow}"></div>
+    <div class="glow" style="width:900px;height:900px;left:-420px;bottom:-200px;background:${S.glow}"></div>
+    ${visual}
+  </div>
+  ${L.disc ? `<div class="disc" style="color:#0d3d28">${T[lang].disc}</div>` : ""}
+</div>`;
+// The stage starts under the text, whatever its length (long French headlines).
+document.fonts.ready.then(() => {
+  const head = document.querySelector(".head").getBoundingClientRect();
+  const stage = document.querySelector(".stage");
+  stage.style.top = Math.max(1060, Math.ceil(head.bottom) + 80) + "px";
+});
+Promise.all([...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; })))
+  .then(() => document.fonts.ready).then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>

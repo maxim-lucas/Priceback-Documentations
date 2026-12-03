@@ -6,3 +6,5 @@
 - Upload in filename order (01 to 10) to App Store Connect, iPhone 6.9" slot. Apple scales it to smaller iPhones.
 - Mock data is invented. Screens are illustrative, not captures. No Costco logo, no free-period wording, no guaranteed-refund claims.
 - Slide 10 carries the "independent app, not affiliated with Costco" line.
+
+> New design (4.0.2): see `../app-renders-4.0.2/` for exact app renders and the new 7-slide App Store / Google Play set. This folder is the set published before 4.0.2.
