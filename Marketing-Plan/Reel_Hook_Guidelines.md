@@ -204,6 +204,8 @@ Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson f
    - Receipts are ALWAYS black and white, like the real ones: the logo is printed in black, with no red or blue anywhere on a receipt (Maxim, 22:52). The colour logo is for the cart handle and the building only. The old colour reference `7b1bc246` is retired.
    - The prompt allows only that lettering: correct spelling, never mirrored.
    - For Best Buy, add the real Best Buy logo the same way before generating.
+   - **Why a coloured receipt still came out (owned, 2026-12-02 23:06):** Maxim had already flagged a colour receipt at 17:35 ET. The fix then was to hide the receipt (printed side away) instead of making black-and-white a hard rule, and the 401 redo (2301) was then sent with the old colour receipt reference. From now on, before any submit, check every receipt reference is the B&W one (`947a9403`) and the prompt says "BLACK ink only, no red, no blue". A take that still shows a coloured receipt or a wrong logo is KEPT; if Maxim approves the story, regenerate the same prompt with the B&W references.
+13. **Never reject or discard a take (Maxim, 2026-12-02 23:06):** *"dont reject anything and discart, just save"*. Every finished take is saved (D:\PriceBack_Reels\Remaining\1_raw_takes_for_review) and sent to Maxim raw, with the audit's findings as notes (gaps, wrong logo or receipt colour, a repeated line). Maxim decides. The audit informs; it never deletes or hides a take.
 9. **Raw first, then a minimal edit** (Maxim 22:37 + 22:50). Send every take raw. Once Maxim approves one, add only:
    - the real notification, a clean alpha cutout with no black edges or border, shown when she says the amount and never over her face or anything important;
    - the FR subtitles;
@@ -227,7 +229,7 @@ Maxim: quality dropped once reels were handled in batches and details were misse
 7. **Cards and subtitles.** The card never covers her face, and no subtitle sits on a card or on her mouth. French subtitles are correct and timed to her lines.
    - Every subtitle stays on screen for at least 0.8 s. Whisper can squeeze a short line ("C'est PriceBack" on 1302 got 0.28 s). When it does, extend the line until the next one starts. `audit.py` lists these as SHORT SUBS.
    - A number never wraps away from its unit. Write `40 $` and `1 448,99 $` with no-break spaces. (1303 broke as "mes 40 / $.") `placecards.py` adds the no-break spaces.
-   - No silent stretch over 2 s. `audit.py` lists these as SILENT GAPS. A gap like that comes from the generation and is never cut out: a take with one is rejected (1701: 7.5 s of holding a watch up with no speech).
+   - No silent stretch over 2 s. `audit.py` lists these as SILENT GAPS. A gap like that comes from the generation and is never cut out: it is noted for Maxim, and the take is still saved and sent (rule 0b.13; 1701: 7.5 s of holding a watch up with no speech).
 8. **Edit.** One continuous take, no jump cuts. Only silent head and tail are trimmed. Natural reactions are kept.
 9. **Ending.** She finishes her last word, smiles, and the end card dissolves in. Nothing is cut off.
 10. **Data.** The product, price and saving are real Ontario savings, and the % and days left on the card are right.

@@ -16,7 +16,8 @@ STANDING RULES (Maxim):
 - One reel at a time. Full audit before sending each one: 1 fps contact sheets plus the transcript checked against the script, then the 10 points in §0.
 - No jump cuts inside a take. Trim only the silent head and tail. Dead air is prevented at GENERATION, never cut out in the edit.
   - Script length: 70-80 words for 30 s, or duration = words / 2.8 + 2 s.
-  - Any silent stretch over 2 s that is a stare is a reject. A short smile or laugh beat (up to about 2.5 s) is kept, and Maxim is told about it.
+  - Any silent stretch over 2 s that is a stare is NOTED, never a reject: nothing is ever rejected or discarded (Maxim 2026-12-02 23:06). Every take is saved to Remaining\\1_raw_takes_for_review and sent raw with the notes; Maxim decides.
+  - Receipts: only the B&W reference 947a9403 and "BLACK ink only" in the prompt. A take with a wrong logo or receipt colour is kept; if approved, regenerate it with the B&W references.
 - New generations use ONLY the first approved presenters:
   - cdc4e6b9-b3f2-448b-9a09-bbb7d58735d3 (brunette with bangs)
   - 42f5b410-85fc-4581-9b92-44b531ae2767 (long blonde)
@@ -64,7 +65,7 @@ TOOLING (Higgsfield sandbox, /home/user/pb/v4; the workspace persists 24 h after
 STATUS AT HANDOFF:
 - Delivered and approved (zip A, MANIFEST.csv has every link): 401, 404, 426-428, 431, 434, 435, 437, 501, 503, 601-603, 605, 701-704, 801, 802, 804, 1001-1005, 1007, 1008, 1102, 1201-1205, 1301-1304, 1401-1403.
   - 12xx-14xx are the continuous versions. 1001-1102 are the untightened versions.
-- Rejected or discarded (zip B, with reasons): rejected raw takes, plus the edits Maxim rejected (403, 406, 415, all the "tightened" edits).
+- Not approved yet (zip B, with notes; renamed on D: to Remaining\\1_raw_takes_for_review and 2_earlier_edits_for_review): rejected raw takes, plus the edits Maxim rejected (403, 406, 415, all the "tightened" edits).
   - Most recent rejects: 1501, 1502, 1601, 1602, 1701, all for dead air, because their scripts were 36-47 words.
 - Generations still queued at Higgsfield ("waiting" for 5+ hours at handoff). Their scripts are 31-40 words, so expect dead air: audit strictly. Each line is job id / product / render key:
   - 1702 48d6a9a4-19e7-456d-95ca-ea1cc65091a9 / Mac mini small business / mini17
