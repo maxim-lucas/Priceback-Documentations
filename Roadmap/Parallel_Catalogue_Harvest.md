@@ -118,6 +118,9 @@ Shopper activity per Toronto hour, prod, last 30 days (sign-ins in `auth_outcome
   is almost empty (≤ 19 / h).
 - So: shards start at **23:00 Toronto**, a shard never STARTS after **06:30**, and every shard stops at **07:00** (checkpoint
   kept, resumed the next night). Maxim's 22:00–08:00 is the outer bound; the window is a config row, so it can widen later.
+- **Changed 2026-12-03 (Maxim: "never stop a harvest even if the window is finished, it is been working for hours and cost us
+  tokens or money")**: a shard that started is never stopped at 07:00; it reads to its end (its own timeout only). No
+  new shard starts from 06:30.
 - **Daily, not weekly:** every night takes the next shards, oldest-read province first. With 2–3 workers and ~8 h a night, every
   province is re-read every **1–2 nights** (the serial total is ~11 h). Then Ontario per warehouse (§4 Phase 5).
 
