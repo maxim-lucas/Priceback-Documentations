@@ -86,6 +86,11 @@ WAVE 20/21 (written to the one-shot guide):
 - 2101: self-care cream + masks $40, render key selfcare21, 2-row card. wave21.json is ready; submit it when slots free (8 active max).
 - 2102: robe + lit wreath $25, render key cozy21, 2-row card. Also in wave21.json.
 
+WAVES 21/22 (Maxim 22:17-22:26: biggest savings, no dates, end card v2 = endcard2.js, NEW requests only real drops >= $70; finish what is already running):
+- Running: 2101 missed $600 TV (job 9fa28d9e-060f-4db5-b41e-89f16cf5fe64), 2102 Dyson V15 $300 + free week + free warehouse savings (job e650f866-d393-47a3-be9a-4c15196fde27), plus 2001, 2002, 1801, 1802, 1901, 1902.
+- Ready to submit when slots free: wave22.json = 2201 Samsung S90H OLED $500 (Costco aisle) + 2202 diamond hoops $300 (bedroom); wave21b.json = 2103 Best Buy Samsung 85 $851 (post only once Best Buy is enabled for shoppers).
+- End cards v2 are ready: end_2001, end_2101, end_2102, end_2103, end_2201, end_2202. For 2002, make a notification-only v2 card, because its to-claim card shows a "Claim by" date.
+
 FIRST STEPS:
 1. Poll the 6 queued jobs.
 2. Process each completed one with the pipeline above, one at a time, with the full audit.
