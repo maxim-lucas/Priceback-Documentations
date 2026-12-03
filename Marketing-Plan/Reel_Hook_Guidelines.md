@@ -188,7 +188,15 @@ Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson f
    - Example: Best Buy. Maxim's real Best Buy drop was a Samsung 85" that dropped $851.02, 21 days after he bought it.
    - Check first: Best Buy is still `enabled = false` (admin preview). A Best Buy reel is posted only once Best Buy is on for shoppers.
 6. **Vary everything** (still §1b): setting, opener, feeling, presenter, who speaks, how the drop is found.
-7. **End card: a better design** (Maxim did not like the previous one). See `Higgsfield_OneShot_Reel_Guide.md` §8.
+7. **End card v2 is the approved design** (Maxim, 22:25: "this one is better"). `endcard2.js` lays out:
+   - a big amount;
+   - the real app in a phone, or the notification alone when the card would show a "Claim by <date>" badge;
+   - the real notification;
+   - one line on what is free;
+   - the brand and "Free on iPhone & Android".
+8. **Only drops of $70 or more** (Maxim, 2026-12-02 22:25: *"no more drops lower than 70$ from real drops in the database any dates"*).
+   - Every reel's saving is a real drop from the database, of at least $70.
+   - It may come from any date range, but the reel itself never says a date.
 
 ## 0. Delivery audit: every reel, every time, one at a time (Maxim, 2026-12-02 17:22)
 

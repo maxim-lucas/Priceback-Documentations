@@ -66,6 +66,7 @@ These are the women of reels 426, 427, 428, 431, 434 and 435.
 - **Timing varies, never a date.** Real savings, with the purchase made before the saving starts. Vary the gap: 3, 9, 11, 16, 22, 25 days. Never "the next day" every time.
   - Say it relatively: "bought it eleven days ago, today it dropped", "this week it dropped".
   - Never a calendar date (Maxim, 2026-12-02 22:17).
+- **Only real drops of $70 or more** (Maxim 22:25), from any date in the database.
 - **Biggest savings first** (Maxim 22:17): TVs $300–600, Dyson $200–300, laptops, drones. See `Reel_Hook_Guidelines.md` §0b for the missed-drop, what-is-free and other-store scenarios.
 - **Numbers match the card.** The days and amount she says match the notification card: N days later, days left, $.
 - **Shape.** A relatable hook line, then the purchase, the drop and Price-Back telling her, then the payoff with a feeling, then a smile.
