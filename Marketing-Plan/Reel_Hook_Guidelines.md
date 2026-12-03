@@ -194,6 +194,7 @@ Maxim: *"target the most highest savings, TVs for 600$, airpods for 70$, dyson f
    - the real notification;
    - one line on what is free;
    - the brand and "Free on iPhone & Android".
+9. **Raw first, then a minimal edit** (Maxim 22:37). Send every take raw. Once Maxim approves one, add only the FR subtitles and the end card: no zoom, no cards, no trim. Anything else only on request. See the one-shot guide §1.
 8. **Only drops of $70 or more** (Maxim, 2026-12-02 22:25: *"no more drops lower than 70$ from real drops in the database any dates"*).
    - Every reel's saving is a real drop from the database, of at least $70.
    - It may come from any date range, but the reel itself never says a date.

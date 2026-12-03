@@ -8,6 +8,12 @@ The rules are distilled from every rule Maxim set and every fix the edits needed
 
 ## 1. What is added after generation (and nothing else)
 
+**Rule since 2026-12-02 22:37 (Maxim):** *"i dont want you to edit the videos, keep them raw once i approve you edit the reels without even the zoom in and out … just put the ending card and subtitles nothing more for now"*
+- A finished take is audited, then sent to Maxim **raw**: untouched, no trim, no zoom, no cards.
+- Only after he approves it does it get its edit, and that edit is ONLY the French subtitles plus the end card (v2, dissolving in after her last word). It has no zoom, no notification or claim card overlays and no trim. Script: `rawedit.py` / `runr.sh` in the sandbox.
+- Anything more (cards, zooms, trims) only when Maxim asks.
+- The list below is the older edit set, kept for reference.
+
 The take itself is never cut, frozen, blurred, sped up or reordered.
 
 Allowed after generation, all as overlays on the untouched take:
