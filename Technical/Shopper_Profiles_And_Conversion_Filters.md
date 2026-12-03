@@ -120,3 +120,29 @@ job re-reads a changed name, the SQL signals equal the JS ones, the report's pro
 **Update (2026-12-01, later):** each postal code carries its own optional date. Defaults: `K1W 0P9 before 2026-10-03`
 ("combined"), `J0N 1P0` and `J7R 3M9` at any date ("with or without the date for now", Maxim). On the desk: one code per
 line, `before YYYY-MM-DD` optional. Production: 3 K1W 0P9 accounts, 2 J0N 1P0 (Aug 17, Oct 8), 3 J7R 3M9 (Aug 12–20) left out.
+
+## Marketing stats, stats per store, app usage (2026-12-03)
+
+**Asked (Maxim, 2026-12-03):** *"the average price drops, the lowest, the maximum; the min price drop that convert the
+user at 100% (if found); the average age range for users, the minimum conversion window in days and the maximum …
+any useful stats that can help us marketing … also add the stats per store … the stats per screen used, what is the
+most used screens, the most searched items … the % of the drops per receipt"*.
+
+All computed in `repos/insightsRepo.js` (pure, under the dashboard's filters: picking a store, an age range or "Paid"
+narrows every number), answered as `marketing` by `GET /api/admin/insights/conversion` (additive). Web desk:
+`src/pages/DashboardMarketing.tsx`, below "What came before paying".
+
+| Panel | Definition (one each) |
+|---|---|
+| Price drops told | every drop told (saving > 0): count, lowest, median, average, 75%, highest; the first drop of payers against shoppers who never paid (`spread`) |
+| Drops per receipt | live receipts: share with at least one drop, drops per receipt, drops per receipt that got one, share of items that dropped (a line told twice counts once), the saving as a % of the receipt's total (`perReceiptStats`) |
+| The drop that converts | per shopper, the **biggest single drop told before paying** (never paid: until now). The lowest amount T where **every** shopper told T or more paid, over at least `MIN_GROUP` = 3 shoppers (a 100% of one shopper says nothing); else "not found yet", and the amount with the best paid rate with its lift over the overall rate (`thresholds`). The same over the **total savings told** before paying. Paid rate by the biggest drop's amount ($2, 5, 10, 20, 50 steps) |
+| Drops told before paying | paid rate by 0, 1, 2, 3–4, 5+ drops told |
+| Conversion window | signup → paid, first receipt → paid, first drop → paid, in days: lowest, median, average, 75%, highest; what payers had before paying (receipts, drops, savings) |
+| How fast they scan | paid rate of shoppers who scanned on the signup day, within the week, later, never |
+| Age | estimated from the first name (rough): average age (each range's middle: 21, 29.5 … 70) of everyone and of payers, the commonest range, the best paid rate (over `MIN_SEGMENT` = 5 shoppers), paid rate per range |
+| Best segments to target | every value of every dimension (store, province, phone, age, origin, household, membership, referral …) over 5+ shoppers, Unknown left out, ranked by paid rate, with its lift (× the overall rate) |
+| Per store | every shopper with a live receipt at the store (one who scanned at two stores counts in both; "only here" says how many scanned nowhere else), its receipts, drops per receipt, drop amounts, paid rate (`storeStats`). Also a **Store** filter and a **Store** breakdown in "Who pays" (`DIMENSIONS.store`: the one store, "Several stores", "No receipt") |
+| How the app is used | `GET /api/admin/insights/usage?sinceDays=` (`usageEventsRepo.insights`, table `app_usage_events`): screens opened (from 4.0.5), searches with the words, how often each found nothing, warehouses looked at, per Toronto day. Admins and family & friends left out unless "Family & friends included" is on. See `Technical/App_Usage_Tracking.md` |
+
+Tests: `backend/tests/insightsMarketing.test.js`.
