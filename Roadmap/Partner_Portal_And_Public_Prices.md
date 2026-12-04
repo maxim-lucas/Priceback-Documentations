@@ -107,7 +107,7 @@ unit is a labelled preview. `ads.txt` is written into each site at build from `G
 
 | Space (app.priceback.ca) | Format | Rule |
 |---|---|---|
-| In the results | Native in-feed (fluid, layout key) | After the 6th product, then every 15th (`src/lib/adPlan.ts`); not in the table view |
+| In the results | Native in-feed (fluid, layout key) | Every 3 rows, half-way between the PriceBack tiles (row 2.5, 5.5 …), in every view incl. the table and Saved (`src/lib/adPlan.ts` `feedPlan`, Prices #34) |
 | Both page sides | Vertical display 160×600 (300×600 at ≥1820 px), sticky | Only on screens ≥1500 px, where the page leaves empty margins; never a hidden unit |
 | Foot of the filters | Rectangle | Desktop filter column |
 | Product page | Rectangle 300×250 | Between the price and the history |
@@ -255,6 +255,20 @@ results' promo tile with the two store badges, inside the grid like the ads.
   warehouse when the location answers; a kept warehouse is asked for before the warehouses list; pages of 24 then 48.
 - **The results' tile** shows the App Store and Google Play badges from the start (no button). The tile and the feed ads
   are one card of the grid; an ad Google has not filled takes no cell (an unfilled one is removed).
+
+## Version 8: the PriceBack tile and the ads every 3 rows, in every view (2026-12-04, Prices #34)
+
+Maxim: *"the self promotion thumbnail is only 1 in the whole page, it should be repeated every 2 or 3 rows same logic for
+any view (row, grid, list, ..etc) same logic should also be applied to the google ads when activated"*.
+
+- **One rule**, `src/lib/adPlan.ts` `feedPlan`, used by the results (grid, list, table) and Saved: the price-drop tile
+  after row 1, then every 3 rows; an ad card (site ads on, feed unit set) half-way between, after row 2.5, then every 3
+  rows. One insert every row and a half, never two side by side. Replaces `adAfter` (4th, then every 8th) and the tile
+  shown once.
+- **A row is what the visitor sees**: the grid's live column count (`useColumns`), at least 3 products, so a list, the
+  table and a phone's 2-column grid stay mostly products. The table draws both as full-width rows.
+- Measured in the browser on the live API: 4 columns, tile after products 4 and 16, ads after 10 and 22; list and
+  table, tile after 3, 12, 21, ads after 8 and 17.
 
 ## Owed
 
