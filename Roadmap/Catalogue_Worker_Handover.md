@@ -243,3 +243,27 @@ possible even daily."*
 **Cost:** no new request: the same reads, in another order. Measured: ≈ 320 Same-Day requests a warehouse (ON 12-01:
 14,446 for its warehouses, in store and delivery), so a whole night is ≈ 40k requests, as the fills always were. Hourly
 starts that find nothing to do exit in seconds (runtime only). Railway: the worker runs ≈ 5–6 h a night as before.
+
+## Stop-and-save rule, run-now in the worker (2026-12-04, Priceback #848)
+
+**Rule (Maxim, 2026-12-04):** *"if there is any impact and they become slower cut the job but the worker should save
+anything he has before he stops always (this is a rule)."*
+
+- **One stop rule, `lib/harvestStop`.** A read stops when `CATALOG_HARVEST_STOP` is on (app_config, read from the
+  database at most every 30 s) or when the process gets SIGTERM (a deploy). It stops at its **next batch of 50
+  products**, after writing every price and stock reading it holds, and the run ends `partial` with a `stopped` failure.
+  The next run reads the stalest warehouses first, so it goes on where this one stopped.
+- **Only a read that saves as it goes gets the stop** (a prices run's checkpoints). A weekly full run holds its prices
+  until its end and is never stopped this way.
+- **While `CATALOG_HARVEST_STOP` is on, no night run and no run-now starts.** Turn it off to resume.
+- **SIGTERM needs time to save:** the worker service has `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=60`.
+- **Run-now runs in the worker, never in the API:** `CATALOG_WORKER_RUN_NOW = { source, warehouses? }` in app_config.
+  The worker runs it at its next start outside the night window, clearing it first (`{}` = no order: `app_config.value`
+  is NOT NULL, and a `null` default would have failed the API's boot seeding; the dev-DB tests caught it).
+  A Railway **cron** service does not run on a redeploy: start it with **Run now** in the Railway dashboard (Cron Runs),
+  or it runs at the next scheduled start.
+- **Departments source switched on** (`sameday_costco_departments`, weekly, Sunday 00:00 Toronto, inside the night window).
+
+**Pending on 2026-12-04 afternoon:** a run-now order for Ontario's five never-read warehouses (1655, 1591, 1619, 1667,
+1669) waits for a worker start. The API token of the Railway CLI may not trigger a cron run, and changing the schedule
+from here was refused by the session's permissions; Maxim's "Run now" in the dashboard, or the 22:00 start, runs it.

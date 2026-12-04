@@ -164,6 +164,13 @@ in the product page."*
 It depends on fresh readings at the nearby warehouses: the catalogue night run (every warehouse, stalest first,
 `Catalogue_Worker_Handover.md` "Night 7") is what keeps them under 3 days.
 
+## "Bought before" for a shopper with no receipts (built 2026-12-04, Priceback #849)
+
+*"when clicked should show a message with shoppers with no receipts history that they should scan always their receipts
+so the app can filter the savings based on their purchases (very important)"* (Maxim). On Deals and Warehouse prices,
+"Bought before" on + no receipt on file (`storageService.receiptCount`, Home's first-receipt count) shows
+`ScanReceiptsHint`: why the list is empty, and a **Scan a receipt** button. Ships in the next app build.
+
 ## Held for cost (2026-11-24)
 
 Maxim, 2026-11-24, on the shopper's Deals / Warehouse prices screen: *"Exclude stock for now to avoid extra cost but
