@@ -706,6 +706,19 @@ claim assistant: a store enabled with a missing French policy is a broken screen
 in French, and nothing else in the suite would notice.
 `npm run i18n:check` fails the build on drift.
 
+### 9.1 🔴 An enabled store is on the websites too
+
+**Standing rule (Maxim, 2026-12-03): once a new store is enabled, it is always added to the website.** A store
+that goes live in the app goes live on the public sites in the same rollout, never "later":
+
+- **priceback.ca** (`Priceback-Website`): the home page's supported stores, the store spaces, the FAQ and guarantee
+  wording that name stores, EN + FR, and `sitemap.xml` when a page is added.
+- **app.priceback.ca** (`Priceback-Prices`): the store's official prices once its price feed is live (§7–§8),
+  through the same `/api/public/*` handlers as the app (official prices only, no shopper data). A store with no
+  price feed is still named on priceback.ca; say there that its prices are not tracked yet.
+
+The go-live PR links the website PRs; the store is not "done" until both are merged and deployed.
+
 ---
 
 ## 10. Verification
@@ -864,6 +877,11 @@ GO-LIVE
 [ ] store-content-sync.sql applied where intended
 [ ] REVIEWER_NOTES + PIA if a new scraping source
 [ ] regression risk stated explicitly
+
+WEBSITES (§9.1)
+[ ] priceback.ca names the store (home, store spaces, FAQ/guarantee), EN + FR
+[ ] app.priceback.ca shows its official prices (or the store is said to be untracked)
+[ ] website PRs merged and deployed with the go-live
 ```
 
 ---

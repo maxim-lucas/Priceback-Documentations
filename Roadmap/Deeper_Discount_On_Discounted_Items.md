@@ -76,3 +76,10 @@ the extra only. For A, the "told" price is the price actually paid (nothing was 
 - **Production example (B, already working before this):** Caroline's AirPods Pro 3 (line 10291, paid $298.99): told $228.99 on Nov 19 ($70 off,
   Nov 19–25, not claimed, 1,050 credits); on Nov 28 the $71 saving (Nov 28–30) is $1 deeper: told $227.99, charged 15 credits (the $1 only).
   Had it been $70 again, it would have been a free re-notice (a re-drop), not a drop.
+
+## Ready to switch on (checked 2026-12-03)
+- C's build guard is met: prod `MIN_SUPPORTED_BUILD_ANDROID` and `_IOS` are 73 since 2026-12-03, so every phone that can
+  call the API is build 71+ (`FIRST_BUILD_DEEPER_AFTER_CLAIM`).
+- Both switches are still `false` on prod (`SAVING_DEEPER_ON_DISCOUNTED_LINES`, `SAVING_DEEPER_AFTER_CLAIM`, set
+  2026-11-28). B works without a switch (the AirPods case above). Turning A and C on is a charging behaviour, so it is
+  Maxim's call (ground rule 6); nothing else is owed in code.

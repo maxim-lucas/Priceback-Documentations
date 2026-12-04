@@ -185,3 +185,14 @@ flag clear"*). Priceback #806: 22:55 Toronto, flag `db_backup`, `nightCatalog.wa
   something new), same lock pattern under `samedaySession`.
 - Price-sweep worker (`workers/sweep.js`), the daily sweep + the priority checks.
 - More catalogue shards at once (per warehouse for ON / QC / BC), under the shared request budget (`Parallel_Catalogue_Harvest.md` §3.3).
+
+## Nights 3 → 6 (read 2026-12-03, 23:05 Toronto)
+
+- 11-30 → 12-01: 10 of 11 shards success (ON 321 min, AB 147, BC 111…), SK failed `no_session` in 3 s; QC partial.
+- 12-01 → 02 and 12-02 → 03: ON and QC abandoned again and again: night-time deploys killed the worker (runs 133–143).
+  12-03: QC success, ON and AB partial.
+- **`no_session` (AB, NS, SK on 11-30 and 12-01):** Same-Day answered with no guest cookie right after the shard before
+  finished, three tries in 3 s. Priceback #845: five tries over ~3.5 min (`SamedayClient.sessionWaitsMs`).
+- **Workers stay at 2**: no clean night yet since the deadlock fix (#808), because deploys cut them. The rule stands:
+  merge a backend PR after 07:00 Toronto. Owed: a killed shard re-reads from its first warehouse; resuming from the
+  warehouses already read is the checkpoint of `Parallel_Catalogue_Harvest.md` §3.1, not built.

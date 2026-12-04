@@ -1,5 +1,9 @@
 # Unlimited: 7-day free trial for new shoppers (later, not started)
 
+> **2026-12-03: the trial choice screen is hidden** (built, shipped in 4.0.0–4.0.4, measured: nobody took the week,
+> and accounts left with nothing never scanned). Every new account gets the 75 credits again.
+> `Roadmap/Trial_Choice_Screen_Experiment.md`.
+
 **Status:** being built in Store Spaces v2 (2026-11-10), see `Technical/Store_Spaces_v2_Design.md` §7. Originally documented for later (Maxim, 2026-11-09). The paywall
 redesign (V2 "Your money first", `feat/paywall-v2`) ships first, without a trial.
 

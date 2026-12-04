@@ -205,6 +205,57 @@ at the others.
 6. **Ads not showing (2026-12-02)**: the script loads and the ad requests go out; Google answers every unit
    `unfilled`. Not a page bug: check the site's status in AdSense (Sites → app.priceback.ca must be "Ready").
 
+## Version 6: the shopper's place decides, first-visit location, radius steps (2026-12-03)
+
+Maxim, 2026-12-03: *"for the cumin or any product having the same behavior, always show it depending on the location and
+warehouse never on another locations … show only buttons when it is only available … the in stock filter is not
+available in the search page for BC warehouses … ask for location permission … default province based on his IP …
+radius by layers of standard (5 miles, 10, 25, 50, ...) … highlight the lowest price on any of the screens even in the
+app"*.
+
+1. **Sold here, not somewhere** (`storefrontScope.storefrontScopeSql(sf, alias, { place })`, `placeOf(filters)`, the one
+   rule for every list, "also at", the product page's `soldAt` and its links). The stock readings are read nearest
+   first: the place's own warehouse of that store type (not listed → not sold here; available → sold here), else the
+   place's province (sold here only if one of its warehouses of that type has it available), else every warehouse
+   (the 2026-12-02 rule). A store type with no warehouse in the province sells nothing there. Checked on production at
+   Gloucester 1362: 1178208, 1300894 and 1300899 are off the Costco list (all three are available at a few Costco
+   warehouses in Alberta, Quebec or Vaughan, which is why the nationwide rule kept them).
+2. **Links**: only the store types that sell it here (`links` filtered by `soldAt`): 1178208 at an Ontario Costco shows
+   the Business Centre Same-Day link only.
+3. **Stock on a province** (`warehouseStockRepo.readsInArea`): in stock when one of the store type's warehouses in the
+   province reads available. The Business Centres list (a province) gets the In stock filter, the product page its badge.
+4. **First visit** (app.priceback.ca): the browser's location → the nearest Costco warehouse; refused or unanswered
+   (20 s) → the province of the visitor's IP (`GET /geo`, the site's Worker reading Cloudflare's `request.cf`, nothing
+   stored) listed for Costco (`province=` + `storefront=costco`, no warehouse: `shopperPricePlace`); no Canadian
+   province → the picker. Nothing is listed before one of them answers. Closing the picker without a choice = all of
+   Canada.
+5. **Radius steps** (`shared/priceHistory.RADIUS_STEPS_MILES` 5/10/25/50/100, `radiusStep`, default 25; `radius=` on the
+   history and price-check routes, additive) and **the lowest price** (`lowestPrice`: two priced places at least and a
+   difference; `lowest` on a row, `lowestHere` for the shopper's own). Shown on the site's product page and, from the
+   next app build, on Warehouse prices' history and the Price Checker.
+6. **Product page layout**: item number, then the place picker on the same line; the price and saving; under them the
+   badges (🏬 Costco warehouses / 💼 Business Centres where sold here, In stock, Executive-only, lowest nearby); then
+   the fine print and the official links.
+7. **The night harvest is never stopped by the clock** (`nightCatalog`): a shard that started reads to its end (its
+   own timeout only); no new shard starts from 06:30. On 2026-12-03 Ontario (run 145) was stopped at 07:00 after 4 h 26
+   of reading, after deploys had already killed it four times that night.
+
+## Version 7: fast first open, store badges in the results (2026-12-03, Prices #33, Priceback #845)
+
+Maxim: *"app.priceback.ca when it opens still load a long time … analyze what is making it slower and fix it"*, and the
+results' promo tile with the two store badges, inside the grid like the ads.
+
+- **Why it was slow (measured on prod):** the server builds the place's whole list (up to 12,000 products) before the
+  first page: 2.4 s at a warehouse, 3.1 s for a province, 7.8 s nationwide when cold, 0.2 s cached (5 minutes). The
+  page size (12) was never the cost. A first visit also waited for the location prompt (up to 12 s) before listing, and a
+  return visit waited for the warehouses list before asking for prices.
+- **Fixed:** the server answers a list up to an hour old at once and rebuilds it behind (stale-while-revalidate, one
+  build per list however many visitors ask), and warms the nationwide and ON/QC/BC/AB Costco lists a minute after each
+  deploy (Priceback #845). The site lists the IP's province as soon as it answers (< 1 s) and moves to the nearest
+  warehouse when the location answers; a kept warehouse is asked for before the warehouses list; pages of 24 then 48.
+- **The results' tile** shows the App Store and Google Play badges from the start (no button). The tile and the feed ads
+  are one card of the grid; an ad Google has not filled takes no cell (an unfilled one is removed).
+
 ## Owed
 
 1. **Google sign-in on the partner portal:** add `https://partners.priceback.ca` to the web OAuth client's *Authorized
@@ -212,7 +263,10 @@ at the others.
    password sign-in works.
 2. **Launch of the public site (Maxim's call):** remove the two `noindex` (`index.html`, `public/_headers`) and link it
    from priceback.ca.
-3. **Open price question (found 2026-11-30, not changed: a price rule is Maxim's):** Pomegranate #1481 at Gloucester
+3. ✅ **Closed 2026-12-03** (one rule since Priceback `b8f74448`: `priceHistoryService.placedSavings` decides the price of
+   the list, the product page and the savings beside it). Re-checked on prod: Pomegranate #1481 is $15.99 ($4 off, $19.99
+   regular) on the list and the page at Gloucester 1362, and at Quebec 503 and 1213, whose saving row is the Business
+   Centre's merged with Costco's Same-Day reading. Was: **Open price question (found 2026-11-30):** Pomegranate #1481 at Gloucester
    shows $15.99 ($4 off) on the list and $19.99 on its page, on the app as on the site. The Ontario $4 saving is stored
    with storefront `business_centre` but names Costco warehouses 66, 67, 69, 70 as well as the Business Centre 68.
    `officialInputs` (the page's path) applies a saving only to a warehouse of the same storefront; the search applies it
