@@ -133,3 +133,24 @@ last seen: the server list now sends `receiptCount` and `appSeenAt`); the Incide
 "$601.00" (a `total` under `auth` is a count, `format.isMoneyKey`). Partners is a complete page: create, edit (name and
 type now editable on the server), retire, codes (make, edit the deal until first use, dates, cap, end/reactivate),
 statement + CSV, payouts, portal invite (emailed to an address typed in when the partner has none on file).
+
+
+## Evolution (built 2026-12-04, Priceback #850, Priceback-Admin #15)
+
+*"a new section for the evolution of the app by day, week, month and year for the main cursors (new accounts, receipt
+scanned, price drops number, price drops total amount, subscribers, credit packages purchases) with categories"* (Maxim).
+
+User Management › **Evolution** (`/evolution`), from `GET /api/admin/evolution?grain=&periods=&includeLeftOut=`:
+
+| Metric | Category | Definition (one, shared with the overview) |
+|---|---|---|
+| New accounts | province | accounts created |
+| Receipts scanned | store | receipts not deleted |
+| Price drops sent | store | drop notifications |
+| Price drops total | store | paid − lowest price told, × qty, in the period of the line's first notice (`DROP_AMOUNT_SQL`) |
+| New subscribers | plan | first paid charge, never a trial or a credit pack (`_firstPaidSql`) |
+| Credit packs bought / revenue | pack | top-ups, never sandbox (`_topupRowsSql`); revenue at the catalogue CAD price |
+
+Toronto calendar periods (weeks start Monday); the dashboard's left-out accounts are excluded unless the toggle is on.
+Each panel: the chart, the last period and its change, the categories with total and share (a click shows one), CSV.
+`adminEvolution.test.js` pins that ten years of totals equal the overview's all-time counters.
