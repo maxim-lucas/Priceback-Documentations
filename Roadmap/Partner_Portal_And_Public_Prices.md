@@ -240,6 +240,22 @@ app"*.
    own timeout only); no new shard starts from 06:30. On 2026-12-03 Ontario (run 145) was stopped at 07:00 after 4 h 26
    of reading, after deploys had already killed it four times that night.
 
+## Version 7: fast first open, store badges in the results (2026-12-03, Prices #33, Priceback #845)
+
+Maxim: *"app.priceback.ca when it opens still load a long time … analyze what is making it slower and fix it"*, and the
+results' promo tile with the two store badges, inside the grid like the ads.
+
+- **Why it was slow (measured on prod):** the server builds the place's whole list (up to 12,000 products) before the
+  first page: 2.4 s at a warehouse, 3.1 s for a province, 7.8 s nationwide when cold, 0.2 s cached (5 minutes). The
+  page size (12) was never the cost. A first visit also waited for the location prompt (up to 12 s) before listing, and a
+  return visit waited for the warehouses list before asking for prices.
+- **Fixed:** the server answers a list up to an hour old at once and rebuilds it behind (stale-while-revalidate, one
+  build per list however many visitors ask), and warms the nationwide and ON/QC/BC/AB Costco lists a minute after each
+  deploy (Priceback #845). The site lists the IP's province as soon as it answers (< 1 s) and moves to the nearest
+  warehouse when the location answers; a kept warehouse is asked for before the warehouses list; pages of 24 then 48.
+- **The results' tile** shows the App Store and Google Play badges from the start (no button). The tile and the feed ads
+  are one card of the grid; an ad Google has not filled takes no cell (an unfilled one is removed).
+
 ## Owed
 
 1. **Google sign-in on the partner portal:** add `https://partners.priceback.ca` to the web OAuth client's *Authorized
@@ -247,7 +263,10 @@ app"*.
    password sign-in works.
 2. **Launch of the public site (Maxim's call):** remove the two `noindex` (`index.html`, `public/_headers`) and link it
    from priceback.ca.
-3. **Open price question (found 2026-11-30, not changed: a price rule is Maxim's):** Pomegranate #1481 at Gloucester
+3. ✅ **Closed 2026-12-03** (one rule since Priceback `b8f74448`: `priceHistoryService.placedSavings` decides the price of
+   the list, the product page and the savings beside it). Re-checked on prod: Pomegranate #1481 is $15.99 ($4 off, $19.99
+   regular) on the list and the page at Gloucester 1362, and at Quebec 503 and 1213, whose saving row is the Business
+   Centre's merged with Costco's Same-Day reading. Was: **Open price question (found 2026-11-30):** Pomegranate #1481 at Gloucester
    shows $15.99 ($4 off) on the list and $19.99 on its page, on the app as on the site. The Ontario $4 saving is stored
    with storefront `business_centre` but names Costco warehouses 66, 67, 69, 70 as well as the Business Centre 68.
    `officialInputs` (the page's path) applies a saving only to a warehouse of the same storefront; the search applies it
