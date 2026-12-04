@@ -64,3 +64,11 @@ drop is still pushed and released; the phone's countdown is the only thing that 
   Black Friday Sale from Nov 19, 2026 (VIP from Nov 18) through Dec 3; "Black Friday, Cyber Monday and Boxing Day prices"
   excluded from the Low Price Guarantee. No 2026 Canadian holiday-extension dates were found (only US ones). None of
   these were entered: the calendar starts empty, and it is Maxim's to fill.
+
+## Best Buy, 2026 season: still empty (checked 2026-12-03)
+
+Prod `store_policy_periods` has no Best Buy row. Drops told during the Black Friday sale (Nov 18 VIP / Nov 19 → Dec 3) were
+sent and charged as ordinary drops: 19204882 told 2026-11-18 (claimed 11-26), 19451577 told 11-21 (claimed 11-29),
+14449832 told 11-30. If Best Buy refuses "Black Friday, Cyber Monday and Boxing Day prices", an `excludes` period for
+the sale and for Boxing Day (Admin desk · Stores · policy periods) stops the next ones. The dates are Maxim's to enter:
+bestbuy.ca still answers 403 to automated reads.

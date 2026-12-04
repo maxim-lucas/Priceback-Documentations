@@ -94,8 +94,16 @@ Backend: Priceback #812 (file facts, nearby prices) and #813 (line candidates, p
 | Costco is apart | Store on every row (queue, held drops, receipts list and page, Potential cards); a warehouse only for Costco rows; `.97` clearance, costco.ca link and clearance actions only on Costco cards (`shared/costcoPriceRules` synced, Price_Drop_Sweep_Rules rule 13) |
 | Install guard | `npm run check-locks` / `npm run reinstall`: refuses `npm ci` while a process runs from `node_modules` (a dev server left running since the morning broke an install) |
 
-Still missing: `dropLabels` into `Priceback/shared`; the ledger linked from a drop; drag-and-drop flyer upload; bulk
-name edits; retiring `/admin-console/`.
+Still missing: `dropLabels` into `Priceback/shared`; retiring `/admin-console/` (after Maxim has used the web Costco
+price file once).
+
+**2026-12-03 (Priceback-Admin #14):** the ledger linked from a drop (the account page's Credit ledger panel, the line's
+`drop:<line>:<cents>` charges marked), flyer pages by drag and drop (read one after another, with a page count), product
+names edited in a grid ("Save n changes"). Dashboard (Maxim): opens on Today; Needs action is a bell in the header on
+every page; no price-checker counter; "From signup to paying" right after the cards, the rest in tabs (Shoppers,
+Conversion, Stores & price drops with a store menu, Segments & cohorts, App usage, Left out); the filters fold under
+their header; admins and partners are left out of every counter by default with family & friends (Priceback #845,
+`lib/dashboardExclusions` `leaveOut`).
 
 Later, desk-wide: an **audit trail of admin actions** (needs a backend table), saved views per list, notifications in
 the browser when the queue grows, a print/PDF of any report.

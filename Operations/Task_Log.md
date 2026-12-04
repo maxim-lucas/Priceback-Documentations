@@ -13430,3 +13430,21 @@ drop.
   (`ADS_ENABLED=true`), iOS `2e00cb10` (`ADS_ENABLED=false`), same split as 4.0.3; the env var is left `false`.
 - **Submitted (same day):** iOS to App Store Connect (`63d1a5fe`), Android to Play production (`99c004c8`).
 - **Play key:** `sa.json` is not on disk; EAS holds the key. Submit with a config that has no `serviceAccountKeyPath`.
+
+## 2026-12-03 (evening) — release 4.0.5 (74), web desk dashboard, public prices speed, Best Buy check
+
+- **Asked (Maxim):** the results' promo tile with the two store badges, inside the grid like the ads; the admin
+  dashboard on Today, needs action as a header icon, no price-checker counter, the funnel after the cards, the rest in
+  tabs, filters that fold, admins and partners out of every counter, a store menu on the store and drop charts;
+  app.priceback.ca slow to open; roadmap items RC-65, Pomegranate #1481, the deeper discount, the web admin desk, the
+  catalogue harvest; then merge, bump, tag, release, build and submit. Mid-way: check Best Buy is working and configured.
+- **Done:** Priceback-Prices #33, Priceback-Admin #14 (merged, deploy on merge); Priceback #845 (backend, held until
+  07:00 Toronto: the night harvest was running); Priceback #846 bump; tag `v4.0.5` (`7fc474ed`); GitHub release with EN +
+  FR store copy; EAS iOS `36f40600` (`ADS_ENABLED=false`), Android `511d3dd0` (`ADS_ENABLED=true`), the env var put back
+  to `false`.
+- **Found already done:** RC-65 (v3.6.9), Pomegranate #1481 (one rule since `b8f74448`, re-checked on prod).
+- **Best Buy on prod:** store enabled for shoppers, `BESTBUY_SCAN_ENABLED` true, the daily price job green, 0041 ledger
+  row present, reviewer notes, PIA and the listing name Best Buy. 3 real receipts read right, each told a drop, 2
+  claimed. Gap: no 2026 holiday calendar (`Technical/Store_Policy_Calendar.md`).
+- **Tests:** mobile 526/527 suites (`warehouseService.test.js` flake: passes alone 2/2); i18n in sync; backend files in
+  the blast radius green on dev; Prices 29/29; Admin 42/42.
