@@ -394,3 +394,12 @@ Neither is ever sent to the shopper's app.
 | 2026-11-25 | `r_1795577563763_ift49` + `r_1795577546522_lu84o`; `r_1794611155067_n42sv` + `r_1794611285838_blv3e` | Anjou #1446 (home); Pointe-Claire #528 | RC-66b: one receipt shot in two screenshots | Same CLI, merges proven by the printed SUBTOTAL (443.97; 177.48): lu84o keeps 21 lines (tax 49.70 → printed 52.27), ift49 deleted `merged`; blv3e keeps 13 lines (14 articles, as printed), n42sv (reviewed as a separate receipt) deleted `merged`. The 4 drops staged twice on ift49/lu84o's overlap cleared. Migration 0065 (`merged` deletion type) applied to prod first. |
 
 - **2026-11-28 · `r_1795902684598_oqqbn`** (Vaudreuil #1213, 2026-11-22). Stored 971.68 vs paper 989.67; photo read from R2. KIBON 11.99 added (RC-71), BFG 14" 15.99 → 11.99 with its /MULTIPLE 4.00 coupon (RC-70), BISC SABLÉS 5.99 → 15.99 (pen over the price, RC-59). Pending BFG queue row 14369 rejected (the saving was already on the receipt). Verified 989.67 + 64.32 = 1053.99, 56 units. SQL: `backend/data/bad-scan-repairs/2026-11-28-oqqbn.sql`. Parser fix: Priceback #799 (RC-70, RC-71; RC-59 only where the digit survived).
+
+- **2026-12-03 · `r_1796343935867_u7z8k`, `r_1796344151318_2j4ev`, `r_1796344074096_qa59r`** (a new account, Lévis
+  #1186). `2j4ev` is the same Costco app screenshot as `u7z8k`, re-dated Nov 30 by the shopper. It was rejected as
+  Duplicate on the web desk, which removed its lines and its Nov 30 prices. `u7z8k`'s Nov 6 date was confirmed by its
+  printed MACARONS −4.00 (official QC saving Oct 26 → Nov 8) with the new purchase date check
+  (`Technical/Screenshot_Date_Fit_And_Shopper_Tips.md`). Both kept receipts were moved from Anjou #1446 to Lévis
+  #1186 with Edit details (RC-72), and their 20 prices moved with them. Both were marked reviewed, and the shopper
+  got the "receipts approved" tip. No SQL.
+
