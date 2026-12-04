@@ -196,3 +196,50 @@ flag clear"*). Priceback #806: 22:55 Toronto, flag `db_backup`, `nightCatalog.wa
 - **Workers stay at 2**: no clean night yet since the deadlock fix (#808), because deploys cut them. The rule stands:
   merge a backend PR after 07:00 Toronto. Owed: a killed shard re-reads from its first warehouse; resuming from the
   warehouses already read is the checkpoint of `Parallel_Catalogue_Harvest.md` §3.1, not built.
+
+## Night 7 (12-03 → 04) and the fix: every warehouse, every night (2026-12-04)
+
+**Asked (Maxim, 2026-12-04):** *"Toronto warehouse has almost no stock updates at all, i want at least for every store
+all the main grocery items … every single item in every warehouse with all prices, this should be updated as much as
+possible even daily."*
+
+**What prod showed (read 2026-12-04 11:24 Toronto):**
+- The night started 23:01 (ON + AB, 2 workers) and read 12 warehouses each, then stopped at **00:34**: the
+  `priceback-catalog-worker` service was **redeployed** by the merge of #845 to `main` (deployment `30ca50a8`, 00:34:05).
+  A Railway cron service whose container is replaced does not start again until its next scheduled time (`0 3,4 * * *`):
+  the rest of the night read nothing. ON's and AB's run rows stayed `running`.
+- 12-02 → 03 lost four ON runs the same way.
+- Every restart read ON from its lowest warehouse code (`locationOrder`), so ON's newest warehouses were never read:
+  **1591 Oshawa N, 1619 London S, 1655 Toronto NW, 1667 Newmarket, 1669 Brantford** had 0 stock readings. Downsview
+  (535) was 31 h old; Scarborough 537 and Thorncliffe Park 1316 about a day.
+- The catalogue itself covers the grocery departments. Downsview (535) had **2,876 items in stock**: Pantry 246, Deli &
+  Dairy 225, Snacks & Candy 210, Meat & Seafood 164, Household 120, Frozen 117, Bakery 112, Beverages 110, Produce 86,
+  Pets 19. That matches the in-store shop (2,654 items measured on 11-21 at 540). The gap was reading, not listing.
+- Two gaps that remain: products with no department (11,960 on file, 352 of them in stock at 535), and "Cleaning &
+  Laundry" holding 4 products (Same-Day files most cleaning products under Household). The departments source
+  (`sameday_costco_departments`) last ran 11-26 and is disabled.
+
+**The fix (Priceback `fix/catalog-night-every-warehouse`):**
+1. **Stalest warehouse first.** A fill shard reads its province's warehouses by the age of their last reading
+   (`samedayCatalogSource.stalestFirst`, ages from `warehouseStockRepo.typicalReadByWarehouse`: the MEDIAN `read_at` of
+   the warehouse's rows, so the 13:45 UTC watched read of ~100 items never makes a warehouse look fresh). Never read
+   first. A killed shard goes on where it stopped the next time it starts. Query: 0.7 s on prod (618k rows), once per shard.
+2. **A night can restart.** A shard already read tonight (success, or partial with no "stopped" warehouse, since 23:00
+   Toronto: `nightCatalog.doneTonight`) is skipped, so the worker can start every hour of the window and a deploy costs
+   at most an hour.
+3. **Longest shard first** (Maxim: *"what if we have 2 workers for these 2 main provinces and when they finish every
+   worker start another province"*). `orderShards` sorts by the last **good** run's length (a run a deploy killed after 5
+   minutes says nothing of ON's 5 h 20): ON and QC take the two workers at 23:00, whoever finishes takes the next
+   longest. Splitting ON (asked as an idea) is not needed: ON's last whole read was 5 h 20 inside a 7.5 h start window,
+   and a started shard reads to its end. It stays the fallback if ON measures past the window.
+
+**Settings to change with it (Maxim's go-ahead, production):**
+- Worker cron `0 3,4 * * *` → **`0 3-11 * * *`** (UTC; every hour 23:00 → 06:00 Toronto in winter, 23:00 → 07:00 in
+  summer). A start finding the lock held, or nothing left, exits in seconds. A start after 06:30 Toronto exits on the window.
+- `CATALOG_NIGHT_WORKERS` 2 → **3** (ON, QC and the rest in parallel from 23:00; ~5 h 20 for the whole country if no
+  deploy cuts it).
+- Optional: the worker service's watch paths, so a merge that touches no worker code does not redeploy it at night.
+
+**Cost:** no new request: the same reads, in another order. Measured: ≈ 320 Same-Day requests a warehouse (ON 12-01:
+14,446 for its warehouses, in store and delivery), so a whole night is ≈ 40k requests, as the fills always were. Hourly
+starts that find nothing to do exit in seconds (runtime only). Railway: the worker runs ≈ 5–6 h a night as before.
