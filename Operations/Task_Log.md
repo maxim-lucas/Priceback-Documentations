@@ -13448,3 +13448,18 @@ drop.
   claimed. Gap: no 2026 holiday calendar (`Technical/Store_Policy_Calendar.md`).
 - **Tests:** mobile 526/527 suites (`warehouseService.test.js` flake: passes alone 2/2); i18n in sync; backend files in
   the blast radius green on dev; Prices 29/29; Admin 42/42.
+
+## 2026-12-01 — Warehouse positions: Quebec City BC was on Anjou; 35 corrected (Priceback #820)
+
+- **Asked:** warehouse 1775 (Business Centre, Quebec) had Anjou's coordinates. Is it misplaced or a duplicate of
+  Anjou? Fix it, check every consumer, add a test for two different-city warehouses sharing coordinates. Mid-way,
+  Maxim chose "fix all" once the audit showed ~30 warehouses on another one's point.
+- **Done:** 1775 is real (costco.ca: 999 rue du Marais, G1M 3T9, opened 2025-12-05), so its identity is unchanged and
+  only its position was wrong. The first geocode searched "Costco <city> <name>" and kept the first hit. 35 positions
+  were re-geocoded from each address (OSM Costco wholesale building only). `db/seed.js` heals DB positions at boot
+  (no migration). `backfill-warehouse-coords.js` was rewritten (address, building only, no shared point). Tests:
+  no two warehouses within 250 m, files agree, 503/1775 in Quebec City. Draft PR #820. Rule and root cause:
+  `Technical/Warehouse_Positions.md`.
+- **Environment:** `nominatim.openstreetmap.org` added to the Default cloud environment (approved).
+- **Open:** 1798 Windsor E and 1811 Wasaga Beach have no position until OSM maps them; 530 London N postal code
+  typo (N4H → N6H, costco.ca's own typo), decision needed; DB-backed route tests not run in this session.
