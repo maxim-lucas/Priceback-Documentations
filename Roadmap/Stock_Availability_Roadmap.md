@@ -148,6 +148,22 @@ warehouse: ≈ 100–150 requests a day). It gives a regular price and the stock
 warehouse, and closes item 5. A second Same-Day session opened right after a first one was refused once
 (`no_session`), then worked: space the runs.
 
+## "In stock nearby" on search results (built 2026-12-04, Maxim)
+
+*"when a product is not available and out of stock in the search page (always app and web) we should have a tag at least
+or a message that this item is available in nearby stores and the user click and it redirect him on the nearby section as
+in the product page."*
+
+| What | Where |
+| --- | --- |
+| The one rule: out of stock (or not carried) here; in stock at a warehouse of the same store type within the product page's default radius (25 mi, `priceHistory.radiusStep()`); that reading at most 3 days old | `shared/nearbyStock.js` (`nearbyInStockOf`, `showsNearbyTag`, `NEARBY_STOCK_MAX_DAYS`) |
+| The server adds `nearbyInStock: { count, nearestCode, nearestMiles }` to an out-of-stock row of the warehouse prices list (additive; one query per list build, cached with the list) | `server.js _withNearbyStock`, `warehouseStockRepo.inStockReadsAt` |
+| App: a green tag on the row ("In stock 3.1 mi away" / "In stock at 2 nearby warehouses"); a tap opens the product page with Nearby on, scrolled to "Other warehouses" (the shopper's kept toggle is not changed) | `NearbyStockTag`, `WarehousePricesScreen`, `WarehousePriceHistoryScreen` (`openNearby`) |
+| Web (app.priceback.ca): the same tag on the grid, list and table; a click opens the product at `#nearby` (`?focus=nearby`) | `Priceback-Prices` `NearbyTag`, `Product.tsx` |
+
+It depends on fresh readings at the nearby warehouses: the catalogue night run (every warehouse, stalest first,
+`Catalogue_Worker_Handover.md` "Night 7") is what keeps them under 3 days.
+
 ## Held for cost (2026-11-24)
 
 Maxim, 2026-11-24, on the shopper's Deals / Warehouse prices screen: *"Exclude stock for now to avoid extra cost but
