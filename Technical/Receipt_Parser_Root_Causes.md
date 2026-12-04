@@ -2784,3 +2784,38 @@ section when they recur.
 | Fee lines lost by the 3.0.5 binary | `r_1791587435861_g01kg` (Drummondville #1127) | parser on `main` | same |
 | Older parser (< 3.0.5): quantity misread, coupons and fees lost, fee read as item, back-computed tax | 9 receipts of Bugs #311 (`94g20`, `5mwuj`, `nhngb`, `f3ivl`, `qvs25`, `5clwk`, `n12jm`, `amlyo`, `i0bha`) | 3.0.5 parser (except the RC-1 coupons of `qvs25`, `5clwk`) | `Bad_Scan_Receipt_Repair_Runbook.md` log |
 | Not a Costco receipt saved as "Costco online" | 7 receipts of `000195.…0626` | #420 (Bugs #316) | same |
+
+## RC-72 · No warehouse number on the paper: a new shopper's receipt is filed under the province's first warehouse, #1446 Anjou (open, 2026-12-03)
+
+**Printed shape.** A Costco app screenshot (RC-66) prints no warehouse number. One has the warehouse's street
+address in its header (`1160 RUE DE LA CONCORDE / LEVIS, QC`), and another has none. The app's own bar reads
+`à Levis`.
+
+**What goes wrong.** `src/services/receiptWarehouseDefault.resolveReceiptWarehouse` (introduced in 65b6d76a, #405,
+first shipped in v3.0.6) takes the first answer in this order: selected → detected (a known *number* only:
+parser, header, footer stamp) → "Your Costco warehouse" → nearest (only with location already granted) →
+**province: `searchWarehouses("", province)[0]`**. That is the first Québec row of the alphabetical list, #1446
+Anjou. A shopper who signs up and scans within minutes has no preferred warehouse and has granted no location, so
+every receipt without a number goes to Anjou, and the review screen shows it preselected. Two things the app
+already had were not used:
+- the account's **postal code / city** (here G6K 0A5, Lévis): the nearest warehouse by postal code is #1186 Lévis;
+- the **printed address/city** in the header, which matches exactly one known warehouse.
+
+RC-63 met the same fallback (gwltb, filed under Anjou before the footer stamp was read).
+
+**Proof.** Account created 2026-12-04 00:21 UTC, first scan at 00:25. No preferred warehouse and no location
+granted, so the province step was the first to answer. Both receipts were stored with warehouse 84 (#1446).
+
+**Proposed fix (not done; Maxim decides).** Two changes, both in the warehouse default, never in the parser:
+1. Match the header's printed address/city to a known warehouse when no number was read. One definition beside
+   `detectedKnownWarehouse`.
+2. Before the province step, use the nearest warehouse to the account's postal code (no permission needed). Only
+   when nothing else answers, take the province's first warehouse.
+
+**Cases.**
+
+| Date | Receipt | Filed | Should be | Fixed by |
+| --- | --- | --- | --- | --- |
+| 2026-12-03 | `r_1796344074096_qa59r` (header prints the Lévis address) | Anjou #1446 | Lévis #1186 | desk Edit details, 2026-12-03 |
+| 2026-12-03 | `r_1796343935867_u7z8k` (no header; app bar `à Levis`, shopper in Lévis) | Anjou #1446 | Lévis #1186 | desk Edit details, 2026-12-03 |
+
