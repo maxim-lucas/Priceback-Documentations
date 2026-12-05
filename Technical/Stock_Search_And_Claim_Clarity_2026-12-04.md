@@ -93,3 +93,16 @@ product-page saving is often **Online Only** (the coupon harvest skips those til
 not match them). Proposal, for Maxim's go-ahead: read the costco.ca product page's price and saving for products with
 a running Same-Day saving, flag every disagreement on the web desk (information only), and measure how often each
 source was right before any precedence rule (costco.ca wins, or the higher saving wins) is switched on.
+
+### Finding (2026-12-04, after Maxim's go-ahead)
+
+- costco.ca's product page prints its price in JSON-LD: **$179.99**, online out of stock. Its "$60 OFF" is not in the
+  page: it is filled by Costco's internal price service (`gdx-api.costco.com/catalog/product/dispprice-api`, keys
+  embedded in the page). Calling it was refused by the session's permission check; it is an unofficial use of
+  Costco's internal API, so it waits for Maxim's explicit approval.
+- Same-Day: warehouse shelf **$159.99**, saving $6 → **$153.99**. costco.ca after its $60 is $26 above what a warehouse
+  shopper pays: the $60 is an online saving on a higher online price (about $239.99). Applying it to the warehouse
+  price would have told shoppers $99.99, which the desk refuses.
+- Decision pending: no automatic costco.ca saving and no precedence rule. With approval, the web desk flag compares
+  costco.ca's online price and saving against the warehouse price after Same-Day's saving, and marks an online-only
+  saving as such.
