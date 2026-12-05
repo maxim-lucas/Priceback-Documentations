@@ -13470,3 +13470,12 @@ drop.
   free/bonus kept, new "Waiting to send" status/tab on the app and web desks. Migration 0079 applied to prod by hand with its ledger row.
 - **Docs:** `Marketing-Plan/16`, `17`, `18`; plan 15 corrected (no "$80" Unlimited copy item, the ~15-day delay was expired receipts only).
 - **Guards updated:** `priceDropSingleSender` (the `_deliver` call count, now through `_deliverByMode`), `migrationJournalLedger` (0079).
+
+## 2026-12-05 - Product page prices first, photo zoom, one nearby message (Priceback #863)
+- **Asked (Maxim):** product page tabs (Prices first, Details second), large photo with the tags on its right, nearby before the
+  price history, chart open by default, full Recent savings, saving end bold, "In stock at" only when in stock, stock age once,
+  tap-to-zoom that really works, clothing size as text (no SKU link between sizes exists), "Available in nearby stores" on search.
+  Approved on a mock-up first.
+- **Done:** PR #863. `ZoomableImage` fixed for every caller (the Modal lacked its own GestureHandlerRootView).
+- **Open:** device check of the zoom; Me page "Subscribe or buy credits" redundancy: options proposed, nothing changed (Maxim
+  asked for solutions, not a removal).
