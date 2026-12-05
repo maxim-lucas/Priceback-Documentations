@@ -15195,3 +15195,34 @@ catalogue row, never a rename), both called from `writeHarvest`. Deals says "Reg
 
 **Not fixed by this:** a product with NO saving still has regular prices from the weekly full run's 2 warehouses per province only. The permanent
 answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalogue_Harvest.md`.
+
+## 398. Product search: ~0.6–11 s per search, plurals and French forms not found, four boxes off the rule (2026-12-05 search audit)
+
+- Date: 2026-12-05 · Area: backend, app, web desk, app.priceback.ca · Full audit and rules: `Technical/Product_Search_Rules.md`.
+- Symptom: every name search cost ~580 ms of database time before anything else (max 10.9 s, `pg_stat_statements`);
+  "battery" did not find "Batteries" (770 products), "gâteaux" not "Gâteau" (551), "huile d'olive" not "l’huile d’olive" (446);
+  Deals searched 2 names, Warehouse prices 6; four admin/phone searches used their own matching.
+- Root cause: `foldSql` ran `translate()` over 6 name columns of all 16.5k products on every query (no index can serve a
+  `LIKE '%…%'` over a function); `stem()` only dropped a final `s`; no apostrophe in the fold table.
+- Fix: `products.search_text` (migration 0080, stored generated column, folded once on write); `productSearchSql.matchSql` /
+  `rankSql`; `shared/productSearch.variantsOf` (EN + FR plural forms), elision, small words, number forms; every search box
+  calls the one rule (Deals, admin Product names, Barcode feeder, receipt-line candidates, Receipts › Products, web desk).
+- Detect next time: `pg_stat_statements` mean of the search statement; `__tests__/productSearch.test.js` (corpus of real names);
+  `backend/tests/productSearchSql.test.js` fails when the fold table changes without a migration.
+
+## 399. Web desk · Product names loaded nothing by default, and blank names under "All" (2026-12-05)
+
+- Symptom: the page opened on "No French name" and showed an error; "All" listed products with empty English / French columns.
+- Root cause: the page sent `filter=missing_fr` (and offered `missing_en`), which `GET /api/admin/products` answers with a 400
+  (it accepts `to_check` / `all`); it read `displayName` / `displayNameFr` / `nameLocked` while the API sends `name` / `nameFr`.
+- Fix: the page sends `to_check` / `locked` / `all` and maps `name` → `displayName`; the API accepts `locked` and sends
+  `nameLocked` (both additive).
+
+## 400. app.priceback.ca: a cancelled search could blank the list; "On sale" turned a search into biggest-saving-first (2026-12-05)
+
+- Symptom: typing fast could leave the list empty (or the page erroring); with "On sale" ticked (the default) or on `/deals`,
+  a search listed the biggest saving first instead of the best match.
+- Root cause: `api.get` turned a body cancelled mid-download into `{}`, which `Browse` stored as the answer; the "On sale"
+  toggle and `/deals` set the sort to `saving`, and the server ranks the best match on its default order only.
+- Fix: `get` rethrows the cancel; `Browse` drops an answer a newer request replaced; a search is sent with the ranking order
+  until the visitor picks one in the sort menu; live search from 2 characters (digits from 1).

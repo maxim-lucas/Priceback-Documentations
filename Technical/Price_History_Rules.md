@@ -68,10 +68,14 @@ change he did not ask for is a bug.
    **Savings only** lists products with a saving running in the period (today when none) at the place, official only
    unless the switch is on.
 
-9. **The search** (`shared/productSearch`): case and accents aside ("creme" finds "Crème", "oeuf" finds "Œuf"); every
-   word in any order, in any of the product's names (English, French, the full names with size, the register's short
-   labels); a plural finds its singular; digits are an item number (exact, then prefix) or a barcode. Best first: an
-   exact item number / barcode, a name that starts with the words, every word at a word start, then the most recent.
+9. **The search** (`shared/productSearch`): case, accents and apostrophes aside ("creme" finds "Crème", "oeuf" finds
+   "Œuf", "d'olive" finds "d’olive"); every word in any order, in any of the product's names (English, French, the full
+   names with size, the register's short labels); a word is searched by its forms, English and French ("battery" ↔
+   "batteries", "knife" ↔ "knives", "gâteaux" → "gâteau", "animal" ↔ "animaux"); French elision and small words
+   aside ("beurre des arachides" finds "beurre d'arachide"); "2%" finds "2 %", "1.5 L" finds "1,5 L"; digits are an
+   item number (exact, then prefix) or a barcode. Best first: an exact item number / barcode, a name that starts with
+   the words, every word at a word start in one name, then the most recent. Every rule, the audit behind it (2026-12-05)
+   and how to change it: `Technical/Product_Search_Rules.md`.
 
 10. **The chart** reads like a price-comparison site: one stepped line with a soft fill, the price axis on the right
     with round values and dashed grid lines, the current price in a pill at the line's end, dates along the bottom, a
@@ -88,7 +92,7 @@ change he did not ask for is a bug.
 | Home place, fallback order, the switch | `priceHistoryService` → `resolvePlace`, `fallbackSteps`, `historyFor`, `searchFor` | — |
 | Data: price points | `backend/repos/adminPriceLookupRepo.js` | — |
 | Data: regular prices (current + history), savings, home | `backend/repos/priceHistoryRepo.js` | writer: `productCatalogRepo.writeRegularPrices` |
-| Search folding | `shared/productSearch.js` → `foldText`, `parseSearch` | SQL: `backend/lib/productSearchSql.js` → `foldSql` |
+| Search folding, forms, matching, rank | `shared/productSearch.js` → `foldText`, `parseSearch`, `variantsOf`, `matchesSearch`; `shared/productInfo.js` → `matchRank` | SQL: `backend/lib/productSearchSql.js` → `foldSql`, `matchSql`, `rankSql` over `products.search_text` (0080). `Technical/Product_Search_Rules.md` |
 | Words on the admin screens | `src/services/adminPriceLookup.js` (`EVIDENCE_LABELS`, `placeText`, `staleText`, `fallbackText`, `scopeFromFilters`) | a shopper screen adds i18n keys keyed by the evidence kind (en + fr) |
 | The chart | `src/components/PriceHistoryChart.js` | — |
 | The product's picture (2026-11-17) | SQL: `adminPriceLookupRepo` `PRODUCT_COLUMNS` → `imageUrl` (the catalogue harvest's `catalog_items.image_url`, https only, lowest `trust_rank` first, then verified, then latest seen) | draw: `src/components/ProductImage.js` — the picture, else the PriceBack placeholder (brand glyph on the mint surface); a picture that fails to load falls back too |
