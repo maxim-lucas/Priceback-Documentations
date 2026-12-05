@@ -29,7 +29,7 @@ Pro 500 / $5, Max 1100 / $10; Unlimited $4.99/mo or $49.99/yr.
 2. **Most drops never meet a paywall.** 25 of 41 drop recipients never went below zero —
    the 75 signup credits absorbed the 15 cr/$ charge. ≈ $107 of drops found for them free;
    ≈ $253 for the 16 locked accounts.
-3. **Drops arrive late and in review batches.** Average release ≈ 15 days after purchase
+3. **Drops arrive late and in review batches.** *(Correction 2026-12-04, Maxim: the ~15-day delay applied to expired receipts only; it is not a general delay and is not a work item.)* Average release ≈ 15 days after purchase
    (half the 30-day window gone); some released with 0 or negative days left. Pushes cluster
    when the review queue is cleared (22 on one Monday at 20 h ET, 15 on a Tuesday at 19 h);
    14 pushes went out between midnight and 1 AM ET.
@@ -46,7 +46,7 @@ Pro 500 / $5, Max 1100 / $10; Unlimited $4.99/mo or $49.99/yr.
 3. Move the first payment moment to the first drop: charge on reveal, or make signup credits
    cover a smaller first drop.
 4. Send drop pushes in a local morning window; shorten review latency.
-5. Fix the "$80/month" Unlimited copy to the real break-even.
+5. ~~Fix the "$80/month" Unlimited copy~~ *(dropped 2026-12-04 by Maxim; Unlimited is $4.99/month or $49.99/year, the "$80" is a savings threshold in the help text.)*
 
 ## UI shipped from this analysis
 

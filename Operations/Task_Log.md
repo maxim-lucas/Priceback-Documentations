@@ -13463,3 +13463,11 @@ drop.
 - **Environment:** `nominatim.openstreetmap.org` added to the Default cloud environment (approved).
 - **Open:** 1798 Windsor E and 1811 Wasaga Beach have no position until OSM maps them; 530 London N postal code
   typo (N4H → N6H, costco.ca's own typo), decision needed; DB-backed route tests not run in this session.
+/^>>>>>>> 4a1704b/d
+## 2026-12-04 - Activation: scans below zero, onboarding pushes, morning drop pushes, "Waiting to send"
+- **Built (Priceback `feat/activation-reminders-and-morning-drop-pushes`, Priceback-Admin `feat/waiting-to-send`):** scans free below zero (10/day cap),
+  day 0/1/3 onboarding pushes with the receipts-export tip at day 0 then every 14 days, approved drops held to the shopper's 09:00 with
+  free/bonus kept, new "Waiting to send" status/tab on the app and web desks. Migration 0079 applied to prod by hand with its ledger row.
+- **Docs:** `Marketing-Plan/16`, `17`, `18`; plan 15 corrected (no "$80" Unlimited copy item, the ~15-day delay was expired receipts only).
+- **Guards updated:** `priceDropSingleSender` (the `_deliver` call count, now through `_deliverByMode`), `migrationJournalLedger` (0079).
+>>>>>>> 4a1704b (Marketing plan 14-18 (Meta ads strategy, growth plan, activation built, spread and partner plans); task log)
