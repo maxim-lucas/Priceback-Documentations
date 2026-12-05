@@ -13470,4 +13470,3 @@ drop.
   free/bonus kept, new "Waiting to send" status/tab on the app and web desks. Migration 0079 applied to prod by hand with its ledger row.
 - **Docs:** `Marketing-Plan/16`, `17`, `18`; plan 15 corrected (no "$80" Unlimited copy item, the ~15-day delay was expired receipts only).
 - **Guards updated:** `priceDropSingleSender` (the `_deliver` call count, now through `_deliverByMode`), `migrationJournalLedger` (0079).
->>>>>>> 4a1704b (Marketing plan 14-18 (Meta ads strategy, growth plan, activation built, spread and partner plans); task log)
