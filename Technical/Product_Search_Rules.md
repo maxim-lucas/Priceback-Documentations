@@ -221,6 +221,37 @@ never corrected, the vocabulary cache), `productSearchSql.test.js` (the SQL, the
 default, Deals' ids), `adminPriceLookupDb.test.js` (off → nothing, preview, on, exact never marked closest, "mlik"),
 `warehousePricesRoute.test.js`, `__tests__/warehousePricesBrowse.test.js`.
 
+## 7. Found elsewhere: a search the place does not have (Maxim, 2026-12-05)
+
+> *"sometimes the search doesn't show up and I think the items are in other warehouses or business centers instead so I
+> want the app and the website to find the product in other warehouses or warehouses types with a small hint"*
+
+**Why it happened.** A search reads one place: the shopper's warehouse (its own storefront only,
+`lib/storefrontScope`), a province or nationwide. A product the place does not sell (a Business Centre product, an item
+not listed at that warehouse, a regional price) is not in the list, so the box said nothing. Measured on prod the same
+evening: `frank and oak` 0 at warehouse 802 and 6 nationwide; `green pepper` 0 at 524 and 4 nationwide; `bab 0m` 0 at 516
+and 1 nationwide. (Most other no-result searches were item numbers the catalogue does not hold at all: nothing to find.)
+
+**The rule** (`server.js` `_foundElsewhere`, called by the warehouse-prices route):
+1. Only when the client asks (`elsewhere=1`; the app from its next build, app.priceback.ca now). A build that does not
+   ask reads its place exactly as before (backward compatibility: no silent rows from another place).
+2. Only for words (never the browse list), never with "Only at …", and only when the place found nothing or only the
+   typo fallback's closest products. An exact match elsewhere beats a guess here.
+3. Read, with the words as typed (no typo fallback), nationwide: first the other warehouses of the place's storefront
+   (skipped for a nationwide place), then the other storefront. The first that finds the words is the answer.
+4. Said `foundElsewhere: "warehouses" | "business_centre" | "costco"` (additive). The screens print one line above the
+   rows (EN + FR, `search.elsewhere.*`): *Not found here. Found at other Costco warehouses:* · *Not sold here. Found at
+   Costco Business Centres only:* · *Not sold at Business Centres. Found at Costco warehouses only:*.
+5. The place stays the one picked (`warehouse`, `place`). The prices are the nationwide official line. At a warehouse,
+   each row carries **that warehouse's own** stock reading (out of stock, not sold here, or none: "Stock update not
+   available") and, by the one rule (`shared/nearbyStock`), the nearby warehouses **of the row's storefront** that have
+   it: the existing "In stock nearby" badge (`_withNearbyStock(…, { storefront })`).
+6. Usage logging counts the search as 0 results at the place (what the no-result measure means).
+
+Cost: one or two extra list reads, only for a search the place does not answer; the nationwide lists are cached like
+any list (`_warehousePriceList`). Tests: `backend/tests/warehousePricesRoute.test.js` (found elsewhere),
+`__tests__/warehousePricesBrowse.test.js`.
+
 ## Tests
 
 `__tests__/productSearch.test.js` (corpus, forms, elision, numbers, rank), `__tests__/priceHistoryShared.test.js`,
