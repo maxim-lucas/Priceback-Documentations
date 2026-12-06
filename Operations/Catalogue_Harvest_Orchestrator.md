@@ -1,0 +1,211 @@
+# Catalogue harvest orchestrator — more sessions, Ontario and Québec first, every warehouse every day
+
+Written 2026-12-06 (Priceback `feat/catalog-orchestrator`). Background: `Roadmap/Parallel_Catalogue_Harvest.md` (the plan),
+`Roadmap/Catalogue_Worker_Handover.md` (the worker service, nights 1–7, the stop-and-save rule).
+
+## What was asked (Maxim, 2026-12-06, ~00:30 Toronto)
+
+> *"add more workers to get more products in our catalogue in the harvest quickly without having any deadlock or similar
+> problems, use a sequencer or an orchestretor to do so and continue the harvest all night and even in the morning and
+> commit by patch so we wont lose anything. everything should be documented also"*
+>
+> *"the main focus should always be the most used provinces in the app (Ontario & Quebec) then the remaining items"*
+>
+> *"and plane a price and stock to be updated daily if possible"*
+>
+> *"everyworker should carry the name of what it does"*
+
+## Where it stood before (prod, read 2026-12-06 00:31 Toronto)
+
+- One night run in `priceback-catalog-worker` (`workers/catalog.js`), `CATALOG_NIGHT_WORKERS = 3`: **one Same-Day session per
+  province shard**, shards ordered longest first. Ontario reads its ~30 warehouses **one after another** (last whole read
+  324 min, run 167 on 12-05), so the night's length was Ontario's length whatever the worker count.
+- ~44 requests a minute per session (run 180: 4,046 requests in 91 min). About 320 requests per warehouse.
+- Tonight's runs 180 (ON), 181 (QC), 182 (AB) started 23:00 and were **stopped at 00:31** by the redeploy of the worker
+  that the merge of Priceback #868 (00:30) caused; #869 merged at 00:34. The stop-and-save rule worked (each `partial`,
+  `stopped`, every reading saved); the night goes on at the worker's 01:00 start, stalest warehouses first.
+
+## The design
+
+### 1. One budget of sessions, shared by every shard (`jobs/nightCatalog.orchestrate`)
+`CATALOG_NIGHT_WORKERS` is now the number of **Same-Day sessions at once for the whole run** (default 6, max 10), no longer
+"one session per shard". Shards start in the queue's order; each takes the sessions `lanesFor` gives it and hands them back
+when it ends. A shard waits only for a free session. No new shard after the window's last start; a started shard is never
+stopped by the clock (Maxim, 2026-12-03).
+
+### 2. Ontario and Québec first (`CATALOG_PRIORITY_PROVINCES`, default `["ON","QC"]`)
+`orderShards(rows, { priority })`: the priority provinces lead, in their order, whatever their length; then the other
+price shards, longest first; then the discover passes; then the details passes.
+
+`lanesFor` (one rule):
+
+| Shard | Sessions it takes |
+|---|---|
+| a priority province | up to `CATALOG_PRIORITY_LANES` (3), leaving one for each priority shard still waiting |
+| another province's prices & stock | up to 2, leaving one for each shard still waiting behind it |
+| a details / discover pass | 1 |
+| a source with `config.lanes` | its own cap (1 … 6) |
+
+With 6 sessions: Ontario 3 + Québec 3 at 23:00; as Québec ends (~1 h) its sessions go to Alberta, BC, …; as Ontario ends
+(~1 h 50) the rest follow.
+
+### 3. Lanes: one province read by several sessions at once (`samedayCatalogSource`, the price pass)
+A price shard with `lanes > 1` puts its province's warehouses in one queue, **stalest first**, and each lane (its own guest
+session, opened 3 s apart: Same-Day answers a burst of new sessions with no cookie) takes the next warehouse. Every
+warehouse is read once. A lane whose session never opens is logged and left out; the others read its share. A wall
+(blocked / layout changed) on one lane halts the others at their next batch of 50. A stop (`CATALOG_HARVEST_STOP`, SIGTERM)
+reaches every lane at its next batch, after saving (the stop-and-save rule). One lane is byte-for-byte the old read.
+
+The province row (the most common price, `planRegularPrices`) is still planned at the end from the WHOLE province, in one
+process: lanes share one list of readings. A run cut mid-way writes no province row; each warehouse it read is saved by its
+checkpoint, as before.
+
+### 4. One request budget (`lib/requestPacer`, `CATALOG_SAMEDAY_REQUESTS_PER_MINUTE`, default 240)
+Every session of the worker process takes a slot before each request (`SamedayClient({ pacer })`), slots `60000 / budget`
+ms apart. More sessions never means more requests per minute than the budget (plan §3.3). 240/min ≈ 5.5 sessions at their
+own natural pace (44/min each), so 6 sessions are just at the cap. **Raise it only after nights with no block.** A block is
+never paced around: the run stops and alerts (rule unchanged).
+
+### 5. No deadlock: reads in parallel, writes one at a time (`lib/catalogWriteLane`)
+Why lanes needed it: every checkpoint of a province's regular prices runs `writeRegularPrices`, whose last DELETE removes the
+warehouse rows equal to their province row **for every warehouse of that province** (the products of the chunk). Two lanes
+of Ontario writing at once would lock the same rows in another order: the deadlock of night 2 (2026-11-30), between lanes.
+
+The lane, two levels:
+1. **In the process**: a FIFO queue. One regular-price write at a time, in arrival order; a waiting lane holds no database
+   connection (8 lanes never take 8 pool connections to queue on a lock). A failing write never blocks the next.
+2. **Across processes**: each chunk is now **one transaction** whose first statement is
+   `pg_advisory_xact_lock(0x7062, 0x7772)` ("pb" "wr"), released by the commit. The savings harvest and the costco.ca import
+   call the writer inside their own transaction: the lock is taken there too, before their first price row, so the
+   catalogue waits for their commit instead of meeting them on the same rows. The deadlock retry (#808) stays as the
+   backstop (a victim reruns the whole chunk now, not one statement).
+
+Stock rows (`warehouse_stock_reads`) are not in the lane: each lane writes only its own warehouses' rows, and every writer of
+that table inserts in (warehouse, product) order.
+
+Pinned by `tests/regularPriceDeadlock.test.js` (the writer's shape) and `tests/catalogWriteLane.test.js`.
+
+### 6. Every worker carries the name of what it does (`workerName`)
+"Ontario prices & stock", "Québec prices & stock", "Business Centre prices & stock (every warehouse)", "Same-Day product
+info", "costco.ca product details", "costco.ca new products"; a lane is "Ontario prices & stock · lane 2 of 3".
+- every log line of the run ends with `[<name>]`; the orchestrator logs `<name>: starts (code, n sessions, …)` and its result;
+- the run row: `details.worker` from the moment it starts (`startRun`), and `details.lanes` at the end: each lane's name,
+  the warehouses it read, its requests, a session that never opened.
+
+### 7. The morning run, and every warehouse every day (`runDay`, `CATALOG_DAY_ENABLED`, on)
+From **06:00 to `CATALOG_DAY_UNTIL_HOUR` (11:00) Toronto**. The worker's hourly start at 06:00 (cron `0 3-11 * * *` UTC = 22:00
+→ 06:00 EST) runs the night (usually nothing left) and then the morning in the same process. In summer (EDT) the 11:00 UTC
+start is 07:00 Toronto: the morning alone.
+
+What it reads (`dueInMorning`, one rule):
+- **every province the night did not read whole** (cut by a deploy, a wall, the window): so every warehouse's prices and
+  stock are read **every day**;
+- **Ontario and Québec again** when their night read started `CATALOG_DAY_REFRESH_HOURS` (5) ago or more: the most used
+  provinces are fresh when shoppers wake up;
+- never the details or discover passes (night only).
+
+How it stays out of the way:
+- it **holds nothing in the API**: the savings harvest, the sweeps and the stock read run as usual (only the night lock
+  `catalogue_harvest` holds them);
+- its own lock **`catalogue_day`** ("pb" "dd"): one morning run at a time, and it never starts while the night's lock is held;
+- fewer sessions (`CATALOG_DAY_WORKERS`, 3), same request budget;
+- **it yields to the savings harvest**: at every batch each lane passes `savingsGate`, which waits (re-reading once a minute,
+  for all lanes) while `savingsRepo.anyRunning()` sees a running savings run with a heartbeat under 15 min. A stop opens the
+  gate; an unreadable answer opens it (the write lane still keeps writes apart).
+
+## Settings (app_config, category crowd_verification; the boot seeds the new rows)
+
+| Key | Default | What |
+|---|---|---|
+| `CATALOG_NIGHT_WORKERS` | **6** (was 2; **prod row is 3**) | sessions at once, all shards and lanes (1 … 10) |
+| `CATALOG_PRIORITY_PROVINCES` | `["ON","QC"]` | read first, most sessions, refreshed in the morning |
+| `CATALOG_PRIORITY_LANES` | 3 | lanes a priority province may use (1 … 6) |
+| `CATALOG_SAMEDAY_REQUESTS_PER_MINUTE` | 240 | the worker's whole Same-Day budget (30 … 1200) |
+| `CATALOG_DAY_ENABLED` | **true** | the morning run (Maxim asked for it, 2026-12-06) |
+| `CATALOG_DAY_UNTIL_HOUR` | 11 | no new morning shard from this Toronto hour (7 … 14) |
+| `CATALOG_DAY_WORKERS` | 3 | morning sessions (1 … 10) |
+| `CATALOG_DAY_REFRESH_HOURS` | 5 | a priority province is re-read in the morning when its read is this old (1 … 24) |
+
+**The prod row `CATALOG_NIGHT_WORKERS` is 3** (set 2026-12-04). The boot never overwrites an existing row, so the new budget
+takes effect only when it is changed on the admin desk (Admin · Config) to 6. With 3, the orchestrator still runs: Ontario 2
+lanes + Québec 1, then the rest one at a time.
+
+## Expected time and cost (infrastructure rule 5)
+
+Measured inputs: ~44 requests/min per session; ~320 requests per warehouse; ON ≈ 14.4k requests a whole read (12-01), QC ≈
+7.9k (180 min), all Costco provinces + Business Centre ≈ 40k a night.
+
+| | Before (3 sessions, one per shard) | After (6 sessions, 240/min) |
+|---|---|---|
+| Ontario read | ~5 h 20 (one session) | ~1 h 50 (3 lanes, 132/min) |
+| Québec read | ~3 h | ~1 h (3 lanes) |
+| Whole country | ~5 h 30 (Ontario's length) | ~2 h 50 (budget-bound: 40k ÷ 240/min) |
+| Morning: ON + QC refresh | none | ~22k requests, ~2 h 50 on 3 sessions (06:00 → ~09:00) |
+| Same-Day requests / day | ~40k | **~62k** (+55%: the Ontario/Québec morning refresh) |
+| Worker runtime / day | ~5–6 h | ~3 h night + ~3 h morning ≈ the same |
+| Worker memory | 392 MB avg (night 2) | + a few MB per session (I/O only); measure with `railway metrics` |
+| Database | 1 lock connection + up to 3 shard sessions | 1 lock + writes one at a time (the lane) + reads; `DB_POOL_MAX=8` is enough |
+
+The bill: same runtime, so the Railway delta is the memory of 3 more sessions: expected well under $0.10/month. Re-read
+`railway usage` after a week. Requests: the extra ~22k/day are the morning refresh; turning `CATALOG_DAY_ENABLED` off removes
+them.
+
+## Watching it
+
+```sql
+-- Tonight's and this morning's runs, by worker name
+SELECT r.id, r.details->>'worker' AS worker, st.code AS status,
+       to_char(r.started_at AT TIME ZONE 'America/Toronto','MM-DD HH24:MI') AS started,
+       round(extract(epoch FROM (coalesce(r.finished_at, now()) - r.started_at)) / 60) AS min,
+       r.details->'requests' AS requests, jsonb_array_length(coalesce(r.details->'lanes','[]')) AS lanes
+  FROM priceback.catalog_runs r JOIN priceback.catalog_run_statuses st ON st.id = r.status_id
+ WHERE r.started_at > now() - interval '14 hours' ORDER BY r.started_at DESC;
+
+-- Each lane of one run
+SELECT l->>'name', l->'warehouses', l->>'requests', l->>'error'
+  FROM priceback.catalog_runs r, jsonb_array_elements(r.details->'lanes') l WHERE r.id = :run_id;
+
+-- Daily freshness: warehouses whose stock was not read in the last 24 h (target: none)
+SELECT w.code, pv.code AS prov, max(s.read_at) AS last_read
+  FROM priceback.warehouses w JOIN priceback.provinces pv ON pv.id = w.province_id
+  LEFT JOIN priceback.warehouse_stock_reads s ON s.warehouse_id = w.id
+ GROUP BY w.code, pv.code HAVING max(s.read_at) IS NULL OR max(s.read_at) < now() - interval '24 hours'
+ ORDER BY prov, w.code;
+```
+
+The worker's log (Railway, `priceback-catalog-worker`): `[catalog:night] 13 shard(s) on 6 session(s), 240 requests/min for
+all; order: Ontario prices & stock → Québec prices & stock → …`, then one `starts` and one result line per worker.
+
+## Stopping, rolling back
+
+- **Stop now, save everything:** `CATALOG_HARVEST_STOP = true` (every lane stops at its next batch, after saving). No night or
+  morning run starts while it is on.
+- **No morning run:** `CATALOG_DAY_ENABLED = false`.
+- **Back to the old shape:** `CATALOG_NIGHT_WORKERS = 3`, `CATALOG_PRIORITY_LANES = 1`, `CATALOG_PRIORITY_PROVINCES` left as is
+  (one session per shard again, Ontario and Québec still first).
+- **Same-Day answers 403/429:** the run stops and emails ("Same-Day refused a request"). Lower
+  `CATALOG_SAMEDAY_REQUESTS_PER_MINUTE` (e.g. 150) before the next night; never retry into a wall.
+
+## Railway settings to change (Maxim; not done from a session)
+
+1. **Worker cron `0 3-11 * * *` → `0 3-15 * * *` (UTC).** Today a deploy after 06:00 (merges are done after 07:00) ends the
+   morning run and nothing starts it again until 22:00. Hourly starts until 10:00/11:00 Toronto let the morning go on
+   after a deploy (stalest warehouses first). A start that finds the lock held or nothing due exits in seconds.
+2. **Watch paths of `priceback-catalog-worker`:** `/backend/**` redeploys the worker on every backend merge, which is what cut
+   tonight's run twice (#868 at 00:30, #869 at 00:34). Narrow to the files the worker runs (`/backend/workers/**`,
+   `/backend/jobs/**`, `/backend/services/catalog/**`, `/backend/services/savings/**`, `/backend/repos/**`, `/backend/lib/**`,
+   `/backend/config/**`, `/backend/db/**`, `/backend/shared/**`, `/backend/package*.json`). A search or a screen change
+   then never touches the night.
+3. **Never merge a backend PR between 23:00 and 07:00 Toronto** (the standing rule): each merge costs up to an hour of
+   reading.
+
+## Tests
+
+- `tests/catalogOrchestrator.test.js`: names, the priority order, `lanesFor`, the session budget is never exceeded and every
+  session comes back, a wall / a throw, the morning window and `dueInMorning`, `runDay` (never with the night lock, priority
+  first, the gate, the lock released), `savingsGate`, and the multi-lane price pass (every warehouse once, lanes at the same
+  time, a wall halts every lane, a session that never opens, a stop, the gate at every batch).
+- `tests/catalogWriteLane.test.js`: FIFO one at a time, a failure never blocks, the lock key, the pacer's spacing and clamps,
+  a Same-Day session takes a slot per request.
+- `tests/catalogWorker.test.js`: 08:00 morning alone, 06:10 night then morning, switched off.
+- `tests/regularPriceDeadlock.test.js`: the writer's shape (lock first, every statement through `exec`).

@@ -267,3 +267,20 @@ anything he has before he stops always (this is a rule)."*
 **Pending on 2026-12-04 afternoon:** a run-now order for Ontario's five never-read warehouses (1655, 1591, 1619, 1667,
 1669) waits for a worker start. The API token of the Railway CLI may not trigger a cron run, and changing the schedule
 from here was refused by the session's permissions; Maxim's "Run now" in the dashboard, or the 22:00 start, runs it.
+
+## The orchestrator (2026-12-06): more sessions, Ontario and Québec first, a morning run
+
+**Asked (Maxim, 2026-12-06 ~00:30):** more workers without a deadlock, through a sequencer or orchestrator; the harvest all
+night and in the morning; Ontario and Québec first, then the rest; prices and stock daily; every worker named after what
+it does. Built in Priceback `feat/catalog-orchestrator`; the runbook is `Operations/Catalogue_Harvest_Orchestrator.md`.
+
+- Step 3 of the "worker maestro" plan above is built: **reads parallel, writes one at a time** (`lib/catalogWriteLane`: an
+  in-process FIFO and a transaction-scoped advisory lock in every regular-price write, savings and import included).
+- `CATALOG_NIGHT_WORKERS` is now a **session budget** for the whole run (6 by default, max 10); Ontario and Québec are
+  split into up to 3 lanes each (several sessions reading one province's warehouses, stalest first), so the long pole
+  drops from ~5 h 20 to ~1 h 50. One request budget for every session (`lib/requestPacer`, 240/min).
+- **Morning run** 06:00 → 11:00 Toronto: what the night did not finish, then Ontario and Québec again. Holds nothing in
+  the API, waits while the savings harvest runs.
+- **Tonight (12-05 → 06):** runs 180–182 (ON, QC, AB) were stopped at 00:31 by the worker redeploy of Priceback #868's
+  merge (and #869 at 00:34); every reading was saved, the 01:00 start goes on. Two Railway changes are proposed in the
+  runbook: the cron through the morning (`0 3-15 * * *`) and narrower watch paths.
