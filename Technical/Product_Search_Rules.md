@@ -146,15 +146,52 @@ Every search calls these:
 
 ## 6. Typo tolerance, as a fallback (Maxim: "1 then 2 as a fallback", 2026-12-05)
 
-Shipped behind the switch **`SEARCH_TYPO_FALLBACK`, OFF** (ground rule 6: Maxim turns it on once measured).
+Behind the switch **`SEARCH_TYPO_FALLBACK`** (shipped off; Maxim turned it on 2026-12-05 20:35 Toronto).
 
-**What it does.** Only when the exact search (sections 1–5) finds nothing, on the first page: the products whose
+### 6.1 What Maxim's first test showed, and the fix (2026-12-05, evening)
+
+*"I typed bead instead of bread, (juce, juixe, juive) instead of juice and nothing."* Two causes, measured on prod:
+
+1. **Trigrams cannot fix a one-letter typo in a short word.** "juce" ~ "juice" scores 0.375, "juixe"/"juive" 0.33:
+   under pg_trgm's 0.5, by the method, not the tuning. Lowering the bar would flood long words with noise.
+2. **"bead" is a real word of the catalogue** (4 products: earrings, beaded rings), so the exact search found
+   something and the fallback never ran.
+
+The fix is a **spelling correction against the catalogue's own words**, asked before the trigrams
+(`backend/lib/searchSpelling.js`):
+
+| Rule | Value | Why / measured |
+| --- | --- | --- |
+| Vocabulary | every word (letters, 3+) of the store's `search_text` with how many products hold it (df); ~20k words at Costco; read once an hour per store, a stale copy answers while the new one loads | the catalogue's words, EN + FR, folded like the box |
+| A word is corrected when | the catalogue does not hold it (not inside any of its words), 3+ letters, no digit | "walmart", item numbers, "2l" are never corrected |
+| Distance | optimal string alignment (wrong, missing, extra letter, two swapped); a key next to the meant one costs 0.5 | "juixe"/"juive" → juice at 0.5; "apinaxh" → spinach (two slips, 1.0) |
+| How far | 3 letters: one neighbouring-key slip; 4–7: 1; 8+: 2 | |
+| A word being typed | its start, from 6 letters ("chocalat" → chocolat) | from 5, "uncle" read "unbleached" |
+| Best first | distance − 0.45 × log10(1 + df) | grid over 2,500 typos (half on a neighbouring key) + 40 everyday misspellings: 0.5 / 0.45 picked the meant word first for 91.8% and 38/40 ("juce" → juice, not "jude"); no weight: 36/40 |
+| Candidates | one-word box: those within 0.25 of the best (3 at most); several words: 6 each, the other words narrow them (AND) | "juce": juice, not puce; "burts beea" → Burt's Bees |
+| "Also" (a rare real word) | a one-word box whose word ≤ 5 products hold, one edit from a word 50+ and 20× more hold, same first letter, not shorter: the exact rows first, then that word's, said *"Also showing results for "bread""* (`alsoFor`) | "bead" (4) → bread (120); never silk → milk, kate → date, bluey → blue, oeufs → boeuf |
+
+The corrected words go through the one rule (`productSearchSql.matchSql`), so a correction finds what typing the word
+would. Tiers (`productSearchSql.typoPlan`): 1. the corrected words; 2. the trigram closeness below; the first that finds
+a product answers.
+
+Measured on the dev catalogue (test rows out) with production's real searches: 28 of the 81 searches that found
+nothing since 2026-12-03 are corrected (juce, juixe, juive, kream, pepai, xumin, gingerbreqd, spinah / apinaxh
+florentine, pellicuke / pellilule plastique, apple ipai, kirklnd, burts beea, …). The rest are item numbers, stores or
+brands Costco does not sell (walmart, lego), or words typed into another (*"frotête de moine"*). **None of the 150
+searches that found something changes**, except a rare word's "also". A correction takes < 25 ms; the vocabulary
+loads in ~1 s once an hour.
+
+### 6.2 The trigram closeness (tier 2)
+
+**What it does.** When the correction finds nothing, on the first page: the products whose
 names hold every word, each word **as typed or close to a word of the names**, at most 20, best first, said as
 *"No exact match for "…". The closest products:"* / *« Aucun résultat exact pour « … ». Les produits les plus
 proches : »* (`search.closest`, app + app.priceback.ca).
 
-**The one definition**: `backend/lib/productSearchSql.closestSql(alias, parsed)` (+ `closestProductIds` for Deals,
-whose feed is matched in memory: it asks the database for the closest ids among the feed's products, never a JS copy).
+**The one definition**: `backend/lib/productSearchSql.typoPlan` (tiers) and `closestSql(alias, parsed)` (+
+`closestProductIds` for Deals, whose feed is matched in memory: it asks the database for the closest ids among the
+feed's products, never a JS copy).
 
 | Rule | Value | Why |
 | --- | --- | --- |
@@ -168,8 +205,8 @@ Real searches that found nothing and that it rescues (app_usage_events, 2026-12-
 "spinah florentine", "pellicuke plastique", "burts beea", "apple ipai".
 
 **Where it runs.** Warehouse prices (app + app.priceback.ca, `GET /api/me/warehouse-prices` and the public twin),
-Deals (`GET /api/deals`), the admin lookup (`GET /api/admin/prices/search`). Each answer says `closest: true`
-(additive: an older build lists the rows like any answer, with no line above them). The usage log records such a
+Deals (`GET /api/deals`), the admin lookup (`GET /api/admin/prices/search`). Each answer says `closest: true`, or
+`alsoFor: "<word>"` (not on Deals) (additive: an older build lists the rows like any answer, with no line above them). The usage log records such a
 search as **0 results**, so the no-result count still measures what the exact search misses.
 
 **The switch.** Admin web desk → Prices: *Typo fallback for shoppers: On/Off* (`GET/POST /api/admin/search/settings`,
@@ -179,8 +216,9 @@ desk only (`closest=1`, admin route only).
 **Production.** 0081 (`pg_trgm` in schema `extensions`, the trigram index) applied by hand on prod 2026-12-05 with its
 ledger row (`f87244d7bcda`), before the code.
 
-Tests: `backend/tests/productSearchSql.test.js` (the SQL, the thresholds, the switch off by default, Deals' ids),
-`adminPriceLookupDb.test.js` (off → nothing, preview, on, exact never marked closest),
+Tests: `backend/tests/searchSpelling.test.js` (Maxim's typos, "bead" → also "bread", the production cases, what is
+never corrected, the vocabulary cache), `productSearchSql.test.js` (the SQL, the thresholds, the switch off by
+default, Deals' ids), `adminPriceLookupDb.test.js` (off → nothing, preview, on, exact never marked closest, "mlik"),
 `warehousePricesRoute.test.js`, `__tests__/warehousePricesBrowse.test.js`.
 
 ## Tests
