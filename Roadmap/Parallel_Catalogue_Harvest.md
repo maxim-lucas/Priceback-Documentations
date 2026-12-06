@@ -6,7 +6,7 @@ doesnt impact the app speed and at the same time it is more scalable so every ha
 warehouse and they all work in parallel to reduce harvesting time, once it is working we will do the same with the savings
 harvest, we need to be more real time than today."*
 
-Status: **planned, not built** (window, workers and cost answered by Maxim 2026-11-28, §5). Phase 0 is the go/no-go measurement; nothing is switched on without Maxim (ground rule 6).
+Status: **built in steps.** The night run in its own worker service (Option B, 2026-11-29), the stalest warehouse first and the stop-and-save rule (2026-12-04), and the orchestrator (2026-12-06: a session budget, Ontario and Québec first with several lanes each, one request budget, one write lane, a morning run): `Operations/Catalogue_Harvest_Orchestrator.md`. Not built: the `harvest_shards` table (§3.1); the queue is derived at each start from the runs and the stock readings. (First written as "planned, not built", 2026-11-28.)
 
 ## 1. Where we are (measured on prod, 2026-11-28)
 
