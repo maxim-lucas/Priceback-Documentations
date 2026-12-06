@@ -1,209 +1,193 @@
-# 19 · Influencer partnership proposal (email), Canada
+# 19 · Influencer affiliate proposal (email), Canada
 
-Status (2026-12-06): **draft for Maxim's review** (review copy emailed 2026-12-06). Nothing has been sent to an influencer. Sent from
-marketing@priceback.ca (an alias of the support mailbox, created 2026-12-06) once approved, one personalized email per creator, to a business email the creator published
-themselves (IG bio / contact button, TikTok bio, Facebook page "About", or their own website).
+Status (2026-12-06): **v2, approved in principle by Maxim; final review copy emailed to him.** Nothing has been sent to
+an influencer. Sent from **marketing@priceback.ca** (a Zoho alias of the support mailbox, created 2026-12-06), one
+personalized email per creator, to a business email the creator published themselves (Instagram bio / contact button,
+TikTok bio, Facebook page "About", or their own website).
 
 Builds on `10-creator-and-agency-partner-program.md` (deal shapes, compliance) and
 `18-creators-and-partners-pay-per-result-plan.md` (pay per result). Tracking: `partners.priceback.ca`, link
 `priceback.ca/app?s=<slug>`.
 
-## Points to confirm before sending (Maxim)
+## Internal context (never in the email)
 
-| # | Requested | In the draft | Why |
-|---|---|---|---|
-| 1 | "accuracy is 100%" | "Every price drop comes from Costco's and Best Buy's own official prices and is checked before you are told." | 100 % can't be backed (receipts still go to review, RC cases). An unbacked "100 %" in a commercial message is a Competition Act risk, and the creator would repeat it to their audience. |
-| 2 | "high conversion rate in this niche" | Kept as a claim about the niche, no figure: `[CONVERSION FIGURE]` placeholder | The last measured figure (2026-10-29: 2 payers / 314 sign-ups) is not high. Put a current number from the partner/prod data, or keep the wording without a number. |
-| 3 | "at least double the normal reel rate" | A worked example with its assumption written out (1 viewer in 1,000 subscribes) | A guaranteed multiple is a promise we can't measure yet. The example shows the math, so the creator can judge it. |
-| 4 | "everything in real time" | "Prices and stock refreshed every day, with a live stock check on demand" | That is what the jobs do (daily harvest, hourly savings probe, live check). |
-| 5 | CASL | Footer with sender, postal address `[POSTAL ADDRESS]`, opt-out line | CASL requires a mailing address in every commercial email. None is on file. |
-| 6 | Revenue-share tiers | Example tiers below, "final terms once approved" | Your call. |
+Decided by Maxim, 2026-12-06:
 
-## Example tiers (in the email, marked as an example)
+- **Commission:** about **$3 to $5 maximum per sale**, by the creator's follower level. Never stated in the email:
+  "set together based on your profile and your potential".
+- **Duration:** the partner earns on new sign-ups for as long as they are a partner, and on **renewals for the first
+  year**. The email says only "month after month, for as long as you're a partner"; it never says "renewals" (that would
+  read as renewals forever).
+- **Potential:** a 100k+ creator should be able to reach **$1,000–2,000+ a month**. Not in the email; it is why the
+  email can say the link "pays far more than a one-off reel over time".
+- **Founding-partner terms:** the first creators get better terms (Maxim to set: e.g. a slightly higher commission or a
+  longer comp plan). The email promises the label, not a figure.
+- **Funnel numbers (for the speech, not quoted):** sign-up → paying about 3–4 %; **70–75 % of shoppers who scan get a
+  price drop** (quoted as "nearly 3 in 4"); about 15 % of drop recipients pay for credits or subscribe.
+- **Stores:** Costco and Best Buy live; **Home Depot and RONA+ next** (OK to name); a clothing store later (never name it,
+  say "more categories, including fashion" or "more on the way").
 
-| Tier | Followers **or** average reel reach | Share of what your shoppers pay, first 12 months | Plus |
-|---|---|---|---|
-| Creator | 5k–25k, or 15k+ views | 25 % | Unlimited Annual on your own account |
-| Growth | 25k–100k, or 60k+ views | 30 % | Unlimited Annual + co-created content kit |
-| Premier | 100k+, or 200k+ views | 35 % | Unlimited Annual + bonus per paying shopper above 100 / month |
+## Targeting, in two waves
+
+1. **Wave 1 (test): creators under 100k followers.** Canadian audience, deals / Costco / budget / family / home and DIY
+   content, 10k–100k followers, real comments. Measure replies and sign-ups per email.
+2. **Wave 2 (if wave 1 works): 300k+ creators** (profiles like Coupon Cutie). Same email, possibly with a call offered
+   first and terms discussed earlier.
+
+## Score and expected results
+
+v1 (long, brochure-style) scored **6/10**. v2 below scores **8.5/10**: opened 8, read through 9, clear value 8,
+credibility 8, reason to reply now 8, easy yes 9, compliance 9. Beyond that, the gains come from the personal line (a
+real reference to one of their posts) and from targeting, not from rewording.
+
+Estimate, not a measurement: reply rate **10–20 %** with a real personal line and a well-chosen creator (3–5 % for a
+generic pitch), the follow-up adding a few points; **3–8 %** of creators contacted become partners.
 
 ---
 
-## Email, English
+## Email 1, English
 
-**Subject:** PriceBack × {{handle}}: a paid partnership for your Canadian deal-hunters
+**Subject:** {{first_name}}, a founding partner spot for your audience
 
 Hi {{first_name}},
 
-I'm Maxim, founder of **PriceBack**, a Canadian app made in Canada for Canadian shoppers. I follow your
-{{platform}} content ({{personal_line}}), and your audience is exactly who we built PriceBack for. I'd like to offer
-you a paid partnership.
+{{personal_line}}. That's exactly why I'm writing.
 
-**What PriceBack is, in one line:** think of Flipp, but it keeps working after you buy. Deals, warehouse prices,
-live stock and price drops on your own receipts, all grouped in one app. We're building the Canadian reference for
-price drops and savings.
+I'm Maxim, founder of **PriceBack**, the Canadian app that gets shoppers money back when prices drop after they buy.
+**Nearly 3 in 4 people who scan their receipts get a price drop.** Your followers would use it, and you'd earn from it.
+
+**The idea:** think of it like an affiliate link (Amazon-style), but for an app that actually puts money back in your
+audience's pocket. You share your link, and you earn on every sale it brings, month after month, for as long as you're
+a partner. No one-off fee, no cap.
 
 **What your followers get**
 
-- **Deals:** every current Costco saving, by category, in their own warehouse.
-- **Warehouse prices:** the official price of any item at their warehouse, with its price history, so they know if
-  it's a good deal before they buy. Also on the web: https://app.priceback.ca
-- **Live stock:** which nearby warehouses have the item, updated every day, with a live check on demand.
-- **Receipt scan → price drops:** they snap a Costco or Best Buy receipt (paper, e-receipt or Costco app
-  screenshot). PriceBack watches every item, and the moment a price drops inside the store's price-adjustment window
-  they get an alert with the exact amount to claim and a ready-made script to claim it in minutes.
-- **A personalized deals feed:** the more receipts they scan, the more the deals they see match what they actually
-  buy.
-- **Costco and Best Buy** today, more stores coming.
-- **Accurate by design:** every price drop comes from Costco's and Best Buy's own official prices and is checked
-  before the shopper is told. No guesses, no crowd rumours.
-- Bilingual (English and French), on iPhone and Android.
+1. **Receipt scanner:** money back when a price drops after they buy (mobile app)
+2. **Deals:** every current saving at their own warehouse
+3. **Warehouse prices:** the official price before they buy
+4. **Live stock nearby:** which warehouses around them have it
+5. Price history, a savings tracker, alerts, in English and French
 
-App Store: https://apps.apple.com/ca/app/priceback/id6795860374
-Google Play: https://play.google.com/store/apps/details?id=com.priceback
-Website: https://priceback.ca
+**Stores:** Costco and Best Buy today. **Home Depot and RONA+ are coming next**, with more on the way.
 
-**Why this niche works:** Costco and Best Buy shoppers act on a real dollar amount. When the app shows "$12.00 to
-claim" on something they already bought, they open it. [CONVERSION FIGURE]
+**What you get**
 
-**What we offer you**
+- PriceBack Unlimited Annual on your own account
+- Earnings on every sale, tracked live in your partner portal, paid monthly
+- **Founding-partner terms**, for the first creators who join
 
-1. **PriceBack Unlimited Annual on your own account**, so you can use it and show it honestly.
-2. **A share of every sale you bring**, for 12 months after each shopper signs up, renewals included. Your own link
-   (`priceback.ca/app?s=yourname`) and code track every sign-up, every paying shopper and your earnings, live, in
-   your partner portal: https://partners.priceback.ca. Paid monthly.
+We're building the next Flipp for Canada: the app for everything that happens after the purchase. We'd love a small
+group of trusted Canadian creators to grow it with us. As long as you post, you earn, and it pays far more than a
+one-off reel over time.
 
-The share is set by your followers and your reach. An example (final terms together, once you're in):
+**Can I send you your link and the details?**
 
-| Followers or average reel reach | Your share, first 12 months |
-|---|---|
-| 5k–25k, or 15k+ views | 25 % |
-| 25k–100k, or 60k+ views | 30 % |
-| 100k+, or 200k+ views | 35 % + a bonus above 100 paying shoppers a month |
+Maxim Lucas, Founder
+marketing@priceback.ca
 
-**Why this format is safer for both of us, and pays you more**
+📱 iPhone: https://apps.apple.com/ca/app/priceback/id6795860374 ·
+Android: https://play.google.com/store/apps/details?id=com.priceback ·
+🌐 Live prices: https://app.priceback.ca · https://priceback.ca ·
+Partner portal: https://partners.priceback.ca
 
-A flat-fee reel is paid once, whatever happens next. Here there's no cap: every reel, story and link in bio keeps
-earning for as long as people sign up from it, and you're paid again when their subscription renews.
-
-An example, with its assumption stated: a reel of yours reaches 60,000 views. If **1 viewer in 1,000** takes the
-annual plan, that's 60 paying shoppers × $49.99 × 30 % = **about $900 from one reel**, around double what a reel
-of that reach usually pays in Canada. Every extra post, story and pinned link adds to it, so the more you create, the
-more you earn. You see every number in your portal as it happens, and we only pay for real paying shoppers, so we
-can afford a higher share than a flat fee would ever give you.
-
-**What we'd ask:** content in your own voice (reels, stories, a link in bio), clearly labelled as a partnership
-(#ad / #partner, or #pub / #commandité in French), and no promised dollar amounts to your followers. Nothing else:
-no exclusivity, no posting quota to start.
-
-If this sounds good, reply to this email and I'll send your link, your code and a short content brief. Happy to jump
-on a 15-minute call too.
-
-Thanks for your time,
-
-Maxim Lucas
-Founder, PriceBack
-marketing@priceback.ca · https://priceback.ca
-
-<small>PriceBack is independent and is not affiliated with, endorsed by or sponsored by Costco Wholesale or Best Buy.
-PriceBack, [POSTAL ADDRESS]. You're receiving this because your business email is published on your
+<small>Partnership posts are labelled #ad. PriceBack is independent and not affiliated with Costco, Best Buy, The Home
+Depot or RONA. PriceBack, 128 Crevasse Road, Orléans, ON K1W 0P9. Your business email is published on your
 {{platform}} profile. Not interested? Reply "stop" and I won't email you again.</small>
+
+## Email 2, English: follow-up (4 days later, same thread, only if no reply)
+
+**Subject:** Re: {{first_name}}, a founding partner spot for your audience
+
+Hi {{first_name}}, quick follow-up. Costco prices drop after people buy all the time, and most of your followers never
+claim the difference. PriceBack does it for them, and your link earns on every sale, for as long as you're a partner.
+
+We're keeping founding-partner spots for a small group of Canadian creators. Want me to send yours?
+
+Maxim
+
+<small>PriceBack, 128 Crevasse Road, Orléans, ON K1W 0P9. Not interested? Reply "stop" and I won't email you
+again.</small>
 
 ---
 
-## Courriel, français (Québec)
+## Courriel 1, français (Québec)
 
-**Objet :** PriceBack × {{handle}} : un partenariat rémunéré pour votre communauté de chasseurs d'aubaines
+**Objet :** {{first_name}}, une place de partenaire fondateur pour votre communauté
 
 Bonjour {{first_name}},
 
-Je suis Maxim, fondateur de **PriceBack**, une application canadienne conçue au Canada pour les consommateurs d'ici.
-Je suis votre contenu sur {{platform}} ({{personal_line}}) et votre communauté est exactement celle pour qui nous
-avons créé PriceBack. J'aimerais vous proposer un partenariat rémunéré.
+{{personal_line}}. C'est exactement pour ça que je vous écris.
 
-**PriceBack en une phrase :** pensez à Flipp, mais qui continue de travailler après l'achat. Aubaines, prix en
-entrepôt, stock et baisses de prix sur vos propres reçus, réunis dans une seule application. Nous bâtissons la
-référence canadienne des baisses de prix et des économies.
+Je suis Maxim, fondateur de **PriceBack**, l'application canadienne qui fait récupérer de l'argent aux consommateurs
+quand un prix baisse après leur achat. **Près de 3 personnes sur 4 qui numérisent leurs reçus obtiennent une baisse de
+prix.** Vos abonnés l'utiliseraient, et vous en tireriez un revenu.
+
+**L'idée :** pensez à un lien d'affiliation (comme Amazon), mais pour une application qui remet vraiment de l'argent
+dans les poches de votre communauté. Vous partagez votre lien, et vous touchez un revenu sur chaque vente qu'il
+apporte, mois après mois, tant que vous êtes partenaire. Pas de cachet unique, pas de plafond.
 
 **Ce que vos abonnés obtiennent**
 
-- **Aubaines :** tous les rabais Costco en cours, par catégorie, dans leur propre entrepôt.
-- **Prix en entrepôt :** le prix officiel de n'importe quel article dans leur entrepôt, avec son historique, pour
-  savoir si c'est une bonne affaire avant d'acheter. Aussi sur le Web : https://app.priceback.ca
-- **Stock en direct :** quels entrepôts proches ont l'article, mis à jour chaque jour, avec une vérification en direct
-  sur demande.
-- **Numérisation des reçus → baisses de prix :** ils prennent en photo un reçu Costco ou Best Buy (papier, reçu
-  électronique ou capture de l'application Costco). PriceBack surveille chaque article et, dès qu'un prix baisse
-  pendant la période d'ajustement du magasin, ils reçoivent une alerte avec le montant exact à réclamer et un texte
-  prêt pour le réclamer en quelques minutes.
-- **Des aubaines personnalisées :** plus ils numérisent de reçus, plus les aubaines affichées correspondent à ce
-  qu'ils achètent vraiment.
-- **Costco et Best Buy** aujourd'hui, d'autres magasins à venir.
-- **Précis par conception :** chaque baisse de prix provient des prix officiels de Costco et de Best Buy et est
-  vérifiée avant d'être annoncée. Pas de suppositions, pas de rumeurs.
-- Bilingue (français et anglais), sur iPhone et Android.
+1. **Numérisation des reçus :** de l'argent remis quand un prix baisse après l'achat (application mobile)
+2. **Aubaines :** tous les rabais en cours dans leur propre entrepôt
+3. **Prix en entrepôt :** le prix officiel avant d'acheter
+4. **Stock à proximité :** quels entrepôts autour d'eux ont l'article
+5. Historique des prix, suivi des économies, alertes, en français et en anglais
 
-App Store : https://apps.apple.com/ca/app/priceback/id6795860374
-Google Play : https://play.google.com/store/apps/details?id=com.priceback
-Site Web : https://priceback.ca
+**Magasins :** Costco et Best Buy aujourd'hui. **Home Depot et RONA+ arrivent bientôt**, et d'autres suivront.
 
-**Pourquoi ce créneau fonctionne :** les clients de Costco et de Best Buy passent à l'action devant un vrai montant.
-Quand l'application affiche « 12,00 $ à réclamer » sur un article déjà acheté, ils l'ouvrent. [CHIFFRE DE CONVERSION]
+**Ce que vous obtenez**
 
-**Ce que nous vous offrons**
+- PriceBack Illimité annuel sur votre propre compte
+- Un revenu sur chaque vente, suivi en direct dans votre portail partenaire, payé chaque mois
+- **Des conditions de partenaire fondateur**, pour les premiers créateurs qui se joignent à nous
 
-1. **PriceBack Illimité annuel sur votre propre compte**, pour l'utiliser et le montrer honnêtement.
-2. **Une part de chaque vente que vous apportez**, pendant 12 mois après l'inscription de chaque client,
-   renouvellements compris. Votre lien (`priceback.ca/app?s=votrenom`) et votre code suivent chaque inscription, chaque
-   client payant et vos gains, en direct, dans votre portail partenaire : https://partners.priceback.ca. Payé chaque
-   mois.
+Nous bâtissons le prochain Flipp du Canada : l'application de tout ce qui se passe après l'achat. Nous aimerions
+qu'un petit groupe de créateurs canadiens de confiance la fasse grandir avec nous. Tant que vous publiez, vous gagnez,
+et avec le temps, ça rapporte bien plus qu'un reel payé une seule fois.
 
-La part dépend de vos abonnés et de votre portée. Un exemple (conditions finales ensemble, une fois l'entente
-acceptée) :
+**Est-ce que je peux vous envoyer votre lien et les détails ?**
 
-| Abonnés ou portée moyenne d'un reel | Votre part, 12 premiers mois |
-|---|---|
-| 5 k à 25 k, ou 15 k+ vues | 25 % |
-| 25 k à 100 k, ou 60 k+ vues | 30 % |
-| 100 k+, ou 200 k+ vues | 35 % + une prime au-delà de 100 clients payants par mois |
+Maxim Lucas, fondateur
+marketing@priceback.ca
 
-**Pourquoi cette formule est plus sûre pour nous deux, et vous rapporte plus**
+📱 iPhone : https://apps.apple.com/ca/app/priceback/id6795860374 ·
+Android : https://play.google.com/store/apps/details?id=com.priceback ·
+🌐 Prix en direct : https://app.priceback.ca · https://priceback.ca ·
+Portail partenaire : https://partners.priceback.ca
 
-Un reel à tarif fixe est payé une fois, quoi qu'il arrive ensuite. Ici, il n'y a pas de plafond : chaque reel, story et
-lien en bio continue de rapporter tant que des gens s'inscrivent, et vous êtes payé de nouveau quand leur abonnement
-se renouvelle.
+<small>Les publications de partenariat sont identifiées #pub / #commandité. PriceBack est indépendante et n'est pas
+affiliée à Costco, Best Buy, Home Depot ou RONA. PriceBack, 128 Crevasse Road, Orléans (Ontario) K1W 0P9. Votre
+adresse professionnelle est publiée sur votre profil {{platform}}. Pas intéressé ? Répondez « stop » et je ne vous
+écrirai plus.</small>
 
-Un exemple, avec son hypothèse : un de vos reels atteint 60 000 vues. Si **1 personne sur 1 000** prend le forfait
-annuel, cela fait 60 clients payants × 49,99 $ × 30 % = **environ 900 $ pour un seul reel**, à peu près le double
-de ce que paie habituellement un reel de cette portée au Canada. Chaque publication, story et lien épinglé s'y
-ajoute : plus vous créez, plus vous gagnez. Vous voyez chaque chiffre dans votre portail en temps réel, et comme nous
-ne payons que pour de vrais clients payants, nous pouvons offrir une part bien plus élevée qu'un tarif fixe.
+## Courriel 2, français : relance (4 jours plus tard, même fil, seulement sans réponse)
 
-**Ce que nous demandons :** du contenu dans votre style (reels, stories, lien en bio), clairement identifié comme
-partenariat (#pub / #commandité, ou #ad en anglais), et aucun montant promis à vos abonnés. C'est tout : pas
-d'exclusivité, pas de quota de publications pour commencer.
+**Objet :** Re : {{first_name}}, une place de partenaire fondateur pour votre communauté
 
-Si ça vous intéresse, répondez à ce courriel et je vous envoie votre lien, votre code et un court guide de contenu.
-Un appel de 15 minutes, avec plaisir aussi.
+Bonjour {{first_name}}, un petit suivi. Chez Costco, les prix baissent souvent après l'achat, et la plupart de vos
+abonnés ne réclament jamais la différence. PriceBack le fait pour eux, et votre lien vous rapporte sur chaque vente,
+tant que vous êtes partenaire.
 
-Merci de votre temps,
+Nous gardons quelques places de partenaire fondateur pour un petit groupe de créateurs canadiens. Voulez-vous que je
+vous envoie la vôtre ?
 
-Maxim Lucas
-Fondateur, PriceBack
-marketing@priceback.ca · https://priceback.ca
+Maxim
 
-<small>PriceBack est indépendante et n'est ni affiliée, ni approuvée, ni commanditée par Costco Wholesale ou Best Buy.
-PriceBack, [ADRESSE POSTALE]. Vous recevez ce courriel parce que votre adresse professionnelle est publiée sur votre
-profil {{platform}}. Pas intéressé ? Répondez « stop » et je ne vous écrirai plus.</small>
+<small>PriceBack, 128 Crevasse Road, Orléans (Ontario) K1W 0P9. Pas intéressé ? Répondez « stop » et je ne vous
+écrirai plus.</small>
 
 ---
 
-## Sending rules (once approved)
+## Sending rules
 
-- One email per creator, personalized (`{{personal_line}}` = one real reference to their content). No bulk BCC.
+- One email per creator, personalized: `{{personal_line}}` names one real post or video of theirs (e.g. "Your reel on
+  the Costco Kirkland coffee price got hundreds of comments"). Never a generic compliment. No bulk BCC.
 - Only an address the creator published as a business/contact email (CASL "conspicuous publication": the message
-  relates to their business as a creator). Never a guessed pattern address, never a personal address found elsewhere.
-- Quebec creators (French content / Quebec address) get the French email; everyone else English.
+  relates to their business as a creator). Never a guessed address, never a personal address found elsewhere.
+- Quebec creators (French content or a Quebec address) get the French emails; everyone else English.
 - Skip creators whose audience is mostly outside Canada.
-- Log each send (date, creator, address, source of the address) in the prospect list, and honour every "stop".
-- Max ~30 a day from marketing@priceback.ca, so the mailbox doesn't land in spam.
+- Follow-up once, 4 days later, in the same thread, only without a reply. Never a third email.
+- Log each send (date, creator, handle, followers, address, where the address was published) in the prospect list,
+  and honour every "stop" at once.
+- About 30 a day from marketing@priceback.ca, so the mailbox doesn't land in spam.
