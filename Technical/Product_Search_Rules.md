@@ -144,12 +144,44 @@ Every search calls these:
   products and fails on any difference.
 - A new search box calls `matchesSearch` (JS) or `matchSql` / `rankSql` (SQL). A screen never re-derives matching.
 
-## 6. Next: typo tolerance, as a fallback (Maxim: "1 then 2 as a fallback")
+## 6. Typo tolerance, as a fallback (Maxim: "1 then 2 as a fallback", 2026-12-05)
 
-Not shipped yet. When the exact search finds nothing: the products whose `search_text` is closest to each word
-(`pg_trgm` `word_similarity`, a GIN trigram index on `search_text`), at most 20, said as "No exact match. Closest
-products:" (EN + FR), behind a switch shipped OFF (ground rule 6: Maxim turns it on once measured). Measure first: the
-no-result searches in `app_usage_events` replayed with and without it.
+Shipped behind the switch **`SEARCH_TYPO_FALLBACK`, OFF** (ground rule 6: Maxim turns it on once measured).
+
+**What it does.** Only when the exact search (sections 1–5) finds nothing, on the first page: the products whose
+names hold every word, each word **as typed or close to a word of the names**, at most 20, best first, said as
+*"No exact match for "…". The closest products:"* / *« Aucun résultat exact pour « … ». Les produits les plus
+proches : »* (`search.closest`, app + app.priceback.ca).
+
+**The one definition**: `backend/lib/productSearchSql.closestSql(alias, parsed)` (+ `closestProductIds` for Deals,
+whose feed is matched in memory: it asks the database for the closest ids among the feed's products, never a JS copy).
+
+| Rule | Value | Why |
+| --- | --- | --- |
+| Closeness | `pg_trgm` strict word similarity, the `<<%` operator (≥ 0.5), served by the GIN trigram index `products_search_text_trgm` (migration 0081) | one word against one word of the names, not the whole string |
+| Short words (4–5 letters) | also `strict_word_similarity ≥ 0.6` | at 0.5 "frome" offered 12 products holding "from", "miin" 28 holding "min" |
+| Words under 4 letters, numbers, item numbers | only as typed, never corrected | "tea" would find "pea", "sea", "ten" |
+| Order | the words' closeness, then the exact rank (`rankSql`), then the shortest name | |
+| Limit | 20 (`CLOSEST_LIMIT`), no paging | a suggestion, not a list |
+
+Real searches that found nothing and that it rescues (app_usage_events, 2026-12-03 → 05): "gingerbreqd",
+"spinah florentine", "pellicuke plastique", "burts beea", "apple ipai".
+
+**Where it runs.** Warehouse prices (app + app.priceback.ca, `GET /api/me/warehouse-prices` and the public twin),
+Deals (`GET /api/deals`), the admin lookup (`GET /api/admin/prices/search`). Each answer says `closest: true`
+(additive: an older build lists the rows like any answer, with no line above them). The usage log records such a
+search as **0 results**, so the no-result count still measures what the exact search misses.
+
+**The switch.** Admin web desk → Prices: *Typo fallback for shoppers: On/Off* (`GET/POST /api/admin/search/settings`,
+live, no redeploy; turning it clears the cached warehouse price lists). While it is off, *Typo preview* tries it on the
+desk only (`closest=1`, admin route only).
+
+**Production.** 0081 (`pg_trgm` in schema `extensions`, the trigram index) applied by hand on prod 2026-12-05 with its
+ledger row (`f87244d7bcda`), before the code.
+
+Tests: `backend/tests/productSearchSql.test.js` (the SQL, the thresholds, the switch off by default, Deals' ids),
+`adminPriceLookupDb.test.js` (off → nothing, preview, on, exact never marked closest),
+`warehousePricesRoute.test.js`, `__tests__/warehousePricesBrowse.test.js`.
 
 ## Tests
 
