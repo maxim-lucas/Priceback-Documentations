@@ -362,3 +362,38 @@ build reads the new table or column.
 2. **Order:** Quebec, then Ontario, then every other province by the number of shoppers who chose it (`priceback.users.province_id`, measured 2026-11-19: AB 6, NB 5, BC 4, SK 2, MB 1; NS, NL and PE have none and go last).
 3. **One disabled source per province**, `sameday_costco_fill_<qc|on|ab|nb|bc|sk|mb|ns|nl|pe>` (`mode: prices`, `readsFrom: sameday_costco_catalog`, `priceProvinces: [<code>]`, `timeoutMinutes: 600`), created 2026-11-19. A province is always read whole (the province price is the most common warehouse price).
 4. **Watch lightly:** read the run row (`priceback.catalog_runs`) every 20-30 minutes, never a long-lived local watcher (the machine ran out of memory once and the watcher was killed; the run itself lives on Railway).
+
+## The costco.ca discover pass: every product page, not only those whose photo names the item (2026-12-06)
+
+> Maxim: *"i need all the missing items across canada to be in our catalogue, the target is users come to the app and
+> lookup to any product and we have it"*.
+
+**The gap (measured 2026-12-06).** The weekly costco.ca run reads only the pages whose photo is named after the item
+number, at most 200 a week. costco.ca's sitemap held **14,734** product pages: **7,078 had never been opened** (their
+photo carries no item number) and the rest were mostly listings with no name. A live probe of 4 never-read pages gave 4
+real products, 3 of them absent from the catalogue (a TCL 65" TV, Eddie Bauer boots, a Flexsteel chest), each with its
+English and French names, its online price and its details. The catalogue then held 16,505 Costco products (15,897 with a
+price).
+
+**The pass** (`costcoWebCatalogSource.discoverPages`, `harvestCatalog.runDiscoverPass`, mode `discover`):
+1. Reads every page the weekly source never read (its page id is not among the source's verified `catalog_items`),
+   whatever its photo; then the listings whose item number was never named. A stable weekly order, at most
+   `config.maxProducts` pages a run, English then French (~2.3 s a page with the 750 ms pause).
+2. Every 50 pages are written **as the weekly source's own reading** (`readsFrom`): names EN + FR, photo, the page id
+   (so the page is never planned again), the website price (`website`, national), the details part. The same ingest as the
+   weekly run, without its floor (`partial`: a batch is small by design). Never a listing touched, never a delete.
+3. A night shard (`nightCatalog.isNightShard`): after the price shards, before the details passes. A stop, a wall or a
+   deploy keeps every batch written; the next run starts with what is still unread.
+
+**Sources** (data rows, disabled so only the night runner starts them): `costco_ca_discover`
+(readsFrom `costco_ca_catalog`) and `costco_business_centre_discover` (readsFrom `costco_business_centre_catalog`),
+`maxProducts` 4500, `timeoutMinutes` 300.
+
+**Cost.** The backlog (~8,900 costco.ca pages) is ~18,000 requests over two nights, then only the pages costco.ca adds
+(a few dozen a night). costco.ca only: it never competes with the Same-Day readers.
+
+**What it cannot reach.** A product sold only in the warehouse and on neither Same-Day nor costco.ca has no public page:
+it reaches the catalogue from a receipt, the flyer or a price tag.
+
+Tests: `backend/tests/catalogDiscoverPass.test.js`.
+
