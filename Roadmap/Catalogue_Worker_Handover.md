@@ -284,3 +284,37 @@ it does. Built in Priceback `feat/catalog-orchestrator`; the runbook is `Operati
 - **Tonight (12-05 → 06):** runs 180–182 (ON, QC, AB) were stopped at 00:31 by the worker redeploy of Priceback #868's
   merge (and #869 at 00:34); every reading was saved, the 01:00 start goes on. Two Railway changes are proposed in the
   runbook: the cron through the morning (`0 3-15 * * *`) and narrower watch paths.
+
+## The night of 2026-12-05 → 06: results (the last night on the old code)
+
+Read on prod on 2026-12-06 at 08:38 Toronto. The orchestrator (Priceback #872) was not live yet: this night ran the
+previous code (three workers, one session each).
+
+| Run | Shard | Status | Toronto | Minutes | Requests |
+|---|---|---|---|---|---|
+| 180–182 | Ontario, Québec, Alberta prices & stock | partial (stopped by the 00:31 redeploy, every reading saved) | 23:00 → 00:31 | 91 each | 4,046 · 4,031 · 4,015 |
+| 186 | costco.ca catalogue (weekly) | success | 00:45 → 00:50 | 5 | 404 |
+| 187 | costcobusinesscentre.ca catalogue (weekly) | success | 00:50 → 00:51 | 1 | 94 |
+| 188 | Ontario prices & stock | success | 00:51 → 06:19 | 328 | 14,525 |
+| 189 | Alberta prices & stock | success | 00:51 → 03:21 | 151 | 6,903 |
+| 190 | Québec prices & stock | success | 00:51 → 03:52 | 181 | 7,992 |
+| 191 | British Columbia prices & stock | success | 03:21 → 05:15 | 113 | 5,088 |
+| 192 | Business Centre prices & stock | success | 03:52 → 04:51 | 59 | 2,743 |
+| 193–198 | Manitoba, Saskatchewan, New Brunswick, Nova Scotia, Newfoundland, PEI | success | 04:51 → 05:56 | 8–25 | 1,093 · 1,093 · 1,093 · 730 · 368 · 5 |
+| 199 | costco.ca new products (discover, first night) | success | 05:48 → 07:25 | 96 | 9,003 |
+| 200 | costcobusinesscentre.ca new products (discover, first night) | success | 05:56 → 07:27 | 92 | 9,002 |
+| 201 | costco.ca product details | success | 06:19 → 06:51 | 32 | 3,000 |
+| 183–185 | Same-Day catalogue, departments, Business Centre catalogue (weekly, Sunday) | **failed**: abandoned at 07:35, "still 'running' past the timeout (process restarted?)" | 00:35 / 00:40 → 07:35 | 414–420 | none recorded |
+
+- **Every province was read.** 118 of the 119 warehouse rows got stock readings between 23:00 and 07:30 (980,038
+  readings). The one left is a row with code 156 and the name "E", last read 2026-11-18: a stray row, to check.
+- **Ontario is still the long pole:** 5 h 28 on one session (00:51 → 06:19), as measured before. The orchestrator's three
+  lanes are what should bring it to about 1 h 50.
+- **Same-Day fill requests this night:** about 53,700 (41,633 after the restart + 12,092 before the cut).
+- **The weekly Same-Day reads did not happen this week.** The API's 00:35 tick started runs 183–185. The 00:34 merge (#869)
+  redeployed the API, and those runs never wrote a row again. They were abandoned at their 7 h timeout. The weekly
+  Same-Day catalogue, departments and Business Centre catalogue are due again next Sunday, unless run by hand
+  (`CATALOG_WORKER_RUN_NOW`).
+- **The 08:05 savings run** (savings_source_runs 386) ended at 08:42: success, 19 new savings, 3,997 prices.
+- Priceback #872 (the orchestrator) and Priceback-Documentations #370 (its runbook) were merged after it, on 2026-12-06 in
+  the morning. The first night on the orchestrator is 2026-12-06 → 07.
