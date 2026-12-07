@@ -49,7 +49,13 @@ One definition: `backend/lib/priceDropTier.js` → `dropTier`.
 Untrusted sources: a shopper's receipt, a shopper's price-tag scan nobody verified, a website or social post
 (yepsavings, the admin's social import).
 
-- Each is **one vote** of the N (`PRICE_VERIFY_MIN_USERS`, never below 2). A post votes once per post.
+- Each is **one vote** of the N (`PRICE_VERIFY_MIN_USERS`, never below 2).
+- **One website is one source (Maxim, 2026-12-07):** *"a website source is considered only 1 source (2 different
+  websites = 2 sources)"*. Every page, warehouse and day of a website is one vote: the URL's host without `www.`
+  (`yepsavings.com`, `cocoeast.ca`; a Facebook group relayed on yepsavings is `yepsavings.com`). On a social network
+  (Instagram, Facebook, TikTok, YouTube, X, Reddit, Threads) the account that posted is the source. One definition:
+  `priceDropRepo.postSource`, read through `VOTES_JOIN`. Until 2026-12-07 a post voted once per page and per
+  warehouse, so one yepsavings row listing three warehouses reached N = 3 alone.
 - N reached: the price is verified, and its drops go to the Price-drop queue, badge `RULE OF N REACHED · SEEN BY n`.
 - Fewer than N: the price is a card on **Potential price drops**. Nothing is staged, charged or pushed.
 - A `.97` price is never verified by votes (warehouse clearance, unchanged).
