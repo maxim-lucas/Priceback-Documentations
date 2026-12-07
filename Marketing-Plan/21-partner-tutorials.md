@@ -87,7 +87,9 @@ payable; less carries over. Registered for GST/HST? Add your number. You handle 
 **1. The one thing that makes you earn: your code**
 Your audience must **type your code when they create their PriceBack account**. The link alone doesn't count.
 In every post: say the code out loud, write it on screen and in the caption, and pin it in the first comment.
-"Enter **MEL** when you create your account."
+"Enter **MEL** when you create your account." Your followers get **15 bonus credits** (worth $1 in price drops) when
+they do: tell them, it's their reason to type it.
+Optional, and it helps: put your link and your code in your bio, and in your posts, reels and stories.
 
 **2. Always disclose**
 Start every caption and say early in the video that it's a paid partnership: **#ad** (English), **#pub** or
@@ -187,7 +189,9 @@ sont à votre charge.
 **1. Ce qui vous fait gagner : votre code**
 Votre communauté doit **taper votre code à la création de son compte PriceBack**. Le lien seul ne compte pas. Dans
 chaque publication : dites le code à voix haute, écrivez-le à l'écran et dans la légende, et épinglez-le en premier
-commentaire. « Entrez **MEL** quand vous créez votre compte. »
+commentaire. « Entrez **MEL** quand vous créez votre compte. » Vos abonnés reçoivent **15 crédits en prime**
+(l'équivalent de 1 $ en baisses de prix) quand ils le font : dites-le, c'est leur raison de le taper.
+Facultatif, mais utile : mettez votre lien et votre code dans votre bio, et dans vos publications, reels et stories.
 
 **2. Toujours l'indiquer**
 Commencez chaque légende, et dites tôt dans la vidéo, que c'est un partenariat rémunéré : **#pub** ou

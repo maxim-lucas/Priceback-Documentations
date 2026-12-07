@@ -41,14 +41,31 @@ difference, but almost nobody asks for it, because nobody watches the prices aft
 PriceBack does. Shoppers scan a receipt, PriceBack watches every item, and tells them when a price drops, with
 everything they need to claim it.
 
-- **2 in 3** shoppers who scan get a price drop, **3 in 4** of those who scan regularly
-- An item that drops comes back about **20 % cheaper**
-- On a Costco receipt where a price drops, about **3 %** of the whole receipt comes back, **nearly 5 %** on a
-  smaller grocery run
-- **No cap.** It adds to Costco's Executive reward (2 %, capped at $1,250 a year), it doesn't replace it
+- **3 in 4** people who scan their receipts get a price drop
+- On small grocery receipts alone, close to **$30–40** in price drops a month
+- **No cap:** an item can come back **up to 50 % cheaper**, a whole Costco receipt **up to 29 %**
+- It adds to Costco's Executive reward (2 %, capped at $1,250 a year), it doesn't replace it
+
+**Real results from PriceBack shoppers**
+
+| What | Paid | Price after | Back |
+|---|---|---|---|
+| Samsung 85" TV, Best Buy | $3,699.99 | $2,848.97 | **$851.02** |
+| Ninja Flip, Costco | $99.97 | $49.97 | **$50.00** (50 %) |
+| Ninja kitchen system, Costco | $199.99 | $149.99 | **$50.00** |
+| PlayStation 5 bundle, Costco | $839.99 | $789.99 | **$50.00** |
+| Picture frame set, Costco | $179.99 | $139.99 | **$40.00** |
+| Beef tenderloin, Costco | $204.60 | $169.60 | **$35.00** |
+
+| Shopper | Paid PriceBack | Claimed so far | Return |
+|---|---|---|---|
+| Quebec, monthly plan | $4.99 | $58.50 | **11.7×** |
+| Ontario, monthly plan | $9.98 | $60.50 | **6×** |
+| Ontario, monthly plan | $9.98 | $35.50 | **3.6×** |
 
 <small>PriceBack figures: our shoppers' Costco receipts whose price-adjustment window has ended, December 2026.
-Costco Executive terms: costco.ca. Results vary with what you buy and when.</small>
+Costco Executive terms: costco.ca. Results vary with what you buy and when. Examples: real claims and purchases by
+PriceBack shoppers, shown without their names.</small>
 
 ### What your audience gets
 
@@ -76,8 +93,8 @@ Made in Canada 🇨🇦, in English and French. Costco and Best Buy today, Home 
 | **Commitment** | None. No minimum number of posts, no exclusivity, leave any time |
 | **Fee** | None, in either direction. You never pay anything, and the program pays on results |
 
-`{{RATE_LINE}}` — Maxim's choice: "Up to $5 on every paid sale your link brings" (if the rate is public) or "A
-fixed amount on every paid sale your link brings, set for your profile" (if not).
+`{{RATE_LINE}}` — set by Maxim from `Marketing-Plan/22-partner-commission-model.md` (a share of each sale, founding
+partners at the maximum).
 
 ### How it works
 
@@ -85,7 +102,9 @@ fixed amount on every paid sale your link brings, set for your profile" (if not)
    PriceBack Unlimited for a year.
 2. **Say yes.** We send your link, your code for your audience, and the invite to your partner portal.
 3. **Accept the terms** in the portal, and add your Interac details.
-4. **Post** about PriceBack the way you like, labelled #ad, with your link.
+4. **Post** about PriceBack the way you like, labelled #ad, with your link **and your code**. Your followers get
+   **15 bonus credits** (worth $1 in price drops) when they enter it at sign-up. Tip (optional): put your link and code in your bio, posts,
+   reels and stories.
 5. **Get paid** every month for the paid sales your link brought.
 
 Step-by-step tutorials, with what to say and what not to say: **[Partner guide] (→ /partners/guide)**
@@ -133,16 +152,31 @@ surveille les prix après la caisse.
 PriceBack, oui. On numérise un reçu, PriceBack surveille chaque article et avise quand un prix baisse, avec tout ce
 qu'il faut pour le réclamer.
 
-- **2 personnes sur 3** qui numérisent leurs reçus obtiennent une baisse de prix, **3 sur 4** parmi celles qui le
-  font régulièrement
-- Un article qui baisse revient environ **20 % moins cher**
-- Sur un reçu Costco où un prix baisse, environ **3 %** du reçu entier est remis, **près de 5 %** sur une plus
-  petite épicerie
-- **Sans plafond.** Ça s'ajoute à la récompense Costco Exécutif (2 %, plafonnée à 1 250 $ par année), sans la
-  remplacer
+- **3 personnes sur 4** qui numérisent leurs reçus obtiennent une baisse de prix
+- Rien qu'avec de petits reçus d'épicerie, près de **30 à 40 $** de baisses de prix par mois
+- **Sans plafond :** un article peut revenir **jusqu'à 50 % moins cher**, un reçu Costco entier **jusqu'à 29 %**
+- Ça s'ajoute à la récompense Costco Exécutif (2 %, plafonnée à 1 250 $ par année), sans la remplacer
+
+**De vrais résultats d'utilisateurs de PriceBack**
+
+| Quoi | Payé | Prix ensuite | Remis |
+|---|---|---|---|
+| Téléviseur Samsung 85 po, Best Buy | 3 699,99 $ | 2 848,97 $ | **851,02 $** |
+| Ninja Flip, Costco | 99,97 $ | 49,97 $ | **50,00 $** (50 %) |
+| Système de cuisine Ninja, Costco | 199,99 $ | 149,99 $ | **50,00 $** |
+| Ensemble PlayStation 5, Costco | 839,99 $ | 789,99 $ | **50,00 $** |
+| Ensemble de cadres, Costco | 179,99 $ | 139,99 $ | **40,00 $** |
+| Filet de bœuf, Costco | 204,60 $ | 169,60 $ | **35,00 $** |
+
+| Utilisateur | Payé à PriceBack | Réclamé jusqu'ici | Rendement |
+|---|---|---|---|
+| Québec, forfait mensuel | 4,99 $ | 58,50 $ | **11,7×** |
+| Ontario, forfait mensuel | 9,98 $ | 60,50 $ | **6×** |
+| Ontario, forfait mensuel | 9,98 $ | 35,50 $ | **3,6×** |
 
 <small>Chiffres PriceBack : reçus Costco de nos utilisateurs dont la période d'ajustement est terminée, décembre
-2026. Conditions Costco Exécutif : costco.ca. Les résultats varient selon les achats et le moment.</small>
+2026. Conditions Costco Exécutif : costco.ca. Les résultats varient selon les achats et le moment. Exemples : de vraies
+réclamations et de vrais achats d'utilisateurs de PriceBack, sans leur nom.</small>
 
 ### Ce que votre communauté obtient
 
@@ -171,8 +205,7 @@ Fait au Canada 🇨🇦, en français et en anglais. Costco et Best Buy aujourd'
 | **Engagement** | Aucun. Pas de minimum de publications, pas d'exclusivité, vous partez quand vous voulez |
 | **Frais** | Aucuns, dans un sens comme dans l'autre. Vous ne payez jamais rien, et le programme paie aux résultats |
 
-`{{RATE_LINE_FR}}` : « Jusqu'à 5 $ par vente payée apportée par votre lien » ou « Un montant fixe par vente payée
-apportée par votre lien, établi selon votre profil ».
+`{{RATE_LINE_FR}}` : établi par Maxim à partir de `Marketing-Plan/22-partner-commission-model.md`.
 
 ### Comment ça marche
 
@@ -180,7 +213,9 @@ apportée par votre lien, établi selon votre profil ».
    compte : PriceBack Illimité pendant un an.
 2. **Dites oui.** Nous vous envoyons votre lien, votre code pour votre communauté et l'invitation à votre portail.
 3. **Acceptez les conditions** dans le portail et ajoutez vos coordonnées Interac.
-4. **Publiez** sur PriceBack à votre façon, identifié #pub, avec votre lien.
+4. **Publiez** sur PriceBack à votre façon, identifié #pub, avec votre lien **et votre code**. Vos abonnés reçoivent
+   **15 crédits en prime** (l'équivalent de 1 $ en baisses de prix) en l'entrant à l'inscription. Astuce (facultatif) : mettez votre lien et votre code dans
+   votre bio, vos publications, vos reels et vos stories.
 5. **Recevez votre paiement** chaque mois pour les ventes payées apportées par votre lien.
 
 Les tutoriels étape par étape, avec quoi dire et ne pas dire : **[Guide du partenaire] (→ /partenaires/guide)**

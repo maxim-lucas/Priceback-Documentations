@@ -81,6 +81,50 @@ that measurement, it can come back with its group named ("our annual subscribers
 line = max(claimed_savings, (paid unit price − lowest notified price) × units); summed per receipt and
 per shopper-month; receipts with a deleted_at excluded. Scripts kept out of the repo; rerun before quoting.
 
+**Maxim's decision (2026-12-07, after this review):** the first two claims stay as in v3 ("3 in 4", "$30–40 a
+month"); the measurements above stay here for the record. The third is kept, opened with "up to".
+
+## Real examples (production, 2026-12-07)
+
+Left out with the admin dashboard's rule (`lib/dashboardExclusions`: family and friends by postal code and by list,
+partners' own accounts); **admins kept** (Maxim). 23 accounts left out. Shown without names; an example is quoted
+only with the store, the item and the amounts.
+
+**Highest by percentage, one item**
+
+| Store | Item | Paid | Price after | Back | % |
+|---|---|---|---|---|---|
+| Costco | Ninja Flip | $99.97 | $49.97 | $50.00 claimed | **50 %** |
+| Best Buy | Samsung 85" TV | $3,699.99 | $2,848.97 | $851.02 claimed | 23 % |
+
+A whole Costco receipt: **up to 29 %** came back (3.2 % on average over 248 receipts with a drop, 4.8 % under $150).
+Per dropped item: 20.3 % on average (481 lines).
+
+**Highest by amount, one item**
+
+| Store | Item | Paid | Price after | Claimed |
+|---|---|---|---|---|
+| Best Buy | Samsung 85" TV | $3,699.99 | $2,848.97 | **$851.02** |
+| Costco | Ninja kitchen system | $199.99 | $149.99 | $50.00 |
+| Costco | PS5 digital bundle | $839.99 | $789.99 | $50.00 |
+| Costco | Ninja Flip | $99.97 | $49.97 | $50.00 |
+| Costco | Picture frame set | $179.99 | $139.99 | $40.00 |
+| Costco | Beef tenderloin | $204.60 | $169.60 | $35.00 |
+
+**Best return on what the shopper paid PriceBack** (claimed ÷ paid; store purchases only, promotional plans excluded)
+
+| Shopper | Plan | Paid | Claimed | Return |
+|---|---|---|---|---|
+| QC | monthly | $4.99 | $58.50 | **11.7×** |
+| ON | monthly | $9.98 | $60.50 | 6.1× |
+| ON | monthly | $9.98 | $35.50 | 3.6× |
+| ON | monthly | $9.98 | $31.00 | 3.1× |
+| QC | monthly | $9.98 | $30.00 | 3.0× |
+
+Annual subscribers read lower (0.5–0.9×) only because their year has just started: $49.99 is paid on day one and
+the drops come over twelve months. Never quote an annual return before the year ends. The largest totals were
+claimed on trial credits alone ($53.00, $50.00, $34.00 with $0 paid); the $851 TV was claimed by an admin account.
+
 ## Grocery inflation and the Costco Executive comparison (for v4)
 
 - **Statistics Canada:** food purchased from stores is up **29.0 % in five years** (August 2021 →
