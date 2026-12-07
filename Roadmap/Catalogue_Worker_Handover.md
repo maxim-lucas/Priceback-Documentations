@@ -319,3 +319,18 @@ previous code (three workers, one session each).
 - **The 08:05 savings run** (savings_source_runs 386) ended at 08:42: success, 19 new savings, 3,997 prices.
 - Priceback #872 (the orchestrator) and Priceback-Documentations #370 (its runbook) were merged after it, on 2026-12-06 in
   the morning. The first night on the orchestrator is 2026-12-06 → 07.
+
+## The stale alert of 2026-12-06, and the settings Maxim approved (evening)
+
+- **The alert** (09:00, "Catalogue harvest: 1 source(s) stale"): `sameday_costco_departments`, last good run
+  2026-11-26T02:30Z. It was switched on again 12-04. Its first Sunday run (184) died with the API at 00:35, waited out the
+  timeout until 07:35, and was read again at 11:35 (205, success): after the stale check. **Fix:** Priceback #875. A
+  catalogue run beats a heartbeat every minute, a run with no beat for 15 minutes is a dead process's, and it is read again
+  at the next tick (`Operations/Catalogue_Harvest_Orchestrator.md`, "A dead run is seen within 15 minutes").
+- **Settings done** (Maxim: *"i approve all your waiting points if you think 6 is best do it"*):
+  - `CATALOG_NIGHT_WORKERS` 3 → 6 on production (20:27 Toronto).
+  - The worker's watch paths narrowed to what it loads (21 patterns).
+  - The worker cron was already `*/5 * * * *`, so the proposed `0 3-15` was not needed.
+  Details in the runbook's "Railway and production settings".
+- **The Business Centre** (Maxim: *"BC always means Business centers"*) now follows Ontario and Québec on up to 3 lanes
+  (Priceback #873).

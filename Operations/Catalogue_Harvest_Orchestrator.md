@@ -194,18 +194,38 @@ all; order: Ontario prices & stock → Québec prices & stock → …`, then one
 - **Same-Day answers 403/429:** the run stops and emails ("Same-Day refused a request"). Lower
   `CATALOG_SAMEDAY_REQUESTS_PER_MINUTE` (e.g. 150) before the next night; never retry into a wall.
 
-## Railway settings to change (Maxim; not done from a session)
+## Railway and production settings (done 2026-12-06 ~20:30 Toronto, approved by Maxim)
 
-1. **Worker cron `0 3-11 * * *` → `0 3-15 * * *` (UTC).** Today a deploy after 06:00 (merges are done after 07:00) ends the
-   morning run and nothing starts it again until 22:00. Hourly starts until 10:00/11:00 Toronto let the morning go on
-   after a deploy (stalest warehouses first). A start that finds the lock held or nothing due exits in seconds.
-2. **Watch paths of `priceback-catalog-worker`:** `/backend/**` redeploys the worker on every backend merge, which is what cut
-   tonight's run twice (#868 at 00:30, #869 at 00:34). Narrow to the files the worker runs (`/backend/workers/**`,
-   `/backend/jobs/**`, `/backend/services/catalog/**`, `/backend/services/savings/**`, `/backend/repos/**`, `/backend/lib/**`,
-   `/backend/config/**`, `/backend/db/**`, `/backend/shared/**`, `/backend/package*.json`). A search or a screen change
-   then never touches the night.
-3. **Never merge a backend PR between 23:00 and 07:00 Toronto** (the standing rule): each merge costs up to an hour of
+Maxim, 2026-12-06: *"i approve all your waiting points if you think 6 is best do it"*.
+
+1. **`CATALOG_NIGHT_WORKERS` 3 → 6 on production** (app_config, written once via `railway run` and the backend's own DB
+   client, only if it still held 3). Why 6: the request pacer caps every session together at 240/min, and 6 sessions at
+   ~44/min each (~264/min) reach that cap. More sessions add no requests; fewer leave the budget unused. 6 Same-Day sessions
+   at once (3 night fills + 3 weekly reads) ran without a refusal on 12-06.
+2. **Worker cron: already `*/5 * * * *`, left as is.** The proposed `0 3-11` → `0 3-15` was meant to restart the morning
+   after a deploy. The cron had already been changed to every 5 minutes, which covers that. A start outside both windows
+   logs `outside_window` and exits; a start while the previous run still runs is skipped by Railway.
+3. **Watch paths of `priceback-catalog-worker`, set through Railway's API** (was `/backend/**`). The list is what the
+   worker loads: a static walk of every `require` from `workers/catalog.js` (102 files), plus the files it reads (the
+   Supabase CA in `certs/`, the email logo in `assets/`):
+   `/backend/workers/**`, `/backend/jobs/**`, `/backend/lib/**`, `/backend/repos/**`, `/backend/services/catalog/**`,
+   `/backend/services/savings/**`, `/backend/shared/**`, `/backend/config/**`, `/backend/db/**`, `/backend/data/**`,
+   `/backend/storage/**`, `/backend/certs/**`, `/backend/assets/**`, `/backend/scripts/runLock.js`,
+   `/backend/partnerCode.js`, `/backend/partnerEarnings.js`, `/backend/referral.js`, `/backend/warehousePricing.js`,
+   `/backend/package.json`, `/backend/package-lock.json`, `/backend/railway.json`.
+   A change to `server.js`, routes, middleware, other services or tests no longer redeploys the worker. **A new folder the
+   worker starts to load must be added here**, or the worker keeps running the old code until the next watched change.
+   The API service (`Priceback`) keeps no watch paths: it deploys on every change.
+4. **Never merge a backend PR between 23:00 and 07:00 Toronto** (the standing rule): each merge costs up to an hour of
    reading.
+
+## A dead run is seen within 15 minutes (Priceback #875, 2026-12-06)
+
+A catalogue run beats `details.progress.heartbeatAt` every minute (`harvestCatalog.startHeartbeat`, `repo.touchRun`).
+`openRunVerdict` treats a run with no beat for 15 minutes (`HEARTBEAT_STALE_MS`, shared with the savings harvest) as a dead
+process's run and closes it as abandoned. `isRetryDue` reads it again at the next tick (`PROCESS_DIED`), without the
+2-hour wait meant for a site that failed. Why: on 12-06 the weekly departments read died with the API at 00:35. Its row
+stayed `running` until 07:35, and the 09:00 stale alert ("since 2026-11-26") went out before the 11:35 retry.
 
 ## Tests
 
