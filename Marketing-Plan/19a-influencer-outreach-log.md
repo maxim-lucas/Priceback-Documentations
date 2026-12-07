@@ -19,6 +19,8 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 | 2026-12-06 | @melauquebec | TikTok · 13.7k | FR | mel_auquebec@outlook.com | TikTok bio ("Collab?") | Sent, no reply | 2026-12-10 |
 | 2026-12-06 | @lets_try_it_mama | TikTok · 20.4k | FR | lets_try_it_mama@hotmail.com | TikTok bio ("Collab") | Sent, no reply | 2026-12-10 |
 | 2026-12-06 | @majorieguilbault (Majorie Guilbault) | TikTok · 22.2k | FR | majoguilbault@outlook.com | TikTok bio | Sent, no reply | 2026-12-10 |
+| 2026-12-06 | @marielaurenceproulx (Marie-Laurence Proulx) | TikTok · 6.5k | FR | proulxmarielaurence@gmail.com | TikTok bio | Sent, no reply | 2026-12-10 |
+| 2026-12-06 | @tryciacoiffeusestyliste (Trycia) | TikTok · 12.3k | FR | aliastrycia@gmail.com | TikTok bio ("Collab") | Sent, no reply | 2026-12-10 |
 
 Wave 2 (10k–25k, approved by Maxim 2026-12-06) went out as v3.1 (made in Canada, $30–40 a month, active partner).
 
@@ -56,7 +58,7 @@ Maxim approves that channel and the short text.
 | cdndealfinds | IG 3.3k | n/a | 2% | Canadian deals |
 | jedepenselocal | IG 19k / FB 15k | 327k | 5% | QC "buy local": fits made in Canada |
 
-From TikTok (#trouvaillescostco, #costcoquebec), with a published email:
+From TikTok (#trouvaillescostco, #costcoquebec), with a published email (both emailed 2026-12-06, see Sent):
 
 | Creator | Followers | Email (published) | Note |
 |---|---|---|---|
