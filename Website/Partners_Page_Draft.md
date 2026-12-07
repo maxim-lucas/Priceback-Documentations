@@ -11,7 +11,7 @@ answers them once, publicly, and every email and reply links to it.
 
 Rules it follows: the figures are the ones measured in 19b (rerun before publishing, and change the page the day one
 stops being true); the competitor is never named; Costco is named only as a fact about its own program; the rate
-line follows Maxim's decision (`{{RATE_LINE}}` below); the terms themselves are the portal's
+line is Maxim's decision (6 % founding, 4 % later, 2026-12-07); the terms themselves are the portal's
 (`Marketing-Plan/20-partner-terms.md`), linked, never copied with different words.
 
 SEO: `<title>` "PriceBack Partner Program for Canadian creators" / "Programme partenaire PriceBack pour créateurs
@@ -84,17 +84,14 @@ Made in Canada 🇨🇦, in English and French. Costco and Best Buy today, Home 
 
 | | |
 |---|---|
-| **Your earnings** | {{RATE_LINE}} |
-| **How long** | On your sign-ups' purchases for as long as you're a partner, and on their renewals for 12 months |
+| **Your earnings** | **6 %** of every purchase your followers make, renewals included (founding partners); 4 % for partners who join later |
+| **How long** | On your sign-ups' purchases and renewals, for as long as you're a partner |
 | **Payment** | Monthly, by Interac e-Transfer, from $25 owed (smaller amounts carry over) |
 | **Tracking** | Your partner portal shows your sign-ups, sales, earnings and payments live, as totals |
-| **Your own plan** | PriceBack Unlimited Annual on your account, for as long as you're an active partner |
+| **Your own plan** | Founding partners: PriceBack Unlimited Annual while active. Later partners: one month of Unlimited |
 | **Founding partners** | Better terms for the first creators who join, written in your invite |
 | **Commitment** | None. No minimum number of posts, no exclusivity, leave any time |
 | **Fee** | None, in either direction. You never pay anything, and the program pays on results |
-
-`{{RATE_LINE}}` — set by Maxim from `Marketing-Plan/22-partner-commission-model.md` (a share of each sale, founding
-partners at the maximum).
 
 ### How it works
 
@@ -196,16 +193,14 @@ Fait au Canada 🇨🇦, en français et en anglais. Costco et Best Buy aujourd'
 
 | | |
 |---|---|
-| **Vos gains** | {{RATE_LINE_FR}} |
-| **Pendant combien de temps** | Sur les achats de vos inscrits tant que vous êtes partenaire, et sur leurs renouvellements pendant 12 mois |
+| **Vos gains** | **6 %** de chaque achat de vos abonnés, renouvellements compris (partenaires fondateurs); 4 % pour les partenaires qui se joignent plus tard |
+| **Pendant combien de temps** | Sur les achats et les renouvellements de vos inscrits, tant que vous êtes partenaire |
 | **Paiement** | Chaque mois, par virement Interac, dès 25 $ dus (un montant plus petit est reporté) |
 | **Suivi** | Votre portail partenaire affiche en direct vos inscriptions, ventes, gains et paiements, en totaux |
-| **Votre forfait** | PriceBack Illimité annuel sur votre compte, tant que vous êtes un partenaire actif |
+| **Votre forfait** | Partenaires fondateurs : PriceBack Illimité annuel tant qu'ils sont actifs. Partenaires suivants : un mois d'Illimité |
 | **Partenaires fondateurs** | De meilleures conditions pour les premiers créateurs, écrites dans votre invitation |
 | **Engagement** | Aucun. Pas de minimum de publications, pas d'exclusivité, vous partez quand vous voulez |
 | **Frais** | Aucuns, dans un sens comme dans l'autre. Vous ne payez jamais rien, et le programme paie aux résultats |
-
-`{{RATE_LINE_FR}}` : établi par Maxim à partir de `Marketing-Plan/22-partner-commission-model.md`.
 
 ### Comment ça marche
 
@@ -246,7 +241,7 @@ Contact : **marketing@priceback.ca**
 ## To check before publishing
 
 - [ ] Rerun the 19b queries; update the four figures and the "December 2026" date
-- [ ] Maxim's choice for `{{RATE_LINE}}`
+- [ ] Partner Terms §2 updated to "renewals for as long as the partnership lasts" before the page goes live
 - [ ] partners.priceback.ca/terms answers 200 (the portal's terms page)
 - [ ] The guide pages are published with it
 - [ ] Footer link added on index / index-fr, sitemap entries, hreflang pair

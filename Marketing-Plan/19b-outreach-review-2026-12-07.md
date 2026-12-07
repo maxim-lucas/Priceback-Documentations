@@ -43,9 +43,9 @@ replied yet (their follow-up is due 12-10).
    steps to use it. See "The test code" below.
 3. **Two of four replies asked for money upfront** (Trycia, Vithusha & Vinoshan). Both describe
    themselves as **UGC** creators (Trycia teaches UGC as a side income; Vithusha's profile says "UGC").
-   UGC creators sell content by the piece; an affiliate deal is not their model. **Fix:** skip profiles
-   that sell UGC in their bio, prefer deals / Costco / budget creators who earn from their audience, and
-   apply the fee rule below.
+   UGC creators sell content by the piece; an affiliate deal is not their model. **Fix (Maxim, 2026-12-07):**
+   UGC creators are **never skipped**: they get a different proposal that asks their rates and their average
+   reach (19, "v4 · UGC creators"), and Maxim decides go or no go on the answer.
 4. **A rule was broken:** @mel.ferland (1.6k) was emailed although under 3k is skipped. No follow-up to her.
 5. **A bounce from a typo in a bio** (aa.chevierr@gmail.com for Andrée-Ann Chevrier). **Fix:** before
    sending, compare the address to the name and handle; when it looks misspelled, contact by DM instead.
