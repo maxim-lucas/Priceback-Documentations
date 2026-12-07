@@ -395,5 +395,19 @@ price).
 **What it cannot reach.** A product sold only in the warehouse and on neither Same-Day nor costco.ca has no public page:
 it reaches the catalogue from a receipt, the flyer or a price tag.
 
+**The first night (2026-12-06, runs 199 and 200).** costco.ca: 4,404 pages read of 4,500 planned, **3,942 new products**,
+4,393 online prices, 14 pages gone, 82 with no item number; 7,062 pages were still unread before it (about 2,660 after).
+costcobusinesscentre.ca: 4,490 pages read, **1,071 new products**, **0 prices**. The Costco catalogue went from 16,505 to
+21,650 products. A search lists the costco.ca-only products once `SEARCH_ONLINE_PRICES` is on
+(`Product_Search_Rules.md` §8).
+
+**costcobusinesscentre.ca publishes no price in its pages.** The JSON-LD offer carries `priceCurrency` and `availability`
+and no `price`; the page loads the price in the browser from Costco's display-price service
+(`gdx-api.costco.com/catalog/product/dispprice-api/v3/display-price-lite`, a Business Centre warehouse number and the
+client identifiers printed in the page). Not read by the harvest: whether to read it is Maxim's decision (open, 2026-12-06).
+Business Centre prices come from Same-Day Business Centre (6,100 items, read whole each week, province prices for all five
+provinces with a Business Centre). Of the 4,891 products the Business Centre site lists, 3,569 have a Business Centre
+price; 1,159 have no price at all and 163 only a Costco warehouse price (never shown on a Business Centre list).
+
 Tests: `backend/tests/catalogDiscoverPass.test.js`.
 
