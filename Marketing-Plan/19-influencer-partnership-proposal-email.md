@@ -74,8 +74,10 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
   `Website/Partners_Page_Draft.md`, `21-partner-tutorials.md`. v4 is not sent before both are live.
 - **The rate (Maxim, 2026-12-07):** not a fixed $3–5 per sale (a $4.99 month or a $3 pack can't carry it): a share
   of each sale, based on the annual plan, founding partners at the maximum, the others lower with one month of
-  Unlimited instead of a year. Brainstorm and numbers: `22-partner-commission-model.md`. The email says
-  `{{rate_line}}` until it is set.
+  Unlimited instead of a year. Decided the same day: the partner picks **6 % of every purchase for as long as the
+  partnership lasts** (4 % standard) **or a higher share of the first year only** (rate open); store fees always counted
+  at 30 %; open to negotiation. `22-partner-commission-model.md`. The email says `{{rate_line}}` until the first-year
+  rate is set.
 
 ## The test code (v4)
 
