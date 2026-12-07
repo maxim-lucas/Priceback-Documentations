@@ -1,7 +1,10 @@
 # 19 · Influencer affiliate proposal (email), Canada
 
-Status (2026-12-06): **v3.1, approved by Maxim, sending** (v3.1: "3 in 4" without "nearly", the $30–40 a month proof, made in Canada,
-"active partner"; the first 7 went out as v3). Sent from **marketing@priceback.ca** (a Zoho alias of the
+Status (2026-12-07): **v4 drafted for Maxim's review; v3.1 stays the version in use until he approves v4.**
+v4 (below the internal context) follows the review of the first 16 emails, `19b-outreach-review-2026-12-07.md`: a
+personal test code in the email, links to the public partner page and the tutorials, the grocery-inflation and
+Costco Executive paragraph, and the proof points corrected to what production shows. v3.1 (2026-12-06: "3 in 4"
+without "nearly", the $30–40 a month proof, made in Canada, "active partner"; the first 7 went out as v3). Sent from **marketing@priceback.ca** (a Zoho alias of the
 support mailbox, created 2026-12-06), one personalized email per creator, to a business email the creator published
 themselves (Instagram bio / contact button, TikTok bio, Facebook page "About", YouTube "About", or their own website).
 Send log: `19a-influencer-outreach-log.md`.
@@ -42,6 +45,44 @@ Decided by Maxim, 2026-12-06:
   the contrast is ours to show, not theirs to be accused of.
 - **Stores:** Costco and Best Buy live; **Home Depot and RONA+ next** (OK to name); a clothing store later (never name it).
 
+Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
+
+- **Money upfront:** a creator under **5k followers** who asks for a fee gets a short, polite no (the results deal
+  stays open). **5k and over:** pros and cons studied case by case, Maxim decides. The first email never offers a fee.
+  Every creator who said yes so far, with bigger audiences, accepted results-only.
+- **Proof points, corrected to production (2026-12-07):** **2 in 3** shoppers who scan get a price drop (66 %, 95 of
+  145), **3 in 4** of those who scan 4+ receipts (74 %); an item that drops comes back **about 20 % cheaper** (21 % on
+  322 claimed lines); on a Costco receipt that gets a drop, **about 3 %** of the whole receipt comes back (3.2 %),
+  **nearly 5 %** on receipts under $150 (4.8 %). "$30–40 a month" is **not** supported (shoppers with a drop that month:
+  $12.31 average) and is dropped from v4 unless Maxim has the measurement behind it. Rerun before quoting again.
+- **Grocery inflation (Statistics Canada):** food from stores **+29.0 % in five years** (August 2021 → August 2026,
+  the one quoted), +33.0 % since September 2020 (six years), still +2.0 % a year (October 2026).
+- **Costco Executive (Canada):** $130 a year, 2 % on pre-tax purchases, **capped at $1,250 a year**, a voucher, not
+  cash. PriceBack **adds** to it with no cap; never "PriceBack beats Executive" (the 2 % is on every purchase, our 3 %
+  on receipts that got a drop).
+- **The test code:** every email carries a personal code, so the creator can try Unlimited before answering (every
+  reply so far asked to test first). See "The test code" below.
+- **Partner page and tutorials:** `priceback.ca/partners` (`/partenaires` in French) carries the terms everyone
+  asked for (rate range, payment, duration, contract); `priceback.ca/partners/guide` the tutorials. Drafts:
+  `Website/Partners_Page_Draft.md`, `21-partner-tutorials.md`. v4 is not sent before both are live.
+- **The rate in the email (Maxim to decide):** v4 says "**up to $5 per paid sale**", because all four replies asked
+  for the rate first. Without it, delete that clause; the partner page then says "set per partner".
+
+## The test code (v4)
+
+A partner code is a "friend or creator code" typed once, **while the account is created** (onboarding: "Got a code
+from a friend or a creator?"). The server refuses it after setup (`account_setup_complete`), and the app link
+(`priceback.ca/app`) does not carry a code into the app, so the email gives the code and the three steps.
+
+- **One code per creator, one use:** admin desk → Partners → a partner named "PriceBack test access" (no earnings),
+  code e.g. `TEST-MEL`, **Unlimited months 12**, **max uses 1**, expires 60 days after the email. A shared code would
+  end up in a post. Redeeming it grants Unlimited through RevenueCat (`partnerPlanGrant`), on every build.
+- **It is not the creator's earning code.** Their audience code / link is created when they say yes, under their own
+  partner, with the portal invite. A creator never earns on their own sign-up (terms §10).
+- **Already a PriceBack user?** The code can't be entered after setup: the email says "reply and I'll add it to your
+  account", and the admin grants it by hand.
+- Log the code sent in `creator_outreach.offer`.
+
 ## Targeting
 
 1. **Now: creators with 3k–10k followers, Quebec first (French), then Ontario (English)**, then the rest of Canada.
@@ -59,7 +100,129 @@ with a real personal line; 3–8 % of creators contacted become partners. Small 
 
 ---
 
-## Email 1, English
+## v4 · Email 1, English (draft, 2026-12-07)
+
+**Subject:** Paid partnership: PriceBack × {{handle}}
+
+Hi {{first_name}},
+
+{{personal_line}}. That's exactly why I'm writing.
+
+Grocery prices in Canada are up nearly 30 % in five years (+29 % since 2021, Statistics Canada). Your followers feel it
+every week, and when a price drops after they buy, most of them never get the difference back.
+
+I'm Maxim, founder of **PriceBack**, a fast-growing app made right here in Canada 🇨🇦 that gets it back for them. They
+scan their receipt, we watch the prices, and we tell them when one drops so they can claim it. **2 in 3 shoppers who
+scan get a price drop, and 3 in 4 of those who scan regularly.** An item that drops comes back about 20 % cheaper, and
+there is no cap. It even adds to Costco's Executive reward (2 %, capped at $1,250 a year): on a Costco receipt where a
+price drops, about 3 % of the whole receipt comes back, nearly 5 % on a smaller grocery run.
+
+**Try it first, it's on us.** Your personal code **{{test_code}}** gives you PriceBack Unlimited for a year:
+
+1. Download the app: https://priceback.ca/app
+2. Sign in, and when you create your account, enter the code under "Got a code from a friend or a creator?"
+3. Scan a recent Costco receipt. We watch its prices for 30 days.
+
+The 3-minute guide: https://priceback.ca/partners/guide (Already using PriceBack? Reply and I'll add it to your
+account.)
+
+**The partnership:** like an affiliate link, but for an app that puts money back in your audience's pocket. You share
+your link and earn **up to $5 on every paid sale** it brings, month after month, for as long as you're a partner. No
+cap, no minimum, no exclusivity. Paid monthly by Interac, tracked live in your partner portal. The first creators get
+**founding-partner terms**. Everything is here: https://priceback.ca/partners
+
+**Easy to recommend:** the annual plan comes with our **Price-Drop Guarantee**: no price drop in their first year,
+and we add another year of Unlimited. Costco and Best Buy today, Home Depot and RONA+ next.
+
+**Try it this week, and reply "yes" when you'd like your link.**
+
+Maxim Lucas, Founder
+marketing@priceback.ca
+
+📱 https://priceback.ca/app · 🌐 Live prices: https://app.priceback.ca · Partners: https://priceback.ca/partners
+
+<small>Partnership posts are labelled #ad. Guarantee conditions in the app. Inflation: Statistics Canada, Consumer
+Price Index, food purchased from stores, August 2021 to August 2026. Costco Executive terms: costco.ca. PriceBack figures: our
+shoppers' Costco receipts, December 2026. PriceBack is independent and not affiliated with Costco, Best Buy, The Home
+Depot or RONA. PriceBack, 128 Crevasse Road, Orléans, ON K1W 0P9. Your business email is published on your
+{{platform}} profile. Not interested? Reply "stop" and I won't email you again.</small>
+
+## v4 · Courriel 1, français (brouillon, 2026-12-07)
+
+**Objet :** Partenariat rémunéré : PriceBack × {{handle}}
+
+Bonjour {{first_name}},
+
+{{personal_line}}. C'est exactement pour ça que je vous écris.
+
+Au Canada, l'épicerie coûte près de 30 % de plus qu'il y a cinq ans (+29 % depuis 2021, Statistique Canada). Vos abonnés
+le sentent chaque semaine, et quand un prix baisse après leur achat, la plupart ne récupèrent jamais la différence.
+
+Je suis Maxim, fondateur de **PriceBack**, une application faite ici, au Canada 🇨🇦, en pleine croissance, qui la
+récupère pour eux. Ils numérisent leur reçu, nous surveillons les prix et nous les avisons quand un prix baisse pour
+qu'ils puissent le réclamer. **2 personnes sur 3 qui numérisent leurs reçus obtiennent une baisse de prix, et 3 sur 4
+parmi celles qui le font régulièrement.** Un article qui baisse revient environ 20 % moins cher, sans plafond. Ça
+s'ajoute même à la récompense Costco Exécutif (2 %, plafonnée à 1 250 $ par année) : sur un reçu Costco où un prix
+baisse, environ 3 % du reçu entier est remis, près de 5 % sur une plus petite épicerie.
+
+**Essayez-la d'abord, c'est offert.** Votre code personnel **{{test_code}}** vous donne PriceBack Illimité pour un an :
+
+1. Téléchargez l'application : https://priceback.ca/app
+2. Connectez-vous et, à la création de votre compte, entrez le code dans « Un code d'un ami ou d'un créateur ? »
+3. Numérisez un reçu Costco récent. Nous surveillons ses prix pendant 30 jours.
+
+Le guide en 3 minutes : https://priceback.ca/partenaires/guide (Vous utilisez déjà PriceBack? Répondez-moi et je
+l'ajoute à votre compte.)
+
+**Le partenariat :** comme un lien d'affiliation, mais pour une application qui remet de l'argent dans les poches de
+votre communauté. Vous partagez votre lien et vous recevez **jusqu'à 5 $ par vente payée** qu'il apporte, mois après
+mois, tant que vous êtes partenaire. Sans plafond, sans minimum, sans exclusivité. Payé chaque mois par virement
+Interac, suivi en direct dans votre portail partenaire. Les premiers créateurs obtiennent des **conditions de
+partenaire fondateur**. Tous les détails : https://priceback.ca/partenaires
+
+**Facile à recommander :** le forfait annuel inclut notre **Garantie baisse de prix** : aucune baisse de prix pendant
+leur première année, et nous ajoutons une autre année d'Illimité. Costco et Best Buy aujourd'hui, Home Depot et RONA+
+bientôt.
+
+**Essayez-la cette semaine, et répondez « oui » quand vous voulez votre lien.**
+
+Maxim Lucas, fondateur
+marketing@priceback.ca
+
+📱 https://priceback.ca/app · 🌐 Prix en direct : https://app.priceback.ca · Partenaires : https://priceback.ca/partenaires
+
+<small>Les publications de partenariat sont identifiées #pub / #commandité. Conditions de la garantie dans
+l'application. Inflation : Statistique Canada, Indice des prix à la consommation, aliments achetés en magasin,
+août 2021 à août 2026. Conditions Costco Exécutif : costco.ca. Chiffres PriceBack : reçus Costco de nos utilisateurs, décembre
+2026. PriceBack est indépendante et n'est pas affiliée à Costco, Best Buy, Home Depot ou RONA. PriceBack, 128 Crevasse
+Road, Orléans (Ontario) K1W 0P9. Votre adresse professionnelle est publiée sur votre profil {{platform}}. Pas
+intéressé ? Répondez « stop » et je ne vous écrirai plus.</small>
+
+## v4 · Follow-up / relance (4 days, same thread, only without a reply)
+
+EN: Hi {{first_name}}, quick follow-up. Your code **{{test_code}}** is still waiting for you: one receipt is enough to
+see a price drop come in. Costco prices drop after people buy all the time, and most of your followers never claim
+the difference. Everything about the partnership: https://priceback.ca/partners. Want your link? — Maxim
+
+FR : Bonjour {{first_name}}, un petit suivi. Votre code **{{test_code}}** vous attend toujours : un seul reçu suffit
+pour voir arriver une baisse de prix. Chez Costco, les prix baissent souvent après l'achat, et la plupart de vos
+abonnés ne réclament jamais la différence. Tout sur le partenariat : https://priceback.ca/partenaires. Voulez-vous
+votre lien? — Maxim
+
+(Both end with the address and "stop" line of v3.1's Email 2.)
+
+## v4 checklist before the first send
+
+- [ ] Maxim approves v4 (and "up to $5 per paid sale", or the clause is removed)
+- [ ] Partner page and guide live on priceback.ca (EN + FR), links above answer 200
+- [ ] Test code created for the creator (one use, 12 months, expiry 60 days) and logged
+- [ ] Bio address checked against the creator's name and handle (the 12-07 bounce)
+- [ ] Bio doesn't sell UGC by the piece (both fee requests came from UGC sellers)
+- [ ] Followers 3k+ (8k+ preferred: every reply so far came from 12k–22k)
+
+---
+
+## Email 1, English (v3.1, in use until v4 is approved)
 
 **Subject:** Paid partnership: PriceBack × {{handle}}
 
@@ -133,7 +296,7 @@ again.</small>
 
 ---
 
-## Courriel 1, français (Québec)
+## Courriel 1, français (Québec) (v3.1, en usage jusqu'à l'approbation de la v4)
 
 **Objet :** Partenariat rémunéré : PriceBack × {{handle}}
 
