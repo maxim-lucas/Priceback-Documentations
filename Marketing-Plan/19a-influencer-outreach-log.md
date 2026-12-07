@@ -27,6 +27,12 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 
 Wave 2 (10k–25k, approved by Maxim 2026-12-06) went out as v3.1 (made in Canada, $30–40 a month, active partner).
 
+**Review after 16 emails (2026-12-07): `19b-outreach-review-2026-12-07.md`.** 3 replies, all 12k–22k; every reply asked
+the rate, payment, duration and contract and wanted to test first; both fee requests came from UGC sellers;
+@mel.ferland (1.6k) was emailed against the under-3k rule (no follow-up). Fee rule (Maxim): under 5k and asks for
+money → a short no; 5k+ → pros and cons, Maxim decides. No new first email until v4 (test code, partner page, guide)
+is approved.
+
 ## Contacted on Meta by Maxim before the log (Nov 2026, v0 DM)
 
 Found in the Meta inbox on 2026-12-07 and recorded in `creator_outreach` (proposal `v0-meta-nov`) so nobody gets a second
