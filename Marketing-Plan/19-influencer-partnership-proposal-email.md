@@ -74,10 +74,12 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
   `Website/Partners_Page_Draft.md`, `21-partner-tutorials.md`. v4 is not sent before both are live.
 - **The rate (Maxim, 2026-12-07):** not a fixed $3–5 per sale (a $4.99 month or a $3 pack can't carry it): a share
   of each sale, based on the annual plan, founding partners at the maximum, the others lower with one month of
-  Unlimited instead of a year. Decided the same day: the partner picks **6 % of every purchase for as long as the
-  partnership lasts** (4 % standard) **or a higher share of the first year only** (rate open); store fees always counted
-  at 30 %; open to negotiation. `22-partner-commission-model.md`. The email says `{{rate_line}}` until the first-year
-  rate is set.
+  Unlimited instead of a year. **Final (Maxim, 2026-12-07): founding partners 6 %, standard partners 4 %, of every
+  purchase their followers make, for as long as the partnership lasts** (renewals included); store fees always counted
+  at 30 %; open to negotiation when a partner refuses or asks. Market comparison and the math on our own results:
+  `22-partner-commission-model.md`.
+- **UGC creators are never skipped (Maxim, 2026-12-07):** they get the UGC proposal below (we ask their rates and their
+  average reach), and Maxim decides go or no go on their answer.
 
 ## The test code (v4)
 
@@ -140,8 +142,8 @@ The 3-minute guide: https://priceback.ca/partners/guide (Already using PriceBack
 account.)
 
 **The partnership:** like an affiliate link, but for an app that puts money back in your audience's pocket. You share
-your link and your code, and earn {{rate_line}} on every sale they bring, month after month, for as long as you're a
-partner. Your followers get **15 bonus credits** (worth $1 in price drops) when they enter your code at sign-up, so
+your link and your code, and earn **6 % of every purchase** your followers make, renewals included, for as long as
+you're a partner. Your followers get **15 bonus credits** (worth $1 in price drops) when they enter your code at sign-up, so
 they have a reason to use it. No cap, no minimum, no exclusivity. Paid monthly by Interac, tracked live in your partner portal. The first creators get
 **founding-partner terms**. Everything is here: https://priceback.ca/partners
 
@@ -191,8 +193,8 @@ Le guide en 3 minutes : https://priceback.ca/partenaires/guide (Vous utilisez d�
 l'ajoute à votre compte.)
 
 **Le partenariat :** comme un lien d'affiliation, mais pour une application qui remet de l'argent dans les poches de
-votre communauté. Vous partagez votre lien et votre code, et vous recevez {{rate_line_fr}} sur chaque vente qu'ils
-apportent, mois après mois, tant que vous êtes partenaire. Vos abonnés reçoivent **15 crédits en prime** (l'équivalent de
+votre communauté. Vous partagez votre lien et votre code, et vous recevez **6 % de chaque achat** de vos abonnés,
+renouvellements compris, tant que vous êtes partenaire. Vos abonnés reçoivent **15 crédits en prime** (l'équivalent de
 1 $ en baisses de prix) en entrant votre code à l'inscription : ils ont une raison de l'utiliser. Sans plafond, sans minimum, sans exclusivité. Payé chaque mois par virement
 Interac, suivi en direct dans votre portail partenaire. Les premiers créateurs obtiennent des **conditions de
 partenaire fondateur**. Tous les détails : https://priceback.ca/partenaires
@@ -228,14 +230,73 @@ votre lien? — Maxim
 
 (Both end with the address and "stop" line of v3.1's Email 2.)
 
+## v4 · UGC creators (a different proposal: their rates and reach first)
+
+For a creator whose bio sells UGC or content by the piece, or who answers that they don't work on commission alone.
+Never skipped (Maxim, 2026-12-07): we ask their rates and their average reach, then Maxim decides go or no go. The
+email promises nothing and names no budget. Their reply goes in `creator_outreach` (kind `reply`, the rates and reach
+in `reply_summary`), and the decision in 19a.
+
+What we ask, so Maxim can compare: average views per reel/video over the last 10 posts (a screenshot of their
+insights), the share of their audience in Canada and in Quebec, their rate card (one video, one story set, usage
+rights for our ads and for how long), and whether they also take the 6 % partnership on top.
+
+**Subject:** PriceBack × {{handle}}: your rates for a video?
+
+Hi {{first_name}},
+
+{{personal_line}}. I'm Maxim, founder of PriceBack, an app made in Canada 🇨🇦 that gets shoppers their money back when a
+price drops after they buy (Costco and Best Buy today). 3 in 4 people who scan their receipts get a price drop.
+
+I'd like to see if a video makes sense for us. Could you send me:
+
+1. your average views per reel over your last 10 posts (a screenshot of your insights is perfect),
+2. how much of your audience is in Canada, and in Quebec,
+3. your rates: one video, a set of stories, and the right for us to use the video in our ads (and for how long).
+
+Your personal code **{{test_code}}** gives you PriceBack Unlimited for a year, so you can try it before anything else
+(https://priceback.ca/partners/guide). We also run an affiliate partnership (6 % of every purchase your followers
+make, for as long as you're a partner), which can come on top: https://priceback.ca/partners
+
+Maxim Lucas, Founder · marketing@priceback.ca
+
+(footer as Email 1)
+
+**Objet :** PriceBack × {{handle}} : vos tarifs pour une vidéo?
+
+Bonjour {{first_name}},
+
+{{personal_line}}. Je suis Maxim, fondateur de PriceBack, une application faite au Canada 🇨🇦 qui fait récupérer leur
+argent aux gens quand un prix baisse après l'achat (Costco et Best Buy aujourd'hui). 3 personnes sur 4 qui numérisent
+leurs reçus obtiennent une baisse de prix.
+
+J'aimerais voir si une vidéo a du sens pour nous. Pourriez-vous m'envoyer :
+
+1. votre moyenne de vues par reel sur vos 10 dernières publications (une capture de vos statistiques est parfaite),
+2. la part de votre communauté au Canada, et au Québec,
+3. vos tarifs : une vidéo, une série de stories, et le droit d'utiliser la vidéo dans nos publicités (et pour combien
+   de temps).
+
+Votre code personnel **{{test_code}}** vous donne PriceBack Illimité pendant un an, pour l'essayer avant tout
+(https://priceback.ca/partenaires/guide). Nous offrons aussi un partenariat d'affiliation (6 % de chaque achat de vos
+abonnés, tant que vous êtes partenaire), qui peut s'ajouter : https://priceback.ca/partenaires
+
+Maxim Lucas, fondateur · marketing@priceback.ca
+
+(pied de page comme le Courriel 1)
+
+**How Maxim decides (go / no go):** cost per 1,000 average views (rate ÷ average views × 1,000) against what our own
+posts bring (`22-partner-commission-model.md`, "Our latest results"), the Canadian / Quebec share, and the ad-usage
+rights (a video we can run as an ad is worth more than one post).
+
 ## v4 checklist before the first send
 
-- [ ] Maxim approves v4 and sets `{{rate_line}}` (`22-partner-commission-model.md`)
+- [ ] Maxim approves v4 (6 % founding in the email; a standard partner's email says 4 % and 1 month of Unlimited)
 - [ ] The creator's earning code carries 15 referee credits (trigger: sign-up)
 - [ ] Partner page and guide live on priceback.ca (EN + FR), links above answer 200
 - [ ] Test code created for the creator (one use, 12 months, expiry 60 days) and logged
 - [ ] Bio address checked against the creator's name and handle (the 12-07 bounce)
-- [ ] Bio doesn't sell UGC by the piece (both fee requests came from UGC sellers)
+- [ ] Bio sells UGC by the piece? Then send the UGC proposal below instead, never skip
 - [ ] Followers 3k+ (8k+ preferred: every reply so far came from 12k–22k)
 
 ---

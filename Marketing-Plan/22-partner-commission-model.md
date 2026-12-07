@@ -1,6 +1,7 @@
 # 22 · Partner commission model (brainstorm, 2026-12-07)
 
-Status: **partly decided (2026-12-07, below); the first-year option's rate is open.** Replaces the "$3 to $5 per sale" of doc 19 (Maxim, 2026-12-07:
+Status: **decided (Maxim, 2026-12-07): founding partners 6 %, standard partners 4 %, of every purchase, for as
+long as the partnership lasts.** The sections after "Final rate" are the brainstorm that led there, kept as history. Replaces the "$3 to $5 per sale" of doc 19 (Maxim, 2026-12-07:
 *"$3/user is not accurate, if they buy credit or monthly it doesn't hold … base the math on the annual subscription,
 5 % of the sales … around 7.25 % after the commission for platforms … the maximum … the advantage for our founding
 partner; non-founding partners get only 1 month free subscription and less percentage"*).
@@ -9,7 +10,84 @@ The portal already supports every shape below: a code carries `commission_pct`, 
 `window_months` (how long renewals count), `hold_days` and `min_spend` (`partner_codes`, `partnerEarnings.js`). A
 change of model is data, not code.
 
-## Decided (Maxim, 2026-12-07, second round)
+## Final rate (Maxim, 2026-12-07, third round)
+
+| | Founding partners | Standard partners |
+|---|---|---|
+| Share of every purchase (subscriptions, renewals, credit packs) by the followers they bring | **6 %** | **4 %** |
+| How long | as long as the partnership lasts, renewals included | same |
+| Their own PriceBack | Unlimited Annual while active | 1 month of Unlimited |
+| Their followers | 15 bonus credits (worth $1 in price drops) | same |
+
+No first-year-only option: at the same rate it is never better for the partner. Negotiable when a partner refuses or
+asks. Store fees counted at 30 % (worst case). Code setup: `commission_pct` 6 or 4, `window_months` empty (no end),
+`referee_credits` 15 on sign-up. Partner Terms §2 ("renewals for 12 months") changes to "for as long as the
+partnership lasts" before the first founding partner signs.
+
+## The market (2026-12-07)
+
+| Program | What the shopper pays | What a partner gets | Source |
+|---|---|---|---|
+| Consumer subscription apps, benchmark | | **15–30 %** of subscription revenue; "start at 15–20 % of the first purchase" | insertaffiliate.com (Rewardful data), June 2026 |
+| Mobile apps paying per action | | **$5–15** per first purchase or trial | same (Business of Apps) |
+| Health and fitness apps | | 10–25 % | same |
+| Finance / fintech apps | | $50–200 per qualified lead | same (Referral Candy) |
+| Rocket Money (US, savings app) | free tier + paid Premium | **$4–10** per action, on Impact | rocketmoney.com/affiliates |
+| Capital One Shopping (US, price tracking) | free | $40–200 to each side, a consumer referral (paid by the card issuer) | frequentmiler.com, itsworththefee.com |
+| Wealthsimple (Canada) | free | $25 per referral, +$50 "Super Referrer" | wealthsimple.com/promotions |
+| YNAB / Monarch (budgeting, US) | $109 / $99.99 a year | no public creator rate found | myfinancialfreedomtracker.com |
+| No public creator program found | Flipp, Checkout 51, Caddle (Canada) | | |
+| **PriceBack** | $49.99 a year, $4.99 a month, packs $3–10 | **6 % / 4 %**, no end, renewals included | |
+
+Reading it: 6 % is **below the usual 15–30 %** for consumer subscription apps, and below the $4–10 Rocket Money pays
+per action. What PriceBack offers that most don't: **no end date** (renewals pay for as long as the partnership lasts,
+where many programs stop at 12 months), the founding label, a year of Unlimited for the creator, and 15 bonus credits
+that give followers a reason to use the code. Expect more "is that all?" replies than the benchmark programs get; the
+negotiation room is for those.
+
+## Our latest results, and what 6 % / 4 % pays (2026-12-07)
+
+**Measured** (production, family and friends and partners left out):
+- Sign-ups: **23 a day** over the last 7 days (161), from Maxim's five one-line Facebook group posts a day.
+- Paying: **1.7–2.3 %** of each cohort so far (the last week is still young); Maxim measured 3 % on 12-05.
+- What paying shoppers bought (all time, store purchases): **4 annual, 11 monthly, 7 credit packs** (2 × $10,
+  3 × $5, 2 × $3): 18 % annual, 50 % monthly, 32 % packs.
+
+**Assumed** (to check as cohorts age): a monthly subscriber keeps 6 months in year one; a pack buyer buys one pack a
+year (the $5.86 average).
+
+**One paying shopper, year one:**
+
+| | Annual | Monthly (6 months) | Pack | Weighted by our mix |
+|---|---|---|---|---|
+| Paid (price) | $49.99 | $29.94 | $5.86 | **$25.85** |
+| We keep after 30 % | $34.99 | $20.96 | $4.10 | $18.10 |
+| Founding partner, 6 % | $3.00 | $1.80 | $0.35 | **$1.55** |
+| Standard partner, 4 % | $2.00 | $1.20 | $0.23 | **$1.03** |
+| Every later year | annual: $3.00 / $2.00 a year | monthly: $0.30 / $0.20 a month | | |
+
+6 % of the price is **8.6 % of what we keep**; 4 % is 5.7 %.
+
+**One reel, founding partner (6 %), year one.** Sign-ups per reel are not measured yet (click tracking measures
+them); each column is one assumption, each row one paying rate.
+
+| Sign-ups from the reel | 2 % pay (measured) | 3 % (Maxim, 12-05) | 5 % | 10 % (Maxim's target) |
+|---|---|---|---|---|
+| 50 (≈ 11 of Maxim's group posts, 4.6 sign-ups each) | $1.55 | $2.33 | $3.88 | $7.75 |
+| 200 | $6.20 | $9.30 | $15.50 | $31.00 |
+| 1,000 | $31.00 | $46.50 | $77.50 | $155.00 |
+| 12,500 (Maxim's estimate: 50k views × 25 %) | $388 | **$581** | $969 | $1,938 |
+
+How to check a row: sign-ups × paying rate × $1.55. A creator who posts every week adds one row a week, and every
+annual shopper keeps paying the creator $3.00 a year after that.
+
+**What we keep** on the same reel, at 3 % paying and 200 sign-ups: 6 paying shoppers × $18.10 = $108.60 in year one,
+minus $9.30 to the partner = **$99.30**, plus $31.99 a year from each annual shopper who renews (we keep $34.99, minus
+$3.00 to the partner; $32.99 at 4 %).
+
+## History: second round (superseded)
+
+### Decided (Maxim, 2026-12-07, second round)
 
 1. **Store fees are always counted at the worst case: 30 %.** Never Apple's Small Business Program (approval may not
    come, or the cap may be passed). Every figure in this doc and every future rate uses 30 %.
@@ -146,11 +224,5 @@ pays it back. On a monthly shopper: $1.25 a month for a year, then $0.25.
 
 If that is too much, **option C** (a fixed amount per first purchase) is the simplest to say in an email ("$10 for
 every follower who takes the annual plan") and caps the cost exactly.
-
-## Still open
-
-1. The first-year option's share (about 15–18 % founding, 10–12 % standard keeps it even with the flat 6 % / 4 %).
-2. The email's `{{rate_line}}`: "6 % of every purchase your followers make, for as long as you're a partner, or a
-   higher share of their first year: your choice".
 
 Prices from production 2026-12-07. Store fees: Apple App Store Small Business Program, Google Play service fees.
