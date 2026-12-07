@@ -29,6 +29,40 @@ Wave 2 (10k–25k, approved by Maxim 2026-12-06) went out as v3.1 (made in Canad
 | @andreeann.chevrier | TikTok · 10.4k | FR | aa.chevierr@gmail.com | maman QC, collab/UGC. Videos behind a TikTok puzzle: ask Maxim to solve it, then pick a real video |
 | @glorythedealfinder | Instagram · 15.2k (TikTok 1.9k) | EN | to read from IG bio | GTA deals |
 
+## Wave 3 candidates (3k–25k, found 2026-12-06)
+
+From Meta Creator Marketing Hub (business.facebook.com → Creator Marketing Hub → Discover creators; filters Canada,
+under 10k + 10k–25k; keywords costco, canadian deals, aubaines, costco québec). Followers IG / FB, views in the last
+30 days, interaction rate. Meta shows no email for these (Copy email greyed out): contact is by Meta message only, once
+Maxim approves that channel and the short text.
+
+| Creator | Followers | Views (30 d) | Interaction | Fit |
+|---|---|---|---|---|
+| savingsrn | IG 23k | 1M | 10% | savings, very engaged |
+| Addy Greenie Cart Canada | FB 14.2k | 272k | 13.9% | Edmonton Costco / Walmart finds, F 35–44 |
+| lindasbudgetbuys | IG 12k / FB 13k | 2M / 1M | 4% | budget buys |
+| the_couponbae | IG 13k / FB 27k | 1M / 3M | 2% | coupons |
+| letsgetdills | IG 21k | 612k | 5% | deals, already runs partnership ads |
+| clearthemaple | IG 17k | 802k | 2% | Canadian deals |
+| costgoer | IG 22k / FB 24k | 1M / 3M | 2% | Costco |
+| costco.windsor.mama | IG 15k | 6M | 2% | Costco, Windsor ON |
+| dollaramagoodies | IG 25k | 1M | 7% | dollar-store deals |
+| Savingscanada | FB 15.1k | 5.4M | 0.2% | Canadian deals, flyers |
+| canadiandealhuntingmama | FB 13k | 1M | low | Canadian deals |
+| Tag to Till - Canada | FB 12k | 685k | 1% | grocery deals |
+| CouponChrisCanada | FB 20k | 37k | 1% | coupons |
+| Let's save together Canada | FB 16k | 494k | 1% | savings |
+| savingshonestly | IG 9.2k | 627k | low | savings |
+| cdndealfinds | IG 3.3k | n/a | 2% | Canadian deals |
+| jedepenselocal | IG 19k / FB 15k | 327k | 5% | QC "buy local": fits made in Canada |
+
+From TikTok (#trouvaillescostco, #costcoquebec), with a published email:
+
+| Creator | Followers | Email (published) | Note |
+|---|---|---|---|
+| @marielaurenceproulx | TikTok 6.5k | proulxmarielaurence@gmail.com | Costco finds, not only food |
+| @tryciacoiffeusestyliste | TikTok 12.3k | aliastrycia@gmail.com | Costco hauls, mom of 8, teaches UGC side income |
+
 ## Later tiers (found 2026-12-06, not contacted)
 
 | Creator | Platform · followers | Lang | Address (published) | Note |
