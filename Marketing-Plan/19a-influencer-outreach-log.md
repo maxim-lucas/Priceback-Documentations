@@ -16,19 +16,33 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 | 2026-12-06 | @mel.ferland (Mélina Ferland) | TikTok · 1.6k | FR | ferlandmelina@hotmail.ca | TikTok bio ("Collab") | Delivered, no reply | ask Maxim first (under 3k) |
 | 2026-12-06 | @noorcostcofinds | TikTok · 3.2k | EN | jaffriurooj1984@gmail.com | TikTok bio ("Collabs") | Delivered, no reply | 2026-12-10 |
 | 2026-12-06 | @laurenceroussel (Laurence Roussel) | TikTok · 13.8k | FR | laurenceroussel@hotmail.ca | TikTok bio ("Collabs/UGC") | Sent, no reply | 2026-12-10 |
-| 2026-12-06 | @melauquebec | TikTok · 13.7k | FR | mel_auquebec@outlook.com | TikTok bio ("Collab?") | Sent, no reply | 2026-12-10 |
+| 2026-12-06 | @melauquebec | TikTok · 13.7k | FR | mel_auquebec@outlook.com | TikTok bio ("Collab?") | **Replied 12-07** (12.5 h): wants to know more | — |
 | 2026-12-06 | @lets_try_it_mama | TikTok · 20.4k | FR | lets_try_it_mama@hotmail.com | TikTok bio ("Collab") | Sent, no reply | 2026-12-10 |
-| 2026-12-06 | @majorieguilbault (Majorie Guilbault) | TikTok · 22.2k | FR | majoguilbault@outlook.com | TikTok bio | Sent, no reply | 2026-12-10 |
+| 2026-12-06 | @majorieguilbault (Majorie Guilbault) | TikTok · 22.2k | FR | majoguilbault@outlook.com | TikTok bio | **Replied 12-06** (3 h): very interested, wants to test the app, asks commission + payment terms | — |
 | 2026-12-06 | @marielaurenceproulx (Marie-Laurence Proulx) | TikTok · 6.5k | FR | proulxmarielaurence@gmail.com | TikTok bio | Sent, no reply | 2026-12-10 |
-| 2026-12-06 | @tryciacoiffeusestyliste (Trycia) | TikTok · 12.3k | FR | aliastrycia@gmail.com | TikTok bio ("Collab") | Sent, no reply | 2026-12-10 |
+| 2026-12-06 | @tryciacoiffeusestyliste (Trycia) | TikTok · 12.3k | FR | aliastrycia@gmail.com | TikTok bio ("Collab") | **Replied 12-06** (12 min): asks a hybrid deal (paid content + affiliate), commission %, duration, contract | — |
+| 2026-12-07 | @andreeann.chevrier (Andrée-Ann Chevrier) | TikTok · 10.4k | FR | aa.chevierr@gmail.com | TikTok bio | **Bounced** (no such Gmail user: typo in her bio) | ask Maxim: DM instead? |
+| 2026-12-07 | @genevieve.geteste (Geneviève, Lévis) | TikTok · 21.5k | FR | getestequebec@gmail.com | TikTok bio | Sent | 2026-12-11 |
+| 2026-12-07 | @paule_tiff (Tiffany, Saguenay) | TikTok · 5.8k | FR | tiffanysecret13@gmail.com | TikTok bio | Sent | 2026-12-11 |
 
 Wave 2 (10k–25k, approved by Maxim 2026-12-06) went out as v3.1 (made in Canada, $30–40 a month, active partner).
+
+## Contacted on Meta by Maxim before the log (Nov 2026, v0 DM)
+
+Found in the Meta inbox on 2026-12-07 and recorded in `creator_outreach` (proposal `v0-meta-nov`) so nobody gets a second
+first message: costco.windsor.mama (already in wave 3 below: **do not message again**), Christine Dill, Cassandra Marques,
+Mandy, @livingonaloonie (Kathleen Cassidy), @culturegurl, @socially_kathryn, @megabargain (**not delivered**: refuses
+message requests), @azharexperiences, @marjlovesdeals, @looniesavers (Dhwani & Aayush), @costcodealsqc (DM 11-18, then our
+email 12-06). Replies: Vithusha & Vinoshan (11-19, want a fixed content fee plus commission: awaiting Maxim), Mohamad
+Younes (11-03, declined).
+
+Skipped 2026-12-07, under 3k (TikTok #epiceriequebec): lachasseusederabais, maman.organise.sajournee, annabelle.hudon,
+maudelangevin, jessiesansfiltre, laurencecleary, adeline.csg, menudeals.ca.
 
 ## Next wave (10k–25k)
 
 | Creator | Platform · followers | Lang | Address (published) | Fit |
 |---|---|---|---|---|
-| @andreeann.chevrier | TikTok · 10.4k | FR | aa.chevierr@gmail.com | maman QC, collab/UGC. Videos behind a TikTok puzzle: ask Maxim to solve it, then pick a real video |
 | @glorythedealfinder | Instagram · 15.2k (TikTok 1.9k) | EN | to read from IG bio | GTA deals |
 
 ## Wave 3 candidates (3k–25k, found 2026-12-06)
