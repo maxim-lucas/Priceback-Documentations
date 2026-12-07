@@ -56,6 +56,16 @@ link in bio or a pinned comment. With the same reel:
 | Pay: 3 % today / 5–10 % soon | 375 | 4–8 / 6–25 |
 | Partner earns at 6 % ($3 an annual) | | **$12–75 per reel** |
 
+**Correction (Maxim, 2026-12-07):** his figures don't come from ads. Five one-line posts a day in Facebook groups, each
+with about 2 comments, bring about 20 new users a day. Production agrees (family, friends and partners left out):
+**161 sign-ups in the last 7 days (23 a day)**, 43 the week before, 229 in the 16 days before that. So the "1–2 % tap"
+column is a guess from ad benchmarks; Maxim's low-effort posts already do better than it implies. The view counts of
+those posts are unknown, so neither column is measured end to end.
+
+Measured on the same cohorts: **1.7–2.3 % of sign-ups have paid so far** (the last week's cohort is still young; Maxim
+measured 3 % on 12-05), and **only 16 % of last week's sign-ups scanned a receipt** (26 of 161). Activation, not the
+rate, is the biggest lever: a creator who shows the scan and the drop moves that number.
+
 An explained video converts better than an ad, and the warehouse deals, prices and live stock bring more traffic, so
 the right column is a floor, not a forecast. **The first partners' click tracking (`Technical/Partner_Click_Tracking.md`,
 phase 1) measures it**: clicks per view, installs, sign-ups and paying shoppers per reel, and the rate is set on
