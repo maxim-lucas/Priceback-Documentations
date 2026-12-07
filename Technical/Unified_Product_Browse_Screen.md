@@ -154,3 +154,24 @@ new tests. Existing `DealsScreen` tests must pass unchanged where behaviour is k
 - Audit of every other warehouse picker in the shopper UI to switch it to the shared one (list in the plan).
 - Calls Maxim approved with the design: price = existing bands only; no product-type filter; stock = existing readings
   inside 24 h, no bell.
+
+## One Warehouse prices tab (2026-12-07, Priceback #886)
+
+Maxim approved the canvas proposal ("keep all the proposals together, this is perfect, implement it"):
+https://claude.ai/artifact/1VEVSfcX3mWURHTZ2Y7BPn, page "Proposal: one Prices tab".
+
+| Piece | Rule | Where |
+|---|---|---|
+| Tab | Route `Deals` (unchanged, so every link still works), labelled **Prices / Prix** (`tabs.deals`) | `navigation/mainTabs.js` |
+| Title | Costco: the place, the one way Warehouse prices says it: "Gloucester warehouse prices (#1362)", "Nationwide prices". It wraps, never shrunk or cut | `warehouseTitle`, `BrowseTitle` |
+| Switch | **On sale** (green tag; today's Deals) and **All prices** (Warehouse prices' own list, filters and sheet, `embedded`, on the tab's warehouse). Costco only; other stores keep On sale | `DealsScreen.PricesSwitch` |
+| Search | Reads every product, whichever side is on (the switch dims and says so): "On sale this week · n", then "Regular price · n" (up to 5, "See all n in warehouse prices") | `DealsScreen` |
+| Relaxed results | The warehouse is a filter like the others. When nothing matches, the products found by relaxing something are shown under one banner, with the one action that fits: filters → Clear filters; another warehouse → Pick another warehouse; Business Centres only → See Business Centres; Costco warehouses only → See Costco warehouses | `WarehousePricesScreen.RelaxedBanner` |
+| Back | Price history opened from the tab returns to the tab (`backToTab`); from anywhere else, as before (to Warehouse prices) | `navigation/backTarget.js` |
+
+Paths, each pinned by `__tests__/pricesTabPaths.test.js` and the screens' own tests:
+- the tab;
+- the Costco store space's "Costco deals" link and its Warehouse prices tool (the standalone screen);
+- Warehouse prices and Deals pushing each other as stack cards (`openBrowse`);
+- the ad's deals link;
+- price history from every list, and from barcode scan and product details.
