@@ -252,6 +252,37 @@ Cost: one or two extra list reads, only for a search the place does not answer; 
 any list (`_warehousePriceList`). Tests: `backend/tests/warehousePricesRoute.test.js` (found elsewhere),
 `__tests__/warehousePricesBrowse.test.js`.
 
+## 8. Online prices: a product with only a costco.ca price (Maxim, 2026-12-06)
+
+> Proposal approved: *list them with their costco.ca price, labelled "Online price at costco.ca", never as the warehouse
+> price, and without a stock chip.*
+
+**Why.** The costco.ca discover pass (`Product-Catalog-Harvest.md`) took the catalogue from 16,505 to 21,650 Costco
+products in one night, but a search still hid most of them: a warehouse list shows a shelf price (warehouse or Same-Day
+`regular_price_kinds`), and a costco.ca price is `website`, national, never a shelf price (rule 3). A row with nothing
+else is hidden (`shared/productInfo` rule 1). On 2026-12-06, 8,227 Costco products had only a costco.ca price and 2,707
+no price at all; 10,716 had a shelf price. `flexsteel` found nothing although five Flexsteel products were in the
+catalogue.
+
+**The rule** (`backend/lib/onlinePrices.js`, called by the warehouse-prices route; switch `SEARCH_ONLINE_PRICES`, off):
+1. Only when the client asks (`online=1`: the app from its next build, app.priceback.ca) **and** the switch is on. A
+   build that does not ask reads its list exactly as before: it never receives a row whose `price` is null.
+2. A search only (words in the box). The browse list is the place's own price list.
+3. Only a row with nothing else to say (no shelf price, no saving, no stock reading): it gets `onlinePrice` (CAD) and
+   `onlinePriceSeen` (when the harvest last read it) from `priceHistoryRepo.websitePrices`. `price` stays null. A row with
+   a warehouse price never shows the online one.
+4. Costco's storefront only: costcobusinesscentre.ca prints no price on its pages (the JSON-LD offer has the currency and
+   no amount, 2026-12-06), and the storefronts are never mixed.
+5. `shared/productInfo.hasShopperInfo` counts the online price as something to say (`hasOnlinePrice`); `hasPrice` does
+   not, so these rows sort after every priced row (group d) and every price filter or price sort leaves them out or last.
+6. Said on screen as **Online price at costco.ca** / **Prix en ligne sur costco.ca** (app `warehousePrices.onlinePrice`,
+   web `price.online`), the figure in the secondary colour, with no stock chip (app) and no stock badge (web).
+7. Switch: Admin desk (web) › Prices › *Online prices for shoppers* (`POST /api/admin/search/settings { onlinePrices }`).
+
+Cost: one indexed read of `product_regular_prices` per search list built with the switch on (the list is cached).
+Tests: `backend/tests/onlinePrices.test.js`, `backend/tests/warehousePricesRoute.test.js` (online prices),
+`__tests__/productInfo.test.js`, `__tests__/warehousePricesBrowse.test.js`.
+
 ## Tests
 
 `__tests__/productSearch.test.js` (corpus, forms, elision, numbers, rank), `__tests__/priceHistoryShared.test.js`,

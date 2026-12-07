@@ -49,13 +49,51 @@ One definition: `backend/lib/priceDropTier.js` → `dropTier`.
 Untrusted sources: a shopper's receipt, a shopper's price-tag scan nobody verified, a website or social post
 (yepsavings, the admin's social import).
 
-- Each is **one vote** of the N (`PRICE_VERIFY_MIN_USERS`, never below 2). A post votes once per post.
+- Each is **one vote** of the N (`PRICE_VERIFY_MIN_USERS`, never below 2).
+- **One website is one source (Maxim, 2026-12-07):** *"a website source is considered only 1 source (2 different
+  websites = 2 sources)"*. Every page, warehouse and day of a website is one vote: the URL's host without `www.`
+  (`yepsavings.com`, `cocoeast.ca`; a Facebook group relayed on yepsavings is `yepsavings.com`). On a social network
+  (Instagram, Facebook, TikTok, YouTube, X, Reddit, Threads) the account that posted is the source. One definition:
+  `priceDropRepo.postSource`, read through `VOTES_JOIN`. Until 2026-12-07 a post voted once per page and per
+  warehouse, so one yepsavings row listing three warehouses reached N = 3 alone.
 - N reached: the price is verified, and its drops go to the Price-drop queue, badge `RULE OF N REACHED · SEEN BY n`.
 - Fewer than N: the price is a card on **Potential price drops**. Nothing is staged, charged or pushed.
 - A `.97` price is never verified by votes (warehouse clearance, unchanged).
 
 One definition: `priceDropRepo.CASTS_VOTE`, read by the sweep, the potential list and the sticky stamp
 (`markNewlyVerified`).
+
+#### 2a. The N is other shoppers (Maxim, 2026-12-06)
+
+*"the N should be from other shoppers not the one getting the receipt … the shopper receipt of the shopper getting
+the drop … does never count"*.
+
+- **Each buyer's N leaves the buyer out.** A price group keeps who voted (`voters`); for each line the sweep counts
+  every voter but the line's buyer (`priceDropRepo.votesForBuyer`). Their receipts, tags and device copies are still
+  one vote for every OTHER buyer of the product.
+- **The buyer's own row is never the "seen after the purchase" sighting** of their drop, unless an admin stands
+  behind it (`buyersOwnRow`).
+- **The sticky stamp is a vote, never a bypass.** `markNewlyVerified` writes `verified = true` on a group's shopper
+  rows once N agree; the sweep used to read that stamp as a trusted row, so a group that reached N *with* the
+  buyer's own receipt stayed a drop for that buyer. A shopper row stamped only by the rule of N (no `adminVerified`,
+  no `potentialDropVerifiedBy`, not an admin's receipt) now counts as its vote (`stickyStampRow`). Stamped rows still
+  vote past the freshness window, so a group N shoppers stood behind stays verified for everyone else. Measured on
+  production that day: ~900 receipt rows, 614 device copies and 3 tags carried the stamp alone.
+- The same rule on **Potential price drops** (`potentialDropRepo`): its "seen by n of N" is the buyer's count.
+- **Every source, for validation.** `GET /api/admin/price-drop-queue/:id/evidence` (`priceDropRepo.dropEvidence`)
+  lists every price row behind a price-group drop: its kind (trusted, shopper, website/social post, Same-Day
+  listing), where, when, its receipt, whether it counted for this buyer and why not. The web desk shows it on the
+  drop ("Show every source"), and its price-history link opens with the community prices on, at the province, not
+  only the buyer's warehouse (a warehouse filter hid the posts, which are province rows).
+
+The case that set it: queue #14846, LOLE MITTEN, $25.99 → $19.99 (Ontario). Its "3 contributors" were one
+yepsavings listing naming three Burlington-area warehouses (253, 530, 537), one vote per page under the 2026-11-07
+rule. The desk's price history, opened at the buyer's warehouse with the community prices off, showed only the
+buyer's own $25.99 receipt. The three page-votes are kept as the rule says (rule 2 above); whether one website's
+pages for several warehouses should be one vote is Maxim's call.
+
+Pinned: `backend/tests/priceDropBuyerVotesDb.test.js` (N−1 others + the buyer: no drop; after the stamp: still no
+drop; N others: the drop).
 
 ### 3. A receipt deleted before review is potential-only evidence
 

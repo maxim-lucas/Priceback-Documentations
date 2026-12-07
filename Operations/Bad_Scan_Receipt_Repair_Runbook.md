@@ -403,3 +403,16 @@ Neither is ever sent to the shopper's app.
   #1186 with Edit details (RC-72), and their 20 prices moved with them. Both were marked reviewed, and the shopper
   got the "receipts approved" tip. No SQL.
 
+- **2026-12-06 · `r_1796593314713_3fb45`** (Pointe Claire #528, pay station, 2026-12-01) and **`r_1796463417370_2zjae`**
+  (Sainte-Foy #516, Costco PDF, 2026-11-05). RC-73. 3fb45 stored 6 lines summing 261.09 for a printed SOUS-TOTAL
+  105,06 (four voided WAYSPA billed as 3 × 74.99; a HUMMUS, a PITA and a coupon lost to the tilt); 2zjae was $3.00 over
+  (the `3,0U-` coupon under the wrapped POMMES AMBRO). The parser was fixed first; each spec is the FIXED parser's own
+  reading of the receipt's production capture (c1557, c1470), generated, never typed, and applied only because it
+  closes to the printed figures: 3fb45 9 lines, 105.06 + 5.99 = 111.05; 2zjae 37 lines, 626.28 + 25.91 = 652.19.
+  `repairBadScanReceipt.js` dry run then `--write` on production (Maxim: "fix the parser and then rerun the receipt
+  until it is accepted"). No claim, no drop, no queue row on the changed lines; `markSkipParser` false (readable
+  receipts an older parser misread); no notice (the amounts get smaller and right). Specs:
+  `backend/data/bad-scan-repairs/r_1796593314713_3fb45.json`, `r_1796463417370_2zjae.json`.
+- **2026-12-06 · names only, RC-73.** Seven receipt lines and one product register name carried the pay station's
+  banner (`POSTE DE PAIEMENT …`, `ARTICLES …`, `PRE - …`); cleaned by id with the old value as a guard (SQL in
+  `Technical/Receipt_Parser_Root_Causes.md` § RC-73). No figure moved.

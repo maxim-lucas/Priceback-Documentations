@@ -92,3 +92,47 @@ from priceback.job_runs where started_at > now() - interval '3 days' group by 1 
 ```
 
 `/health?token=<FLYER_ADMIN_TOKEN>` → `dbPool`.
+
+## 7. Deals and Warehouse prices: slow to open (2026-12-07)
+
+Maxim: *"the deals page and the full warehouse prices are so slow … it is taking few seconds on the phone … The experience
+should always be smooth and quick not slow, freezing or loading products without even having the loading icon."*
+
+### Measured on production (2026-12-07, read-only GETs on `/api/public/warehouse-prices`, from outside Canada)
+
+| Request | Cold (built now) | Cached |
+|---|---|---|
+| A warehouse's list (6,396 products, Gold Star) | **13.9 s** (1362), **5.1 s** (540) | 0.19–0.24 s |
+| The same warehouse, Executive membership (its own list) | **8.0 s** | 0.2 s |
+| Nationwide, Costco warehouses (4,218 products) | **14.4 s** | 0.14 s |
+| A search ("milk", "cheese") at a warehouse | 2.6–2.7 s | 0.24 s |
+
+**Reading it:** a page of 30 rows is 4 KB gzipped, so the time is the list build, not the payload. The server keeps one
+full list per (words, place, storefront, membership) and pages it in memory. Once built it answers in 0.2 s. The cost is
+the first read: the official-price search over ~6,400 products, then the stock readings, the product filters and "also
+sold at the other storefront", all read one after another. Only 24 browse lists were kept, served stale for at most an
+hour, so a shopper's own warehouse was often cold. On the phone, the old rows stayed on screen with no sign that a new
+answer was coming.
+
+### What changed (Priceback PR "perf: browse speed, sorts …")
+
+| Where | Change |
+|---|---|
+| Server, `_buildWarehousePriceList` | The stock readings, the product filters and the other storefront are read **at once** (`Promise.all`); "in stock nearby" still waits on the stock. Every cold build logs `[warehouse-prices] built … in N ms (search a, readings b, rest c)`: the measure for the next step. |
+| Server, list cache | Stale-while-revalidate window **1 h → 4 h, never across the Toronto day** (`WH_FULL_STALE_MS`, `_whListDay`): a new day always waits for a fresh list, so last night's harvest or an ended saving is never shown from yesterday's list. |
+| Server, warm-up after a deploy | After the public lists, the **10 warehouses most shoppers have as their own**, each with the membership most of them hold there (`_shopperHomeWarehouses`, `app.locals.warmShopperWarehouseLists`). Production only (`schedulerGate`), once per boot: about 10 builds of a few seconds. |
+| Server, Deals | `lib/dealsCache`: stale-while-revalidate for **3 h** inside the same Toronto day key (`STALE_MS`). Before, every 30 minutes the next shopper waited on a cold load. |
+| Phone, both screens | `services/browseCache`: the last answer for the very same query is shown **at once** and refreshed behind it. The opening list (no words, no filter) is kept on the device for 6 h, so the first open after a restart is instant too. `ListLoadingBar` ("Updating…") floats over the rows whenever a request is running. Before, nothing showed. Warehouse prices reads the **next page ahead**, so scrolling never waits. FlatList tuned (`initialNumToRender 10`, `windowSize 11`, `removeClippedSubviews`). |
+
+**Cost:** no new scheduled job. The warm-up runs once per deploy (~10 list builds), and every list it builds is one a
+shopper would otherwise have waited on. Memory is unchanged: still 24 browse lists of about 6 MB each.
+
+### Still open, in order (measure first, with the new log line)
+
+1. **Find which stage of a cold build is slow** from the `[warehouse-prices] built …` lines on Railway. If `search` dominates,
+   look at `priceHistoryService.searchFor`'s three reads (`regulars`, `savings`, `officialPoints`) with `pg_stat_statements`.
+2. **One list for both memberships.** Gold Star and Executive differ only by the Executive-only savings, but each builds
+   its own 6,400-row list today.
+3. **More lists in memory.** Railway peaks at 0.9 GB of 8 GB. 48 lists would add about 150 MB.
+4. **Rebuild after the harvest, not on a visit.** When the savings or catalogue harvest writes, rebuild the warm lists (the
+   source changed: `Operations/Infrastructure_Cost_Rules.md` rule 1).
