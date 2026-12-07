@@ -1,6 +1,6 @@
 # 19 · Influencer affiliate proposal (email), Canada
 
-Status (2026-12-06): **v3.1, approved by Maxim, sending** (v3.1: "3 in 4" without "nearly", the $30–40 a week proof,
+Status (2026-12-06): **v3.1, approved by Maxim, sending** (v3.1: "3 in 4" without "nearly", the $30–40 a month proof, made in Canada,
 "active partner"; the first 7 went out as v3). Sent from **marketing@priceback.ca** (a Zoho alias of the
 support mailbox, created 2026-12-06), one personalized email per creator, to a business email the creator published
 themselves (Instagram bio / contact button, TikTok bio, Facebook page "About", YouTube "About", or their own website).
@@ -27,7 +27,7 @@ Decided by Maxim, 2026-12-06:
   price drop** (quoted as "nearly 3 in 4"); about 15 % of drop recipients pay for credits or subscribe.
 - **Proof points quoted (true on 2026-12-06, Maxim):** no subscriber has ever cancelled; **every annual subscriber got at
   least one price drop in their first month**; on small grocery receipts alone, shoppers average close to **$30–40 in
-  price drops a week**; "3 in 4" scanners get a drop (no "nearly", Maxim 2026-12-06); fast-growing in Canada. Stop
+  price drops a month**; "3 in 4" scanners get a drop (no "nearly", Maxim 2026-12-06); fast-growing in Canada. Stop
   quoting one the day it stops being true.
 - **The partner's own Unlimited Annual is kept while they are an active partner.** The email says only "for as long as
   you're an active partner"; the rule (Maxim to set, e.g. no sign-up through the link in 90 days → the plan is not
@@ -36,7 +36,10 @@ Decided by Maxim, 2026-12-06:
   year (at least 15 receipts scanned, plan kept) → PriceBack adds another year of Unlimited. Maxim: one of the strongest
   conversion points for paid users. Never call the added year "free".
 - **Competitor (US):** never named and never criticized in writing. The email says "the only app built for Canadian
-  shoppers that…"; the comparison is for a call.
+  shoppers that…"; the comparison is for a call. **Made in Canada is the answer to it** (Maxim, 2026-12-06): the email
+  leans on "made right here in Canada" and "clear pricing, no surprises", and never says the competitor's "free" is
+  false. Calling a named or recognisable rival misleading in writing risks a defamation or Competition Act complaint;
+  the contrast is ours to show, not theirs to be accused of.
 - **Stores:** Costco and Best Buy live; **Home Depot and RONA+ next** (OK to name); a clothing store later (never name it).
 
 ## Targeting
@@ -64,10 +67,10 @@ Hi {{first_name}},
 
 {{personal_line}}. That's exactly why I'm writing.
 
-I'm Maxim, founder of **PriceBack**, a fast-growing Canadian app and the only one built for Canadian shoppers that gets
+I'm Maxim, founder of **PriceBack**, a fast-growing app made right here in Canada 🇨🇦, and the only one built for Canadian shoppers that gets
 their money back when prices drop after they buy. **3 in 4 people who scan their receipts get a price drop.** Every
 annual subscriber so far got at least one in their first month, and on small grocery receipts alone they average close
-to $30–40 in price drops a week. Not one subscriber has cancelled. Your followers would use it, and you'd earn from it.
+to $30–40 in price drops a month. Not one subscriber has cancelled. Your followers would use it, and you'd earn from it.
 
 **The idea:** think of it like an affiliate link (Amazon-style), but for an app that actually puts money back in your
 audience's pocket. You share your link, and you earn on every sale it brings, month after month, for as long as you're
@@ -83,6 +86,9 @@ a partner. No one-off fee, no cap.
 
 **Easy to recommend:** the annual plan comes with our **Price-Drop Guarantee**. No price drop in their first year, and
 we add another year of Unlimited. Your followers have nothing to lose.
+
+**Made in Canada 🇨🇦:** built here, for Canadian stores and Canadian prices, with clear pricing and no surprises.
+Canadians love backing a homegrown app, and your followers will too.
 
 **Stores:** Costco and Best Buy today. **Home Depot and RONA+ are coming next**, with more on the way.
 
@@ -135,10 +141,10 @@ Bonjour {{first_name}},
 
 {{personal_line}}. C'est exactement pour ça que je vous écris.
 
-Je suis Maxim, fondateur de **PriceBack**, une application canadienne en pleine croissance, la seule conçue pour les
+Je suis Maxim, fondateur de **PriceBack**, une application faite ici, au Canada 🇨🇦, en pleine croissance, et la seule conçue pour les
 consommateurs d'ici qui leur fait récupérer leur argent quand un prix baisse après l'achat. **3 personnes sur 4 qui
 numérisent leurs reçus obtiennent une baisse de prix.** Chaque abonné annuel en a obtenu au moins une dès son premier
-mois, et rien qu'avec de petits reçus d'épicerie, la moyenne frôle 30 à 40 $ de baisses de prix par semaine. Aucun
+mois, et rien qu'avec de petits reçus d'épicerie, la moyenne frôle 30 à 40 $ de baisses de prix par mois. Aucun
 abonné n'a annulé. Vos abonnés l'utiliseraient, et vous en tireriez un revenu.
 
 **L'idée :** pensez à un lien d'affiliation (comme Amazon), mais pour une application qui remet vraiment de l'argent
@@ -155,6 +161,9 @@ apporte, mois après mois, tant que vous êtes partenaire. Pas de cachet unique,
 
 **Facile à recommander :** le forfait annuel inclut notre **Garantie baisse de prix**. Aucune baisse de prix pendant
 leur première année ? Nous ajoutons une autre année d'Illimité. Vos abonnés n'ont rien à perdre.
+
+**Fait au Canada 🇨🇦 :** conçue ici, pour les magasins et les prix canadiens, avec des prix clairs et sans surprise.
+Les Canadiens aiment encourager une application d'ici, et vos abonnés aussi.
 
 **Magasins :** Costco et Best Buy aujourd'hui. **Home Depot et RONA+ arrivent bientôt**, et d'autres suivront.
 
