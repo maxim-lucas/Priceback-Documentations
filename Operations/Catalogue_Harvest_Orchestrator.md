@@ -34,20 +34,28 @@ when it ends. A shard waits only for a free session. No new shard after the wind
 stopped by the clock (Maxim, 2026-12-03).
 
 ### 2. Ontario and Québec first (`CATALOG_PRIORITY_PROVINCES`, default `["ON","QC"]`)
-`orderShards(rows, { priority })`: the priority provinces lead, in their order, whatever their length; then the other
-price shards, longest first; then the discover passes; then the details passes.
+`orderShards(rows, { priority })`: the priority provinces lead, in their order, whatever their length; then the Business
+Centre's prices & stock; then the other price shards, longest first; then the discover passes; then the details passes.
 
 `lanesFor` (one rule):
 
 | Shard | Sessions it takes |
 |---|---|
-| a priority province | up to `CATALOG_PRIORITY_LANES` (3), leaving one for each priority shard still waiting |
+| a priority province | up to `CATALOG_PRIORITY_LANES` (3), leaving one for each priority province still waiting |
+| the Business Centre's prices & stock (every warehouse) | up to `CATALOG_PRIORITY_LANES` (3), leaving one for each priority province still waiting |
 | another province's prices & stock | up to 2, leaving one for each shard still waiting behind it |
 | a details / discover pass | 1 |
 | a source with `config.lanes` | its own cap (1 … 6) |
 
-With 6 sessions: Ontario 3 + Québec 3 at 23:00; as Québec ends (~1 h) its sessions go to Alberta, BC, …; as Ontario ends
-(~1 h 50) the rest follow.
+With 6 sessions: Ontario 3 + Québec 3 at 23:00. When Québec ends (~1 h), its sessions go to the Business Centre (3 lanes,
+~20 min), then to Alberta, British Columbia and the rest. When Ontario ends (~1 h 50), the rest follow.
+
+**The Business Centre right after Ontario and Québec (Maxim, 2026-12-06: "optimize the BC also", Priceback #873).**
+`shardRank` puts it there: 8 of its 11 warehouses are in Ontario and Québec. On 12-05 → 06 it ran last: 03:52 → 04:51, one
+session, 2,743 requests. Its requests do not change; it reads earlier and on 3 lanes. Its morning refresh does not change
+either: the 5-hour refresh is the provinces' only (`dueInMorning`), and the Business Centre is read once a night. Its
+delivery price is kept: on prod it matched the in-store price in only 14 of 2,989 province pairs (13% higher on average),
+so the delivery read is real data, not a duplicate.
 
 ### 3. Lanes: one province read by several sessions at once (`samedayCatalogSource`, the price pass)
 A price shard with `lanes > 1` puts its province's warehouses in one queue, **stalest first**, and each lane (its own guest
