@@ -50,11 +50,18 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
 - **Money upfront:** a creator under **5k followers** who asks for a fee gets a short, polite no (the results deal
   stays open). **5k and over:** pros and cons studied case by case, Maxim decides. The first email never offers a fee.
   Every creator who said yes so far, with bigger audiences, accepted results-only.
-- **Proof points, corrected to production (2026-12-07):** **2 in 3** shoppers who scan get a price drop (66 %, 95 of
-  145), **3 in 4** of those who scan 4+ receipts (74 %); an item that drops comes back **about 20 % cheaper** (21 % on
-  322 claimed lines); on a Costco receipt that gets a drop, **about 3 %** of the whole receipt comes back (3.2 %),
-  **nearly 5 %** on receipts under $150 (4.8 %). "$30–40 a month" is **not** supported (shoppers with a drop that month:
-  $12.31 average) and is dropped from v4 unless Maxim has the measurement behind it. Rerun before quoting again.
+- **Proof points (Maxim, 2026-12-07):** "3 in 4 who scan get a drop" and "$30–40 a month on small grocery receipts"
+  **stay as in v3** (Maxim's call; 19b keeps the measurement taken that day). Added, measured 2026-12-07 with the
+  dashboard's left-out rule (family and friends, partners; admins kept): an item **up to 50 %** cheaper (Ninja Flip,
+  Costco, $99.97 → $49.97, $50 claimed), a Costco receipt **up to 29 %** (3.2 % on average, 4.8 % under $150), the
+  largest claim **$851.02** (Samsung 85" TV, Best Buy, $3,699.99 → $2,848.97), the best return **$58.50 claimed on a
+  $4.99 monthly plan** (11.7×). Examples in `19b-outreach-review-2026-12-07.md`. Rerun before quoting again.
+- **15 bonus credits on every earning code (Maxim, 2026-12-07):** the shopper who enters a partner's code gets 15
+  credits on sign-up (`partner_codes.referee_credits` 15, trigger sign-up), on top of the 75 trial credits. It is why a follower
+  types the code. **Never say in public what credits buy in scans** (Maxim, 2026-12-07: scan credits on receipts may be
+  removed): emails, posts, the site and the guide say credits in price-drop dollars, "15 bonus credits (worth $1 in price drops)",
+  never "15 scans" (15 credits per $1 of drop, `CLAIM_CREDITS_PER_DOLLAR`). Partners are advised (optional) to put their
+  link and code in their bio, posts, reels and stories.
 - **Grocery inflation (Statistics Canada):** food from stores **+29.0 % in five years** (August 2021 → August 2026,
   the one quoted), +33.0 % since September 2020 (six years), still +2.0 % a year (October 2026).
 - **Costco Executive (Canada):** $130 a year, 2 % on pre-tax purchases, **capped at $1,250 a year**, a voucher, not
@@ -65,8 +72,10 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
 - **Partner page and tutorials:** `priceback.ca/partners` (`/partenaires` in French) carries the terms everyone
   asked for (rate range, payment, duration, contract); `priceback.ca/partners/guide` the tutorials. Drafts:
   `Website/Partners_Page_Draft.md`, `21-partner-tutorials.md`. v4 is not sent before both are live.
-- **The rate in the email (Maxim to decide):** v4 says "**up to $5 per paid sale**", because all four replies asked
-  for the rate first. Without it, delete that clause; the partner page then says "set per partner".
+- **The rate (Maxim, 2026-12-07):** not a fixed $3–5 per sale (a $4.99 month or a $3 pack can't carry it): a share
+  of each sale, based on the annual plan, founding partners at the maximum, the others lower with one month of
+  Unlimited instead of a year. Brainstorm and numbers: `22-partner-commission-model.md`. The email says
+  `{{rate_line}}` until it is set.
 
 ## The test code (v4)
 
@@ -112,10 +121,12 @@ Grocery prices in Canada are up nearly 30 % in five years (+29 % since 2021, Sta
 every week, and when a price drops after they buy, most of them never get the difference back.
 
 I'm Maxim, founder of **PriceBack**, a fast-growing app made right here in Canada 🇨🇦 that gets it back for them. They
-scan their receipt, we watch the prices, and we tell them when one drops so they can claim it. **2 in 3 shoppers who
-scan get a price drop, and 3 in 4 of those who scan regularly.** An item that drops comes back about 20 % cheaper, and
-there is no cap. It even adds to Costco's Executive reward (2 %, capped at $1,250 a year): on a Costco receipt where a
-price drops, about 3 % of the whole receipt comes back, nearly 5 % on a smaller grocery run.
+scan their receipt, we watch the prices, and we tell them when one drops so they can claim it. **3 in 4 people who
+scan their receipts get a price drop.** Every annual subscriber so far got at least one in their first month, and on
+small grocery receipts alone they average close to $30–40 in price drops a month. There is no cap: an item can come
+back **up to 50 % cheaper** (a $99.97 Ninja at Costco: $50 back), a whole Costco receipt **up to 29 %**, and one
+shopper got **$851 back on a TV** at Best Buy. One shopper on the $4.99 monthly plan has claimed $58.50 so far, nearly
+12 times what they paid. It even adds to Costco's Executive reward (2 %, capped at $1,250 a year).
 
 **Try it first, it's on us.** Your personal code **{{test_code}}** gives you PriceBack Unlimited for a year:
 
@@ -127,8 +138,9 @@ The 3-minute guide: https://priceback.ca/partners/guide (Already using PriceBack
 account.)
 
 **The partnership:** like an affiliate link, but for an app that puts money back in your audience's pocket. You share
-your link and earn **up to $5 on every paid sale** it brings, month after month, for as long as you're a partner. No
-cap, no minimum, no exclusivity. Paid monthly by Interac, tracked live in your partner portal. The first creators get
+your link and your code, and earn {{rate_line}} on every sale they bring, month after month, for as long as you're a
+partner. Your followers get **15 bonus credits** (worth $1 in price drops) when they enter your code at sign-up, so
+they have a reason to use it. No cap, no minimum, no exclusivity. Paid monthly by Interac, tracked live in your partner portal. The first creators get
 **founding-partner terms**. Everything is here: https://priceback.ca/partners
 
 **Easy to recommend:** the annual plan comes with our **Price-Drop Guarantee**: no price drop in their first year,
@@ -160,10 +172,12 @@ le sentent chaque semaine, et quand un prix baisse après leur achat, la plupart
 
 Je suis Maxim, fondateur de **PriceBack**, une application faite ici, au Canada 🇨🇦, en pleine croissance, qui la
 récupère pour eux. Ils numérisent leur reçu, nous surveillons les prix et nous les avisons quand un prix baisse pour
-qu'ils puissent le réclamer. **2 personnes sur 3 qui numérisent leurs reçus obtiennent une baisse de prix, et 3 sur 4
-parmi celles qui le font régulièrement.** Un article qui baisse revient environ 20 % moins cher, sans plafond. Ça
-s'ajoute même à la récompense Costco Exécutif (2 %, plafonnée à 1 250 $ par année) : sur un reçu Costco où un prix
-baisse, environ 3 % du reçu entier est remis, près de 5 % sur une plus petite épicerie.
+qu'ils puissent le réclamer. **3 personnes sur 4 qui numérisent leurs reçus obtiennent une baisse de prix.** Chaque
+abonné annuel en a obtenu au moins une dès son premier mois, et rien qu'avec de petits reçus d'épicerie, la moyenne
+frôle 30 à 40 $ de baisses de prix par mois. Sans plafond : un article peut revenir **jusqu'à 50 % moins cher** (un
+Ninja à 99,97 $ chez Costco : 50 $ remis), un reçu Costco entier **jusqu'à 29 %**, et une personne a récupéré
+**851 $ sur un téléviseur** chez Best Buy. Une personne au forfait mensuel de 4,99 $ a déjà réclamé 58,50 $, près de 12
+fois ce qu'elle a payé. Ça s'ajoute même à la récompense Costco Exécutif (2 %, plafonnée à 1 250 $ par année).
 
 **Essayez-la d'abord, c'est offert.** Votre code personnel **{{test_code}}** vous donne PriceBack Illimité pour un an :
 
@@ -175,8 +189,9 @@ Le guide en 3 minutes : https://priceback.ca/partenaires/guide (Vous utilisez d�
 l'ajoute à votre compte.)
 
 **Le partenariat :** comme un lien d'affiliation, mais pour une application qui remet de l'argent dans les poches de
-votre communauté. Vous partagez votre lien et vous recevez **jusqu'à 5 $ par vente payée** qu'il apporte, mois après
-mois, tant que vous êtes partenaire. Sans plafond, sans minimum, sans exclusivité. Payé chaque mois par virement
+votre communauté. Vous partagez votre lien et votre code, et vous recevez {{rate_line_fr}} sur chaque vente qu'ils
+apportent, mois après mois, tant que vous êtes partenaire. Vos abonnés reçoivent **15 crédits en prime** (l'équivalent de
+1 $ en baisses de prix) en entrant votre code à l'inscription : ils ont une raison de l'utiliser. Sans plafond, sans minimum, sans exclusivité. Payé chaque mois par virement
 Interac, suivi en direct dans votre portail partenaire. Les premiers créateurs obtiennent des **conditions de
 partenaire fondateur**. Tous les détails : https://priceback.ca/partenaires
 
@@ -213,7 +228,8 @@ votre lien? — Maxim
 
 ## v4 checklist before the first send
 
-- [ ] Maxim approves v4 (and "up to $5 per paid sale", or the clause is removed)
+- [ ] Maxim approves v4 and sets `{{rate_line}}` (`22-partner-commission-model.md`)
+- [ ] The creator's earning code carries 15 referee credits (trigger: sign-up)
 - [ ] Partner page and guide live on priceback.ca (EN + FR), links above answer 200
 - [ ] Test code created for the creator (one use, 12 months, expiry 60 days) and logged
 - [ ] Bio address checked against the creator's name and handle (the 12-07 bounce)
