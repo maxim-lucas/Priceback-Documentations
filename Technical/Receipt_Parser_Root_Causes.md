@@ -2821,3 +2821,75 @@ the Confirm bar on the review screen). The two changes, both in the warehouse de
 | 2026-12-03 | `r_1796344074096_qa59r` (header prints the Lévis address) | Anjou #1446 | Lévis #1186 | desk Edit details, 2026-12-03; covered by #844 |
 | 2026-12-03 | `r_1796343935867_u7z8k` (no header; app bar `à Levis`, shopper in Lévis) | Anjou #1446 | Lévis #1186 | desk Edit details, 2026-12-03; covered by #844 |
 
+
+## RC-73 · Pay-station receipts: the banner glued to the first item, a void of several units, damaged amounts and totals (fixed, Priceback PR "RC-73", 2026-12-06)
+
+**Printed shape.** A Quebec pay station (`POSTE DE PAIEMENT`, `LIBRE-SERVICE`) prints its banners right above the
+first item: `POSTE DE PAIEMENT`, the member line, then `***DEBUT PRÉ-LECTURE ARTICLES***`. The items follow as a
+pre-scanned block, often column-split (names first, amounts after `***FIN PRÉ-LECTURE***`). A void prints its
+quantity row first: `ANNUL / 4 @ 74.99 / 328888 WAYSPA / 299.96-`. On these photos the TOTAL row prints damaged:
+`73795`, `73,795`, `91,95%` (the point read as a digit, the `$` as `%`). The payment prints `MONTANT: 73.95 $`.
+
+**What goes wrong** (Maxim, 2026-12-06: *"receipt with the header <Poste de paiement> had problems too in the
+first product"*; *"fix the parser and then rerun the receipt until it is accepted"*). Seven shapes, all on the
+same family of receipts:
+
+1. **The banner in the first item's name.** The geometry rows glue the banner's words to the first item:
+   `434267 POSTE DE PAIEMENT KS GREC YOG`, `ARTICLES CAMEMBERT EX`, `PRE - BLEUETS`, `DEBUT WAYSPA`; and a void's
+   marker after a name, `POINSETTIA ANNUL`. The flat text prints each row clean.
+2. **A void of N units** (`cancelAnnulledLines`) wanted the item right under `ANNUL`; the `N @ unit` row in between
+   left the block as printed, so the voided scans were billed (3fb45: 3 × 74.99 kept).
+3. **The first scan's price read `74 99`** (point as a space): the scan lost its price.
+4. **A coupon's cents read `3,0U-`** (a 0 as U): never taken off.
+5. **A named coupon under a wrapped name** (`POMMES / 214203 AMBRO 9,99 N / 000100 POMMES / 392183 AMBRO 3,00-`):
+   `rewriteNamedCouponLines` wanted the coupon directly under the item.
+6. **Woven coupon rows on a tilted photo.** The self-weld split (RC-51) read only `7.99`, never a French `7,99`; a
+   reference cut by one digit (`/ 35823`) was not the item's number; and a neighbour's coupon woven into a name
+   (`0000403615 132584 PITA / 358234 BLANC 5,99 2,00-`) had no reader at all.
+7. **The TOTAL row damaged past reading** (`73795`, `91,95%`): unread, so the quality check called a right parse
+   `totals_unread` ("Would refuse"), and the reading confidence left `total_on_paper` unverified.
+
+**Proof.** Each capture replayed with the shipped parser reproduces the stored lines exactly (3fb45 c1556: 6 lines,
+261.09; 2zjae c1470: 37 lines, 629.28 for a printed 626.28). With the fix, both photos of 3fb45 close to the cent
+(105.06 + 5.99 = 111.05), 2zjae closes (626.28 + 25.91 = 652.19), the eleven banner names lose the banner, and the
+three damaged TOTAL rows read 73.95 / 91.95 from the amount paid (only when SUBTOTAL + TAX equals it to the cent).
+The 203 committed captures, all stores, parsed before and after: only the 14 new RC-73 captures moved.
+
+**Fix.** Every rule needs the paper's proof; without it the line stays as printed.
+- `shared/costcoNameRepair.stripRegisterBanner`: a banner word leaves a name only when the receipt prints a banner
+  row AND the item's own row prints its number followed by the name without it (so `FIN DU MONDE` stays).
+- `costcoReceiptParser.cancelAnnulledLines`: `ANNUL / N @ unit / <sku> NAME / N × unit-` removes the N most recent
+  scans of that item at that price (one-row scans, a column-split run, or a run whose amounts a tilt welded onto
+  the wrong rows) only when N × unit is exactly the voided amount and all N are found.
+- `restoreSpaceReadDecimal`: `74 99` is 74.99 only when the same item number prints that amount elsewhere.
+- `restoreLetterCentsDiscount`: an O or U in the cents of a row-ending discount is a 0.
+- `rewriteNamedCouponLines`: the coupon's own wrapped half (the same letters the item wrapped above it) may sit
+  between; decimal commas read; the coupon is written with a point.
+- `splitSelfWeldedCouponRows` reads decimal commas and a reference cut by one digit;
+  `splitInterleavedNeighbourCoupon` splits a neighbour's coupon out of a name when the reference is an item row.
+- `shared/costcoReceiptSections.readTotalsSection`: RC-57's payment exception also reads a TOTAL row whose point
+  was read as a digit, or whose punctuation is damaged, and the payment's `MONTANT: 73.95 $` is an amount paid.
+- `shared/costcoReceiptNoise.fr`: the count trailer `NOMBRE TOTAL ARTICU PRE-LECTURE=3` (a cut word).
+Pinned by `__tests__/rc73PayStationReceipts.test.js` and the 14 captures in `receiptProdCaptures.test.js`
+(their names pinned too). `costcoReceiptParser.js` re-pinned in `costcoPathImmutability.test.js`.
+
+**Cases.**
+
+| Date | Receipt | Shape | Stored | Paper | Fixed by |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-01 | `r_1796593314713_3fb45` (Pointe Claire #528, c1556 / c1557) | 1, 2, 3, 6 | 6 lines, 261.09 (3 voided WAYSPA billed; a HUMMUS, a PITA and a coupon lost) | 9 lines, 105.06 + 5.99 = 111.05 | the fixed parser's reading applied 2026-12-06 (runbook); covered by this PR |
+| 2026-11-05 | `r_1796463417370_2zjae` (Sainte-Foy #516, PDF c1470) | 4, 5 | 629.28 (POMMES AMBRO 9.99, its 3.00 coupon lost) | 626.28 + 25.91 = 652.19 | the fixed parser's reading applied 2026-12-06 (runbook); covered by this PR |
+| 2026-11-09 | `r_1796497622578_2qaoq` (Gatineau #542, c1500 / c1504 / c1505) | 1, 7 | `POSTE DE PAIEMENT KS GREC YOG` | `KS GREC YOG`, TOTAL 73.95 | names only, covered by this PR |
+| 2026-11-27 | `r_1795832017144_a2tqp` (St Hubert #1359, c1296) | 1 | `POSTE DE PAIEMENT ADIDAS ENFAN` | `ADIDAS ENFAN` | covered by this PR |
+| 2026-11-28 | `r_1795901207014_86bki` (Sherbrooke #1367, c1312) | 1 | `ARTICLES CAMEMBERT EX` | `CAMEMBERT EX` | covered by this PR |
+| 2026-11-12 | `r_1794500885859_sm19u` (Pointe Claire #528, c825) | 1 | `PRE - BLEUETS` | `BLEUETS` | covered by this PR |
+| 2026-12-04 | `r_1796497591528_lwt27` (Gatineau #542, c1499 / c1503) | 1 | `POSTE DE PAIEMENT SPEED CHAMPS` | `SPEED CHAMPS` | covered by this PR |
+| 2026-11-19 | `r_1796497708540_2z3ur` (Gatineau #542, c1502 / c1506 / c1507) | 1, 7 | `POSTE DE PAIEMENT PJS LNH`, TOTAL `91,95%` / `91995` | `PJS LNH`, 91.95 | covered by this PR |
+
+**Stored names (datafix, 2026-12-06, names only).** Production held the banner in seven receipt lines and one
+catalogue register name, cleaned by id with the old value as a guard: receipt_items 3725 `POSTE DE PAIEMENT K.S.
+ESSUIE`, 6118 `PRÉ - KS PLZA MOZ`, 7196 `POSTE DE PAIEMENT FFLAKES JUMB`, 7693 `PRE - BLEUETS`, 11771 `POSTE DE
+PAIEMENT ADIDAS ENFAN`, 11828 `ARTICLES CAMEMBERT EX`, 12866 `POSTE DE PAIEMENT KS GREC YOG`; products 116786
+(2017382) `receipt_name_fr` `POSTE DE PAIEMENT ADIDAS ENFAN` → `ADIDAS ENFAN`. No figure moved. Left for a person:
+item 12383 of `r_1796396812732_2sfe5`, `Articles vend 647465 AVOCATS` with no item number (a footer counter glued in
+front of the number: a separate shape, not this one).
