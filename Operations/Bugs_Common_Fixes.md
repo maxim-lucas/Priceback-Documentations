@@ -15226,3 +15226,29 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   toggle and `/deals` set the sort to `saving`, and the server ranks the best match on its default order only.
 - Fix: `get` rethrows the cancel; `Browse` drops an answer a newer request replaced; a search is sent with the ranking order
   until the visitor picks one in the sort menu; live search from 2 characters (digits from 1).
+
+## 401. Expired drops read "Claimed" and counted as saved; Claim offered after the saving ended (Sherry, 2026-12-07)
+
+- Date: 2026-12-07 · PR: `fix/missed-expired-claims` · Area: both
+- Symptom: a shopper sees *Claimed +$x* on a drop Costco refused or she never claimed, and the hero counts it as
+  claimed money. Sherry (bought Nov 5): $6 tapped Claim on Dec 3 for a saving that ended Nov 18, refused at the desk;
+  $7 flagged claimed by the server on Dec 5 when the window closed. Prod: 234 of 309 claimed lines ($1,181.96, 90
+  shoppers) were the server's flag; 145 claims ($641) were tapped after the saving ended.
+- Root cause: (1) `receiptsRepo.autoClaimExpiredDrops` (2026-10-17) set `claimed_at` on every unclaimed drop whose
+  window closed, and every build reads `claimed_at` as a claim; (2) the Detail screen offered Claim on any line with
+  `priceDrop.detected`, which the phone never clears on a receipt it stops checking; (3) every savings sum
+  (`savingsSummary`, `getStatsAndReceipts`, `getTotalSavings`) counted any `claimed_at`.
+- Fix: one rule, `shared/claimOutcome.claimedInTime` (SQL twin `lib/claimOutcomeSql`): a claim counts only on or
+  before the drop's deadline, never the sweep's. The sweep and its flag are removed. Items carry `claimSource`; the
+  bootstrap adds `savings.claimedInTime` / `claimedLate`; the phone's `productStatus.lineOutcome` gives To claim /
+  Claimed / Missed / Expired; Claim is offered only on a drop to claim. The hero says claimed, still to claim and
+  missed apart, the missed part in red. `Technical/Missed_And_Expired_Claims.md`.
+- Files: shared/claimOutcome.js, backend/lib/claimOutcomeSql.js, backend/repos/receiptsRepo.js, backend/server.js,
+  backend/config/defaults.js, backend/lib/shopperPreview.js; src/services/{productStatus,storageService,syncService,
+  adminShopperPreview}.js, src/screens/{HomeScreen,DetailScreen,ReceiptsScreen}.js, src/components/index.js.
+- Detect next time: `SELECT cs.code, count(*), sum(claimed_savings) FROM receipt_items ri LEFT JOIN claim_sources cs
+  ON cs.id = ri.claim_source_id WHERE claimed_at IS NOT NULL GROUP BY 1` — the `expired` row must not grow;
+  `savings.claimedLate` on a shopper's bootstrap.
+- Prevent: `backend/tests/claimOutcomeSql.test.js` (JS ⇔ SQL), `savingsSummaryDb` (a late claim),
+  `__tests__/productStatus.test.js` (both of Sherry's lines), `homeHeroToClaim` (a late and a swept claim).
+

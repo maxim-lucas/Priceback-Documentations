@@ -120,7 +120,7 @@ so the two still agree — which the device-local model could never promise.
 | | Rule | Day `purchase + N` |
 |---|---|---|
 | App (`daysRemainingISO`, `isWindowOpen`), sweep + claim checks (`isWithinWindow`) | EXCLUSIVE | closed, counter reads 0 |
-| Receipt lifecycle (`isPastWindow`, `windowClosedSql`, `recomputePolicyStatus`, the heal, `autoClaimExpiredDrops`) | EXCLUSIVE since 2026-11-10 (was inclusive) | `expired` / `claimed` |
+| Receipt lifecycle (`isPastWindow`, `windowClosedSql`, `recomputePolicyStatus`, the heal; `autoClaimExpiredDrops` until its removal on 2026-12-07) | EXCLUSIVE since 2026-11-10 (was inclusive) | `expired` / `claimed` |
 | Admin receipt desk (chips, row badge, detail, account report) | `receiptsRepo.lifecycleCodeSql`, live on the owner's day | `expired` / `claimed` |
 
 **What forced it.** Maxim's $696.50 Costco receipt (bought 2026-10-11, Ontario,
@@ -143,7 +143,7 @@ already exclusive, so only the lifecycle moved.
 **The fix (hotfix `hotfix/receipt-window-one-rule`).**
 - `trackingWindow.isPastWindow` is now `!isWithinWindow` (an unusable date
   still reads "not passed"), and `windowClosedSql` is its SQL twin, defined
-  beside it. The heal and `autoClaimExpiredDrops` call it. No other copy of
+  beside it. The heal calls it (and `autoClaimExpiredDrops` did, until it was retired on 2026-12-07). No other copy of
   `purchase_date + N` vs today remains in the lifecycle code.
 - `receiptsRepo.lifecycleCodeSql` derives watching / claimed / expired live on
   the owner's province day. The desk's chips, its row badge, `getForAdmin` and
