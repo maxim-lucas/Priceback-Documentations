@@ -1,6 +1,7 @@
 # 19 · Influencer affiliate proposal (email), Canada
 
-Status (2026-12-06): **v3, approved by Maxim, sending.** Sent from **marketing@priceback.ca** (a Zoho alias of the
+Status (2026-12-06): **v3.1, approved by Maxim, sending** (v3.1: "3 in 4" without "nearly", the $30–40 a week proof,
+"active partner"; the first 7 went out as v3). Sent from **marketing@priceback.ca** (a Zoho alias of the
 support mailbox, created 2026-12-06), one personalized email per creator, to a business email the creator published
 themselves (Instagram bio / contact button, TikTok bio, Facebook page "About", YouTube "About", or their own website).
 Send log: `19a-influencer-outreach-log.md`.
@@ -24,8 +25,13 @@ Decided by Maxim, 2026-12-06:
   longer comp plan). The email promises the label, not a figure.
 - **Funnel numbers (for the speech, not quoted):** sign-up → paying about 3–4 %; **70–75 % of shoppers who scan get a
   price drop** (quoted as "nearly 3 in 4"); about 15 % of drop recipients pay for credits or subscribe.
-- **Proof points quoted (true on 2026-12-06, Maxim):** no subscriber has ever cancelled; **every annual subscriber got a
-  price drop in their first month**; fast-growing in Canada. Stop quoting one the day it stops being true.
+- **Proof points quoted (true on 2026-12-06, Maxim):** no subscriber has ever cancelled; **every annual subscriber got at
+  least one price drop in their first month**; on small grocery receipts alone, shoppers average close to **$30–40 in
+  price drops a week**; "3 in 4" scanners get a drop (no "nearly", Maxim 2026-12-06); fast-growing in Canada. Stop
+  quoting one the day it stops being true.
+- **The partner's own Unlimited Annual is kept while they are an active partner.** The email says only "for as long as
+  you're an active partner"; the rule (Maxim to set, e.g. no sign-up through the link in 90 days → the plan is not
+  renewed) goes in the partner terms sent with the link, never as a warning in the first email.
 - **The Price-Drop Guarantee** (`src/services/guaranteeService.js`): Unlimited Annual; no price drop found in the first
   year (at least 15 receipts scanned, plan kept) → PriceBack adds another year of Unlimited. Maxim: one of the strongest
   conversion points for paid users. Never call the added year "free".
@@ -35,7 +41,8 @@ Decided by Maxim, 2026-12-06:
 
 ## Targeting
 
-1. **Now: creators under 10k followers, Quebec first (French), then Ontario (English)**, then the rest of Canada.
+1. **Now: creators with 3k–10k followers, Quebec first (French), then Ontario (English)**, then the rest of Canada.
+   Under 3k is too small to bring enough sign-ups (Maxim, 2026-12-06): skipped.
    Deals / Costco / aubaines / budget / family / home content, Canadian audience, real comments. Quebec is PriceBack's
    biggest audience today, then Ontario.
 2. **Next: 10k–100k**, once the small-account wave shows replies.
@@ -58,9 +65,9 @@ Hi {{first_name}},
 {{personal_line}}. That's exactly why I'm writing.
 
 I'm Maxim, founder of **PriceBack**, a fast-growing Canadian app and the only one built for Canadian shoppers that gets
-their money back when prices drop after they buy. **Nearly 3 in 4 people who scan their receipts get a price drop**,
-every annual subscriber so far got one in their first month, and not one subscriber has cancelled. Your followers would
-use it, and you'd earn from it.
+their money back when prices drop after they buy. **3 in 4 people who scan their receipts get a price drop.** Every
+annual subscriber so far got at least one in their first month, and on small grocery receipts alone they average close
+to $30–40 in price drops a week. Not one subscriber has cancelled. Your followers would use it, and you'd earn from it.
 
 **The idea:** think of it like an affiliate link (Amazon-style), but for an app that actually puts money back in your
 audience's pocket. You share your link, and you earn on every sale it brings, month after month, for as long as you're
@@ -81,7 +88,7 @@ we add another year of Unlimited. Your followers have nothing to lose.
 
 **What you get**
 
-- PriceBack Unlimited Annual on your own account
+- PriceBack Unlimited Annual on your own account, for as long as you're an active partner
 - Earnings on every sale, tracked live in your partner portal, paid monthly
 - **Founding-partner terms**, for the first creators who join
 
@@ -129,9 +136,10 @@ Bonjour {{first_name}},
 {{personal_line}}. C'est exactement pour ça que je vous écris.
 
 Je suis Maxim, fondateur de **PriceBack**, une application canadienne en pleine croissance, la seule conçue pour les
-consommateurs d'ici qui leur fait récupérer leur argent quand un prix baisse après l'achat. **Près de 3 personnes sur 4
-qui numérisent leurs reçus obtiennent une baisse de prix**, chaque abonné annuel en a obtenu une dès son premier mois, et
-aucun abonné n'a annulé. Vos abonnés l'utiliseraient, et vous en tireriez un revenu.
+consommateurs d'ici qui leur fait récupérer leur argent quand un prix baisse après l'achat. **3 personnes sur 4 qui
+numérisent leurs reçus obtiennent une baisse de prix.** Chaque abonné annuel en a obtenu au moins une dès son premier
+mois, et rien qu'avec de petits reçus d'épicerie, la moyenne frôle 30 à 40 $ de baisses de prix par semaine. Aucun
+abonné n'a annulé. Vos abonnés l'utiliseraient, et vous en tireriez un revenu.
 
 **L'idée :** pensez à un lien d'affiliation (comme Amazon), mais pour une application qui remet vraiment de l'argent
 dans les poches de votre communauté. Vous partagez votre lien, et vous touchez un revenu sur chaque vente qu'il
@@ -152,7 +160,7 @@ leur première année ? Nous ajoutons une autre année d'Illimité. Vos abonnés
 
 **Ce que vous obtenez**
 
-- PriceBack Illimité annuel sur votre propre compte
+- PriceBack Illimité annuel sur votre propre compte, tant que vous êtes un partenaire actif
 - Un revenu sur chaque vente, suivi en direct dans votre portail partenaire, payé chaque mois
 - **Des conditions de partenaire fondateur**, pour les premiers créateurs qui se joignent à nous
 

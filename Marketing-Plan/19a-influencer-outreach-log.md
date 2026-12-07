@@ -13,7 +13,7 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 | 2026-12-06 | @lindsaytarte (Lindsay Tartelette) | Instagram · 4.4k (TikTok 19k) | FR | lindspiecreator@gmail.com | IG bio | Delivered, no reply | 2026-12-10 |
 | 2026-12-06 | @chloelaliberte (Chloé Laliberté) | TikTok · 5.2k | FR | chloe.laliberte@hotmail.fr | TikTok bio | Delivered, no reply | 2026-12-10 |
 | 2026-12-06 | @aanah.canada (Anna) | TikTok · 7.2k | FR | canhanaa22@gmail.com | TikTok bio | Delivered, no reply | 2026-12-10 |
-| 2026-12-06 | @mel.ferland (Mélina Ferland) | TikTok · 1.6k | FR | ferlandmelina@hotmail.ca | TikTok bio ("Collab") | Delivered, no reply | 2026-12-10 |
+| 2026-12-06 | @mel.ferland (Mélina Ferland) | TikTok · 1.6k | FR | ferlandmelina@hotmail.ca | TikTok bio ("Collab") | Delivered, no reply | none: under 3k (rule set after sending) |
 | 2026-12-06 | @noorcostcofinds | TikTok · 3.2k | EN | jaffriurooj1984@gmail.com | TikTok bio ("Collabs") | Delivered, no reply | 2026-12-10 |
 
 ## Next wave (10k–25k, after the small-account test)
@@ -33,7 +33,7 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 - @chaanastlouis, @manontestreviews, @alyssa.bridge, @maudelangevin, @leadaiglet: off-topic (hair, beauty, concerts,
   kinesiology).
 - @milataillefer (TikTok 9.2k, budget/finance): good fit, no business email published; check her link page next time.
-- Accounts under ~1k followers with no deals content.
+- Accounts under 3k followers (Maxim, 2026-12-06: too small to bring enough sign-ups).
 
 ## How prospects were found
 
