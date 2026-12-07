@@ -1,6 +1,6 @@
 # 22 · Partner commission model (brainstorm, 2026-12-07)
 
-Status: **brainstorm with Maxim, nothing decided.** Replaces the "$3 to $5 per sale" of doc 19 (Maxim, 2026-12-07:
+Status: **partly decided (2026-12-07, below); the first-year option's rate is open.** Replaces the "$3 to $5 per sale" of doc 19 (Maxim, 2026-12-07:
 *"$3/user is not accurate, if they buy credit or monthly it doesn't hold … base the math on the annual subscription,
 5 % of the sales … around 7.25 % after the commission for platforms … the maximum … the advantage for our founding
 partner; non-founding partners get only 1 month free subscription and less percentage"*).
@@ -8,6 +8,58 @@ partner; non-founding partners get only 1 month free subscription and less perce
 The portal already supports every shape below: a code carries `commission_pct`, `cpa_amount` (a fixed amount),
 `window_months` (how long renewals count), `hold_days` and `min_spend` (`partner_codes`, `partnerEarnings.js`). A
 change of model is data, not code.
+
+## Decided (Maxim, 2026-12-07, second round)
+
+1. **Store fees are always counted at the worst case: 30 %.** Never Apple's Small Business Program (approval may not
+   come, or the cap may be passed). Every figure in this doc and every future rate uses 30 %.
+2. **Two options, per purchase type, offered to each partner (they pick):**
+   - **Flat share of every purchase, for as long as the partnership lasts:** **6 %** founding partners, **4 %**
+     standard. Renewals of the shoppers they brought keep paying (annual purchases included, year after year): a
+     partner who stops posting still earns on them, and can bring new shoppers years later.
+   - **First-year purchases only**, at a higher share (rate to set, see below).
+   Both are starting points: they can be negotiated or adjusted when a partner refuses or asks.
+3. **Founding partners:** the maximum share and Unlimited Annual while active. **Standard partners:** the lower share
+   and 1 month of Unlimited.
+4. Maxim's view: the rate could go even lower (his reel estimate below).
+
+What 6 % / 4 % of the price costs us, at the 30 % fee: **8.6 % / 5.7 % of what we receive**.
+
+| Per purchase | Price | We receive (30 %) | 6 % founding | 4 % standard |
+|---|---|---|---|---|
+| Annual | $49.99 | $34.99 | $3.00 | $2.00 |
+| Monthly | $4.99 | $3.49 | $0.30 | $0.20 |
+| Pack $3 / $5 / $10 | | $2.10 / $3.50 / $7.00 | $0.18 / $0.30 / $0.60 | $0.12 / $0.20 / $0.40 |
+
+**The first-year option's rate, so the two are fair to each other:** a shopper who renews N years pays the flat partner
+6 % × N of one year's price. With 3 years expected, the flat option is worth 18 %, so first-year-only is about
+**15–18 % founding, 10–12 % standard**. Set it lower if renewals are expected to last longer.
+
+**Terms to update once the rates are final** (`20-partner-terms.md` §2 and `src/lib/terms.ts` in Priceback-Partners):
+§2 says renewals count for 12 months; the flat option pays them for as long as the partnership lasts. A code's
+`window_months` NULL = no end; set 12 on first-year codes.
+
+### Maxim's reel estimate, and the assumption to check
+
+Maxim: a 20k creator's reel reaches at least 50,000 people; 25 % download (Facebook's minimum); 3 % of downloads pay
+(measured on 2026-12-05) → 12,500 downloads → 375 paying → **$1,875** for the creator at $5 each.
+
+The 25 % is the step to check. On Facebook ads, ~25 % is a typical **click-to-install** rate: a quarter of the people
+who **tap the link** install, not a quarter of the people who **see** the post. From a view, 0.5–2 % usually tap a
+link in bio or a pinned comment. With the same reel:
+
+| Step | Maxim's estimate | With view → tap 1–2 % |
+|---|---|---|
+| Views | 50,000 | 50,000 |
+| Tap the link | (all) | 500–1,000 |
+| Install (25 % of taps) | 12,500 | 125–250 |
+| Pay: 3 % today / 5–10 % soon | 375 | 4–8 / 6–25 |
+| Partner earns at 6 % ($3 an annual) | | **$12–75 per reel** |
+
+An explained video converts better than an ad, and the warehouse deals, prices and live stock bring more traffic, so
+the right column is a floor, not a forecast. **The first partners' click tracking (`Technical/Partner_Click_Tracking.md`,
+phase 1) measures it**: clicks per view, installs, sign-ups and paying shoppers per reel, and the rate is set on
+that, not on either guess.
 
 ## Prices (CAD, production `subscription_plans` / `credit_packs`, 2026-12-07)
 
@@ -17,12 +69,7 @@ change of model is data, not code.
 | Unlimited Monthly | $4.99 | $4.24 | $3.49 |
 | Credit pack Starter / Pro / Max | $3 / $5 / $10 | $2.55 / $4.25 / $8.50 | $2.10 / $3.50 / $7.00 |
 
-Which fee applies: Google Play charges **15 %** on every subscription, and 15 % on the first US$1M a year of other
-sales. Apple charges **15 %** under the Small Business Program (under US$1M a year, if PriceBack is enrolled), else 30 %
-in a subscription's first year and 15 % after. **To check: is PriceBack enrolled in Apple's Small Business Program?**
-
-So 5 % of the price is **5.9 % of what we receive** at 15 %, and 7.1 % at 30 %. (The 7.25 % estimate matches a 31 %
-fee; at our size it is most likely 15 %.)
+Which fee applies: **always 30 %** (Maxim, 2026-12-07: the worst case). The 15 % column is shown for comparison only.
 
 ## Why $3–5 per sale didn't work (Maxim is right)
 
@@ -71,7 +118,7 @@ and "$1,000–2,000 a month for a 100k creator": at 5 % (about $2.75 per paying 
 roughly 360–730 new paying shoppers every month. **If A is
 chosen, that sentence comes out of the email** (a promise of earnings must be true, Competition Act).
 
-## Proposal to discuss
+## First proposal (superseded by "Decided" above)
 
 Keep Maxim's structure (founding at the maximum, standard lower with 1 month of Unlimited) and Maxim's 5 % as the
 long-term share, but pay the first year more:
@@ -90,11 +137,10 @@ pays it back. On a monthly shopper: $1.25 a month for a year, then $0.25.
 If that is too much, **option C** (a fixed amount per first purchase) is the simplest to say in an email ("$10 for
 every follower who takes the annual plan") and caps the cost exactly.
 
-## Decisions for Maxim
+## Still open
 
-1. A (5 % / 3 % flat), the proposal (25 % → 5 %, 15 % → 3 %), or C (fixed per first purchase)?
-2. How long renewals pay: 12 months (today's terms, `window_months` 12) or as long as the partner is active?
-3. Apple Small Business Program: enrolled? (It changes every figure above by up to 16 points.)
-4. The email's `{{rate_line}}`: say the number ("25 % of their first year") or "a share of every sale"?
+1. The first-year option's share (about 15–18 % founding, 10–12 % standard keeps it even with the flat 6 % / 4 %).
+2. The email's `{{rate_line}}`: "6 % of every purchase your followers make, for as long as you're a partner, or a
+   higher share of their first year: your choice".
 
 Prices from production 2026-12-07. Store fees: Apple App Store Small Business Program, Google Play service fees.
