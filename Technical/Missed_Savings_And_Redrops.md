@@ -4,6 +4,11 @@
 ledger id 58). The server code ships with the next backend deploy. The products-view changes ship with the next app
 build.
 
+
+> **Since 2026-12-07** the outcomes of a told drop are To claim, Claimed, Missed and Expired, and a claim made
+> after its deadline (or flagged by the retired sweep) is missed or expired, never claimed:
+> `Missed_And_Expired_Claims.md`.
+
 ## What Maxim asked (2026-11-09)
 
 1. *"expired savings (not claimed at the saving window) should be in expired in the products view"* — they showed

@@ -310,7 +310,7 @@ There are two jobs, one card each:
 
 | Job (`:job`) | On the card | What it runs |
 |---|---|---|
-| `priceSweep` | **Price refresh** | The scheduled sweep itself: every province's verified-drop check, the price-tag credit settlement (`tagCreditsRepo.settleAllVerified`) and the receipt status heal (expired drops flagged claimed, then overdue statuses recomputed). |
+| `priceSweep` | **Price refresh** | The scheduled sweep itself: every province's verified-drop check, the price-tag credit settlement (`tagCreditsRepo.settleAllVerified`) and the receipt status heal (overdue statuses recomputed; expired drops are no longer flagged claimed since 2026-12-07, `Technical/Missed_And_Expired_Claims.md`). |
 | `priceDropCheck` | **Price-drop check** | The verified-drop check alone (`runVerifiedDropSweep`), for every province or for one. |
 
 Each card shows whether the job is running, since when, and who started it (the
