@@ -181,10 +181,15 @@ Maxim, 2026-12-07. Priceback #888.
   only).
 - **Codes made at creation** (`createPartnerWithCodes`; `POST /api/admin/partners`, `autoCodes: false` to skip): the
   earning code (readable, 15 bonus credits at sign-up, the starting option) and the test code (`purpose = 'test'`, one
-  use, 60 days, Unlimited 12 months founding / 1 month standard, 150 credits for UGC). Redeeming the test code sets
+  use, 60 days, Unlimited 12 months founding / 1 month standard, 450 credits for UGC ($30 in price drops)). Redeeming the test code sets
   `partners.user_sub`; test-code attributions never appear in a statement.
 - **Choice:** `chooseDealOption` (portal `POST /api/partner/deal-option`, desk `POST /api/admin/partners/:id/deal-option`),
   refused with `deal_locked` once a code has a redemption (the existing freeze rule).
 - **Clicks:** `partner_clicks`, `POST /api/partner-clicks`, `partner_attributions.click_id`, see
   `Partner_Click_Tracking.md`.
 - **Partner Terms 2026-12-08:** §2 the options and renewals with no end date, §7 the test code by tier/type.
+- **A partner's own code** (`POST /api/partner/codes`, `createCustomCode`): the format of
+  `partnerCode.validateCustomPartnerCode` (4–16 letters and digits, one dash at most, 3+ letters of the name or handle,
+  no store / PriceBack / promise word), at most 3 active earning codes, the main code's deal. **One dash** may appear in
+  any partner code; every lookup (redeem, click, uniqueness, the promo namespace) compares `replace(code, '-', '')`, as
+  every app build strips the dash from what is typed. Promo codes keep the plain shape.
