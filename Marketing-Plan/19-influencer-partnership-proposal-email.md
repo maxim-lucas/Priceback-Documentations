@@ -78,9 +78,17 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
   purchase their followers make, for as long as the partnership lasts** (renewals included); store fees always counted
   at 30 %; open to negotiation when a partner refuses or asks. Market comparison and the math on our own results:
   `22-partner-commission-model.md`.
+- **Never a reference in a sent proposal (Maxim, 2026-12-07):** no program, company or benchmark named in an email,
+  a reply or a public page; say only **"our rates are in the upper range of the market"** ("nos taux sont dans le haut
+  de la fourchette du marché"). The comparisons stay in `22-partner-commission-model.md`.
+- **A partner can make their own code (Maxim, 2026-12-07)** in the portal, in one format so the brand stays ours:
+  4–16 letters and digits, one dash at most (not first or last), at least 3 letters of their name or handle, no space,
+  accent or other sign, no store name, "PriceBack" or promise word ("FREE", "GRATUIT"), never a friend code's shape,
+  at most 3 active codes, same deal as their main code. One definition: `backend/partnerCode.validateCustomPartnerCode`.
+  A code with a dash is matched without it (every build strips the dash when typed).
 - **UGC creators are never skipped (Maxim, 2026-12-07):** they get the UGC proposal below (we ask their rates and their
   average reach), and Maxim decides go or no go on their answer. **They never get Unlimited Annual: credits to
-  demonstrate the app** (their test code carries `{{demo_credits}}`, 150 by default).
+  demonstrate the app** (their test code carries `{{demo_credits}}`: **450 credits, $30 in price drops**, Maxim 2026-12-07).
 - **Three options, the partner picks (Maxim, 2026-12-07):** 6 % (founding) / 4 % of every purchase, or **10 % of the
   first purchase**, or **a fixed amount per purchase** by type; configured in the database (`PARTNER_DEAL_OPTIONS`),
   picked in the portal until the code's first sign-up, negotiable.
@@ -95,7 +103,7 @@ from a friend or a creator?"). The server refuses it after setup (`account_setup
   codes at once. The **test code** (`<NAME>TEST`, e.g. `MELAUQUEBECTEST`): one use, expires after 60 days, earns
   nothing, and **links the partner's own account** when they redeem it (the app then shows their earning code and link
   on the Invite screen). Influencers and agencies: Unlimited, **12 months founding, 1 month standard**. **UGC creators:
-  150 demo credits, never Unlimited** (Maxim, 2026-12-07). The **earning code** (from the Instagram handle or the
+  450 demo credits ($30 in price drops), never Unlimited** (Maxim, 2026-12-07). The **earning code** (from the Instagram handle or the
   name, e.g. `MELAUQUEBEC`) carries 15 bonus credits for followers and the option picked (default: share). Values:
   `app_config PARTNER_DEAL_OPTIONS` (`backend/lib/partnerDealOptions.js`). So a partner record is created **before**
   the email, and the email carries the test code; their link is `priceback.ca/p/<EARNING CODE>`.
@@ -152,7 +160,8 @@ account.)
 **The partnership:** like an affiliate link, but for an app that puts money back in your audience's pocket. You share
 your link and your code, and earn **6 % of every purchase** your followers make, renewals included, for as long as
 you're a partner. Your followers get **15 bonus credits** (worth $1 in price drops) when they enter your code at sign-up, so
-they have a reason to use it. No cap, no minimum, no exclusivity. Paid monthly by Interac, tracked live in your partner portal. The first creators get
+they have a reason to use it. No cap, no minimum, no exclusivity. Our rates are in the upper range of the market. Paid monthly by Interac, tracked live
+in your partner portal. The first creators get
 **founding-partner terms**. Everything is here: https://priceback.ca/partners
 
 **Easy to recommend:** the annual plan comes with our **Price-Drop Guarantee**: no price drop in their first year,
@@ -203,8 +212,8 @@ l'ajoute à votre compte.)
 **Le partenariat :** comme un lien d'affiliation, mais pour une application qui remet de l'argent dans les poches de
 votre communauté. Vous partagez votre lien et votre code, et vous recevez **6 % de chaque achat** de vos abonnés,
 renouvellements compris, tant que vous êtes partenaire. Vos abonnés reçoivent **15 crédits en prime** (l'équivalent de
-1 $ en baisses de prix) en entrant votre code à l'inscription : ils ont une raison de l'utiliser. Sans plafond, sans minimum, sans exclusivité. Payé chaque mois par virement
-Interac, suivi en direct dans votre portail partenaire. Les premiers créateurs obtiennent des **conditions de
+1 $ en baisses de prix) en entrant votre code à l'inscription : ils ont une raison de l'utiliser. Sans plafond, sans minimum, sans exclusivité. Nos taux sont dans le haut de la
+fourchette du marché. Payé chaque mois par virement Interac, suivi en direct dans votre portail partenaire. Les premiers créateurs obtiennent des **conditions de
 partenaire fondateur**. Tous les détails : https://priceback.ca/partenaires
 
 **Facile à recommander :** le forfait annuel inclut notre **Garantie baisse de prix** : aucune baisse de prix pendant
