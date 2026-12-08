@@ -13479,3 +13479,30 @@ drop.
 - **Done:** PR #863. `ZoomableImage` fixed for every caller (the Modal lacked its own GestureHandlerRootView).
 - **Open:** device check of the zoom; Me page "Subscribe or buy credits" redundancy: options proposed, nothing changed (Maxim
   asked for solutions, not a removal).
+
+## 2026-12-08 - Prices tab: one page, side kept, results before messages; ready lists; 4.2.0 (Priceback #890-#893)
+- **Asked (Maxim):**
+  - A faster cold load.
+  - No fake "not found" while typing.
+  - Results before messages.
+  - Clear filters keeps the warehouse.
+  - The search bar always visible.
+  - The tab choice respected.
+  - In stock on both sides.
+  - The old screens removed, every path leading to the one page.
+  - The Costco logo off the tab.
+  - The version that was meant to be 4.2.0 (it went out as 4.1.2).
+  - The partner test code.
+  - Every UI change approved on an artifact first: the proposal canvas, approved with option A, no "Ending this week",
+    and Clear filters resetting the order.
+- **Done:**
+  - #890: a partner's test code is random (65 bits).
+  - #891: every shopper warehouse's list is kept ready, and `/api/deals?quick=instock` added.
+  - #892: one Prices page (`src/services/pricesTab.js`, `navigation/pricesRedirect.js`).
+  - #893: 4.2.0 / build 78.
+- **Docs:** `Technical/Prices_Tab_One_Page.md`; the "Ready warehouse price lists" section in
+  `Operations/Infrastructure_Cost_Rules.md`.
+- **Open:**
+  - Device check of 4.2.0 (the hidden All prices list's memory, the redirect frame).
+  - Measure the cold-open latency on prod after #891 (target: p90 under 1 s).
+  - Whether 4.1.2 (build 77) was submitted to the stores is unconfirmed.

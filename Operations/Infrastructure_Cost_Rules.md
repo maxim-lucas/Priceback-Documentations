@@ -88,6 +88,27 @@ watch, so once a day is the floor (rule 1). Measured from Maxim's PC: 4 items at
 session was open. A full read of every warehouse's shop (≈ 25,700 requests a day) was measured and refused (§7a of
 `Roadmap/Stock_Availability_Roadmap.md`).
 
+### Ready warehouse price lists (2026-12-08, Priceback #891)
+
+The Prices tab's full list for a warehouse (about 6,000 rows) took 5.9 s to build (median of 46 cold builds over 48 h
+on prod; 13.1 s for the slowest 10 %, measured with `railway logs --filter "warehouse-prices built"`). Each cold build
+was a shopper waiting: the first open of a Toronto day, past the 4 h stale window, or a list evicted from a cache that
+held only 24 lists for 56 keys in use.
+
+What changed:
+- **The lists kept ready:** every (warehouse, membership) that is a shopper's home, or that was opened on the Prices
+  tab in the last 7 days (`app_usage_events`). That is 56 keys (44 warehouses), capped at 80.
+- **When they are rebuilt:** after a deploy, then every 30 minutes from 06:00 to 22:59 Toronto. Only a list older
+  than 3 h (or built on another Toronto day) is rebuilt, one at a time. A younger list costs nothing (rule 1: refresh
+  by age, never a blind rebuild).
+- **The cache:** `WH_FULL_MAX_ENTRIES` went from 24 to 80.
+
+| Cost | Estimate |
+| --- | --- |
+| Database | About 56 lists × 5 rebuilds a day × 6 s, or about 30 minutes of one connection a day. None at night. |
+| Memory | About 3.5 MB per list, about 200 MB more. Prod used 0.5 GB of 8 GB (`railway metrics`). About $2 a month. |
+| Requests to outside sources | None. The lists read our own database. |
+
 ## 4. How to re-measure
 
 ```bash
