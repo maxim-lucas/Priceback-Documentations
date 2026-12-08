@@ -79,7 +79,11 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
   at 30 %; open to negotiation when a partner refuses or asks. Market comparison and the math on our own results:
   `22-partner-commission-model.md`.
 - **UGC creators are never skipped (Maxim, 2026-12-07):** they get the UGC proposal below (we ask their rates and their
-  average reach), and Maxim decides go or no go on their answer.
+  average reach), and Maxim decides go or no go on their answer. **They never get Unlimited Annual: credits to
+  demonstrate the app** (their test code carries `{{demo_credits}}`, 150 by default).
+- **Three options, the partner picks (Maxim, 2026-12-07):** 6 % (founding) / 4 % of every purchase, or **10 % of the
+  first purchase**, or **a fixed amount per purchase** by type; configured in the database (`PARTNER_DEAL_OPTIONS`),
+  picked in the portal until the code's first sign-up, negotiable.
 
 ## The test code (v4)
 
@@ -87,11 +91,15 @@ A partner code is a "friend or creator code" typed once, **while the account is 
 from a friend or a creator?"). The server refuses it after setup (`account_setup_complete`), and the app link
 (`priceback.ca/app`) does not carry a code into the app, so the email gives the code and the three steps.
 
-- **One code per creator, one use:** admin desk → Partners → a partner named "PriceBack test access" (no earnings),
-  code e.g. `TEST-MEL`, **Unlimited months 12**, **max uses 1**, expires 60 days after the email. A shared code would
-  end up in a post. Redeeming it grants Unlimited through RevenueCat (`partnerPlanGrant`), on every build.
-- **It is not the creator's earning code.** Their audience code / link is created when they say yes, under their own
-  partner, with the portal invite. A creator never earns on their own sign-up (terms §10).
+- **Automatic (Priceback #888, migration 0086, Maxim 2026-12-07):** creating the partner on the admin desk makes both
+  codes at once. The **test code** (`<NAME>TEST`, e.g. `MELAUQUEBECTEST`): one use, expires after 60 days, earns
+  nothing, and **links the partner's own account** when they redeem it (the app then shows their earning code and link
+  on the Invite screen). Influencers and agencies: Unlimited, **12 months founding, 1 month standard**. **UGC creators:
+  150 demo credits, never Unlimited** (Maxim, 2026-12-07). The **earning code** (from the Instagram handle or the
+  name, e.g. `MELAUQUEBEC`) carries 15 bonus credits for followers and the option picked (default: share). Values:
+  `app_config PARTNER_DEAL_OPTIONS` (`backend/lib/partnerDealOptions.js`). So a partner record is created **before**
+  the email, and the email carries the test code; their link is `priceback.ca/p/<EARNING CODE>`.
+- A creator never earns on their own sign-up (terms §10): the test code's redemption never counts in a statement.
 - **Already a PriceBack user?** The code can't be entered after setup: the email says "reply and I'll add it to your
   account", and the admin grants it by hand.
 - Log the code sent in `creator_outreach.offer`.
@@ -254,9 +262,10 @@ I'd like to see if a video makes sense for us. Could you send me:
 2. how much of your audience is in Canada, and in Quebec,
 3. your rates: one video, a set of stories, and the right for us to use the video in our ads (and for how long).
 
-Your personal code **{{test_code}}** gives you PriceBack Unlimited for a year, so you can try it before anything else
-(https://priceback.ca/partners/guide). We also run an affiliate partnership (6 % of every purchase your followers
-make, for as long as you're a partner), which can come on top: https://priceback.ca/partners
+Your personal code **{{test_code}}** gives you {{demo_credits}} credits on PriceBack, so you can try it before anything
+else (https://priceback.ca/partners/guide). We also run an affiliate partnership (you choose how you earn, for example
+6 % of every purchase your followers make, for as long as you're a partner), which can come on top:
+https://priceback.ca/partners
 
 Maxim Lucas, Founder · marketing@priceback.ca
 
@@ -277,9 +286,10 @@ J'aimerais voir si une vidéo a du sens pour nous. Pourriez-vous m'envoyer :
 3. vos tarifs : une vidéo, une série de stories, et le droit d'utiliser la vidéo dans nos publicités (et pour combien
    de temps).
 
-Votre code personnel **{{test_code}}** vous donne PriceBack Illimité pendant un an, pour l'essayer avant tout
-(https://priceback.ca/partenaires/guide). Nous offrons aussi un partenariat d'affiliation (6 % de chaque achat de vos
-abonnés, tant que vous êtes partenaire), qui peut s'ajouter : https://priceback.ca/partenaires
+Votre code personnel **{{test_code}}** vous donne {{demo_credits}} crédits sur PriceBack, pour l'essayer avant tout
+(https://priceback.ca/partenaires/guide). Nous offrons aussi un partenariat d'affiliation (vous choisissez comment vous
+gagnez, par exemple 6 % de chaque achat de vos abonnés, tant que vous êtes partenaire), qui peut s'ajouter :
+https://priceback.ca/partenaires
 
 Maxim Lucas, fondateur · marketing@priceback.ca
 

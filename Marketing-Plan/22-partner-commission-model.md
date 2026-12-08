@@ -19,8 +19,17 @@ change of model is data, not code.
 | Their own PriceBack | Unlimited Annual while active | 1 month of Unlimited |
 | Their followers | 15 bonus credits (worth $1 in price drops) | same |
 
-No first-year-only option: at the same rate it is never better for the partner. Negotiable when a partner refuses or
-asks. Store fees counted at 30 % (worst case). Code setup: `commission_pct` 6 or 4, `window_months` empty (no end),
+**Updated (Maxim, 2026-12-07, fourth round): three options the partner chooses from**, all configured in the database
+(`app_config PARTNER_DEAL_OPTIONS`, `backend/lib/partnerDealOptions.js`, Priceback #888):
+
+| Option | Founding | Standard |
+|---|---|---|
+| A share of every purchase, renewals included, no end | 6 % | 4 % |
+| A share of the shopper's first purchase only | 10 % | 10 % |
+| A fixed amount per purchase, every purchase (defaults = the 6 % / 4 % money, said as amounts) | $3.00 annual, $0.30 monthly, $0.35 pack | $2.00, $0.20, $0.23 |
+
+The fixed amounts are placeholders equal in money to the share; Maxim sets the real ones in the setting. Negotiable when
+a partner refuses or asks. Store fees counted at 30 % (worst case). Code setup: `commission_pct` 6 or 4, `window_months` empty (no end),
 `referee_credits` 15 on sign-up. Partner Terms §2 ("renewals for 12 months") changes to "for as long as the
 partnership lasts" before the first founding partner signs.
 
@@ -39,7 +48,11 @@ partnership lasts" before the first founding partner signs.
 | No public creator program found | Flipp, Checkout 51, Caddle (Canada) | | |
 | **PriceBack** | $49.99 a year, $4.99 a month, packs $3–10 | **6 % / 4 %**, no end, renewals included | |
 
-Reading it: 6 % is **below the usual 15–30 %** for consumer subscription apps, and below the $4–10 Rocket Money pays
+**Maxim's reading (2026-12-07):** the programs above are not all comparable: most are US and at a much bigger scale,
+or move money (fintech). **Rocket Money is the good comparison** ($4–10 per action). **Amazon's affiliate program pays
+1–10 %** by category. 6 % sits inside Amazon's range.
+
+Earlier reading: 6 % is **below the usual 15–30 %** for consumer subscription apps, and below the $4–10 Rocket Money pays
 per action. What PriceBack offers that most don't: **no end date** (renewals pay for as long as the partnership lasts,
 where many programs stop at 12 months), the founding label, a year of Unlimited for the creator, and 15 bonus credits
 that give followers a reason to use the code. Expect more "is that all?" replies than the benchmark programs get; the
