@@ -1,6 +1,8 @@
 # priceback.ca/partners · Partner page (draft, 2026-12-07)
 
-Status: **draft for Maxim's review.** Not on the site yet. Once approved, it becomes `partners.html` and
+Status: **published 2026-12-07** at priceback.ca/partners, /partenaires, /partners/guide, /partenaires/guide
+(Priceback-Website #33, generated from this draft and `Marketing-Plan/21-partner-tutorials.md`; the site's HTML is now the
+source: change both). Original draft below. Once approved, it becomes `partners.html` and
 `partenaires.html` (FR) in Priceback-Website, in the site's existing page style (header, footer, hreflang pair,
 sitemap entries), plus the guide pages from `Marketing-Plan/21-partner-tutorials.md` at `/partners/guide` and
 `/partenaires/guide`. Priceback-Website deploys on merge, so the PR is merged only when Maxim says go.

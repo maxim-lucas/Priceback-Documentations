@@ -1,6 +1,6 @@
 # 20 · PriceBack Partner Terms (creators and agencies)
 
-Status (2026-12-06): **draft v2026-12-06, written for Maxim's review.** A partner accepts these terms in the partner
+Status (2026-12-07): **v2026-12-08 (Priceback #888, Priceback-Partners #9): the three options, renewals with no end date, the test code by tier and type.** Previous: v2026-12-06. A partner accepts these terms in the partner
 portal (partners.priceback.ca): with a checkbox when they set up their access from the invite link, and on a
 full-page "Accept the Partner Terms" screen at their next sign-in if they signed in another way or the terms changed.
 The server records who accepted which version, when, and how (`priceback.partner_terms_acceptances`, migration 0082).
@@ -27,7 +27,7 @@ Not legal advice: have a lawyer read it before the first payout.
 
 ## The terms (English)
 
-**PriceBack Partner Terms**, version 2026-12-06
+**PriceBack Partner Terms**, version 2026-12-08
 
 These terms are between you (the creator or agency named in your partner portal) and PriceBack, 128 Crevasse Road,
 Orléans, Ontario K1W 0P9. By accepting them in the partner portal you agree to them.
@@ -35,9 +35,11 @@ Orléans, Ontario K1W 0P9. By accepting them in the partner portal you agree to 
 1. **What you do.** You share PriceBack with your audience using your own link or code. You decide what, when and how
    often you post. There is no minimum and no exclusivity.
 2. **What you earn.** You earn on paid purchases (credit packs and subscriptions) made by new PriceBack shoppers who
-   signed up through your link or code: on their purchases for as long as you are a partner, and on their subscription
-   renewals during the first 12 months after their first purchase. Your rate is the deal shown on each of your codes in
-   the portal. It is set for your profile and can be different from another partner's.
+   signed up through your link or code. You choose how you earn, in the portal, before your code's first sign-up: (a) a
+   share of every purchase, renewals included, for as long as you are a partner; (b) a share of each shopper's first
+   purchase only; or (c) a fixed amount per purchase, by type (annual plan, monthly plan, credit pack). The rates of
+   each option are shown in the portal; founding partners get higher rates. Once a shopper has signed up with your
+   code, its option no longer changes for that code. Shoppers who enter your code at sign-up get bonus credits.
 3. **Tracking.** A sign-up counts for you when it comes through your link or code and is recorded by PriceBack. The
    portal shows your sign-ups, purchases, earnings, hold and payments, as totals only. You never see a shopper's
    identity, and you never ask your audience for their PriceBack details.
@@ -49,9 +51,10 @@ Orléans, Ontario K1W 0P9. By accepting them in the partner portal you agree to 
    and you send PriceBack your GST/HST number if you are registered.
 6. **Rate changes.** PriceBack may change a rate or a code with 30 days' notice in the portal or by email. A change is
    never applied backwards.
-7. **Your PriceBack plan.** While you are an active partner, PriceBack gives you PriceBack Unlimited Annual on your own
-   account. If no new shopper signs up through your link or code for 90 days in a row, PriceBack may end that plan after
-   14 days' notice. Your earnings are not affected.
+7. **Your PriceBack plan.** PriceBack gives you a personal test code for your own account. Founding partners get
+   PriceBack Unlimited for 12 months, renewed while they are active partners; other partners get one month of
+   Unlimited; UGC creators get credits to demonstrate the app. If no new shopper signs up through your link or code for
+   90 days in a row, PriceBack may end a renewed plan after 14 days' notice. Your earnings are not affected.
 8. **Founding partners.** Better terms offered to founding partners are the ones written in your invite or shown in
    your portal.
 9. **Honest posts.** Every post about PriceBack is clearly labelled as a paid partnership (#ad, or #pub / #commandité
@@ -84,7 +87,7 @@ Questions: marketing@priceback.ca.
 
 ## Les conditions (français)
 
-**Conditions des partenaires PriceBack**, version 2026-12-06
+**Conditions des partenaires PriceBack**, version 2026-12-08
 
 Ces conditions lient vous (le créateur ou l'agence nommé dans votre portail partenaire) et PriceBack, 128 Crevasse
 Road, Orléans (Ontario) K1W 0P9. En les acceptant dans le portail partenaire, vous y consentez.
@@ -92,10 +95,13 @@ Road, Orléans (Ontario) K1W 0P9. En les acceptant dans le portail partenaire, v
 1. **Ce que vous faites.** Vous présentez PriceBack à votre communauté avec votre propre lien ou code. Vous décidez
    quoi publier, quand et à quelle fréquence. Aucun minimum, aucune exclusivité.
 2. **Ce que vous gagnez.** Vous gagnez sur les achats payés (forfaits de crédits et abonnements) des nouveaux
-   utilisateurs de PriceBack inscrits avec votre lien ou code : sur leurs achats tant que vous êtes partenaire, et sur
-   les renouvellements de leur abonnement pendant les 12 mois qui suivent leur premier achat. Votre taux est l'entente
-   affichée sur chacun de vos codes dans le portail. Il est établi selon votre profil et peut différer de celui d'un
-   autre partenaire.
+   utilisateurs de PriceBack inscrits avec votre lien ou code. Vous choisissez comment vous gagnez, dans le portail,
+   avant la première inscription avec votre code : (a) une part de chaque achat, renouvellements compris, tant que vous
+   êtes partenaire; (b) une part du premier achat de chaque utilisateur seulement; ou (c) un montant fixe par achat,
+   selon le type (forfait annuel, forfait mensuel, forfait de crédits). Les taux de chaque option sont affichés dans le
+   portail; les partenaires fondateurs obtiennent des taux plus élevés. Dès qu'un utilisateur s'est inscrit avec votre
+   code, son option ne change plus pour ce code. Les utilisateurs qui entrent votre code à l'inscription reçoivent des
+   crédits en prime.
 3. **Suivi.** Une inscription vous est attribuée quand elle passe par votre lien ou code et est enregistrée par
    PriceBack. Le portail affiche vos inscriptions, achats, gains, retenues et paiements, en totaux seulement. Vous ne
    voyez jamais l'identité d'un utilisateur et vous ne demandez jamais à votre communauté ses informations PriceBack.
@@ -107,9 +113,11 @@ Road, Orléans (Ontario) K1W 0P9. En les acceptant dans le portail partenaire, v
    et vous transmettez votre numéro de TPS/TVH à PriceBack si vous êtes inscrit.
 6. **Changements de taux.** PriceBack peut modifier un taux ou un code avec un préavis de 30 jours dans le portail ou
    par courriel. Un changement ne s'applique jamais rétroactivement.
-7. **Votre forfait PriceBack.** Tant que vous êtes un partenaire actif, PriceBack vous offre PriceBack Illimité annuel
-   sur votre propre compte. Si aucun nouvel utilisateur ne s'inscrit avec votre lien ou code pendant 90 jours de
-   suite, PriceBack peut mettre fin à ce forfait après un préavis de 14 jours. Vos gains ne sont pas touchés.
+7. **Votre forfait PriceBack.** PriceBack vous donne un code d'essai personnel pour votre propre compte. Les
+   partenaires fondateurs reçoivent PriceBack Illimité pendant 12 mois, renouvelé tant qu'ils sont des partenaires
+   actifs; les autres partenaires reçoivent un mois d'Illimité; les créateurs UGC reçoivent des crédits pour présenter
+   l'application. Si aucun nouvel utilisateur ne s'inscrit avec votre lien ou code pendant 90 jours de suite, PriceBack
+   peut mettre fin à un forfait renouvelé après un préavis de 14 jours. Vos gains ne sont pas touchés.
 8. **Partenaires fondateurs.** Les meilleures conditions offertes aux partenaires fondateurs sont celles écrites dans
    votre invitation ou affichées dans votre portail.
 9. **Publications honnêtes.** Chaque publication sur PriceBack est clairement identifiée comme un partenariat rémunéré

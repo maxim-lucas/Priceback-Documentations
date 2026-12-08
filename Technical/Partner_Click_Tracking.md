@@ -1,6 +1,12 @@
 # Partner click tracking: from a follower's click to a finished sign-up (design, 2026-12-07)
 
-Status: **design for Maxim's review, nothing built.** Asked by Maxim on 2026-12-07: *"a tracking system that can make
+Status: **built 2026-12-07** (Priceback #888 backend + app, Priceback-Website #33 `/p/<CODE>` and the privacy
+sentence, Priceback-Partners #9 portal, Priceback-Admin #28 desk). Phase 1 and phase 2 together; the app half ships in
+the next build. As built: `POST /api/partner-clicks` (public, rate-limited, one click per visitor-hash per code per
+day: the worker sends a daily SHA-256 of IP + user agent + date, never stored), `partner_clicks` (migration 0086),
+`partner_attributions.click_id`, `GET /api/partner/offer` → `clicks`, `GET /api/me/partner`, app
+`src/services/partnerLink.js` (Play referrer `pb_pc` / `pb_click`, "Paste my code"). The landing page shows the code
+only, never the partner's name (open question 1, answered by privacy). Original design below. Asked by Maxim on 2026-12-07: *"a tracking system that can make
 a click of their followers with their code live until the signup finish and they can granted the extra credits and the
 partner are assured that we pay him what he should get honestly."*
 

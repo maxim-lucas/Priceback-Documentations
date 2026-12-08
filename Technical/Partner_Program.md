@@ -167,3 +167,24 @@ Migration **0043** (plan codes) follows the same procedure, **before the backend
 3. Check that `REVENUECAT_SECRET_KEY` is set on prod (`/health` → RevenueCat probe). Without it, plan codes are redeemed but their plans stay owed.
 
 Applied to the dev database on 2026-11-02.
+
+
+## Migration 0086: three earning options, tiers, UGC creators, automatic codes, link clicks (2026-12-07)
+
+Maxim, 2026-12-07. Priceback #888.
+
+- **Options** (`lib/partnerDealOptions.js`, values in `app_config PARTNER_DEAL_OPTIONS`): `share` (commission_pct on every
+  charge, no window), `first_purchase` (commission_pct, `commission_scope = 'first_purchase'`: only the first paid charge
+  earns), `per_purchase` (`per_purchase` jsonb `{ annual, monthly, pack }`, CAD per charge, the kind read from the
+  product id). Defaults: founding 6 % / 10 % / $3.00–0.30–0.35; standard 4 % / 10 % / $2.00–0.20–0.23.
+- **Tiers:** `partners.tier` founding | standard. **Types:** `ugc` added (paid per video after rates and reach; credits
+  only).
+- **Codes made at creation** (`createPartnerWithCodes`; `POST /api/admin/partners`, `autoCodes: false` to skip): the
+  earning code (readable, 15 bonus credits at sign-up, the starting option) and the test code (`purpose = 'test'`, one
+  use, 60 days, Unlimited 12 months founding / 1 month standard, 150 credits for UGC). Redeeming the test code sets
+  `partners.user_sub`; test-code attributions never appear in a statement.
+- **Choice:** `chooseDealOption` (portal `POST /api/partner/deal-option`, desk `POST /api/admin/partners/:id/deal-option`),
+  refused with `deal_locked` once a code has a redemption (the existing freeze rule).
+- **Clicks:** `partner_clicks`, `POST /api/partner-clicks`, `partner_attributions.click_id`, see
+  `Partner_Click_Tracking.md`.
+- **Partner Terms 2026-12-08:** §2 the options and renewals with no end date, §7 the test code by tier/type.
