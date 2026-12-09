@@ -71,7 +71,7 @@ PriceBack shoppers, shown without their names.</small>
 
 ### What your audience gets
 
-1. **Receipt scanner:** a photo, a screenshot of the Costco app receipt, or a PDF. PriceBack watches the prices for
+1. **Receipt scanner:** the receipt exported as a PDF from the Costco app (or a photo of the paper receipt). PriceBack watches the prices for
    the store's whole adjustment window (30 days at Costco).
 2. **Price-drop alerts:** a notification the moment a price drops, with the amount they are owed.
 3. **Claim assistant:** what to show at the counter, or the email and phone script for online orders.
@@ -178,7 +178,7 @@ réclamations et de vrais achats d'utilisateurs de PriceBack, sans leur nom.</sm
 
 ### Ce que votre communauté obtient
 
-1. **Numérisation des reçus :** une photo, une capture du reçu de l'application Costco ou un PDF. PriceBack surveille
+1. **Numérisation des reçus :** le reçu exporté en PDF depuis l'application Costco (ou une photo du reçu papier). PriceBack surveille
    les prix pendant toute la période d'ajustement du magasin (30 jours chez Costco).
 2. **Alertes de baisse de prix :** une notification dès qu'un prix baisse, avec le montant dû.
 3. **Assistant de réclamation :** quoi montrer au comptoir, ou le courriel et le texte d'appel pour les achats en
