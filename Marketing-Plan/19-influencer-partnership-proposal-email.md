@@ -75,7 +75,7 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
 - **The rate (Maxim, 2026-12-07):** not a fixed $3–5 per sale (a $4.99 month or a $3 pack can't carry it): a share
   of each sale, based on the annual plan, founding partners at the maximum, the others lower with one month of
   Unlimited instead of a year. **Final (Maxim, 2026-12-07): founding partners 6 %, standard partners 4 %, of every
-  purchase their followers make, for as long as the partnership lasts** (renewals included); store fees always counted
+  purchase their followers make in each follower's first year, for as long as the partnership lasts** (Maxim, 2026-12-08: first year of the user only; was "renewals included, no end"); store fees always counted
   at 30 %; open to negotiation when a partner refuses or asks. Market comparison and the math on our own results:
   `22-partner-commission-model.md`.
 - **Never a reference in a sent proposal (Maxim, 2026-12-07):** no program, company or benchmark named in an email,
@@ -158,7 +158,7 @@ The 3-minute guide: https://priceback.ca/partners/guide (Already using PriceBack
 account.)
 
 **The partnership:** like an affiliate link, but for an app that puts money back in your audience's pocket. You share
-your link and your code, and earn **6 % of every purchase** your followers make, renewals included, for as long as
+your link and your code, and earn **6 % of every purchase** each of your followers makes in their first year with PriceBack, for as long as
 you're a partner. Your followers get **15 bonus credits** (worth $1 in price drops) when they enter your code at sign-up, so
 they have a reason to use it. No cap, no minimum, no exclusivity. Our rates are in the upper range of the market. Paid monthly by Interac, tracked live
 in your partner portal. The first creators get
@@ -210,8 +210,8 @@ Le guide en 3 minutes : https://priceback.ca/partenaires/guide (Vous utilisez d�
 l'ajoute à votre compte.)
 
 **Le partenariat :** comme un lien d'affiliation, mais pour une application qui remet de l'argent dans les poches de
-votre communauté. Vous partagez votre lien et votre code, et vous recevez **6 % de chaque achat** de vos abonnés,
-renouvellements compris, tant que vous êtes partenaire. Vos abonnés reçoivent **15 crédits en prime** (l'équivalent de
+votre communauté. Vous partagez votre lien et votre code, et vous recevez **6 % de chaque achat** que chacun de vos abonnés fait pendant sa première année avec PriceBack,
+tant que vous êtes partenaire. Vos abonnés reçoivent **15 crédits en prime** (l'équivalent de
 1 $ en baisses de prix) en entrant votre code à l'inscription : ils ont une raison de l'utiliser. Sans plafond, sans minimum, sans exclusivité. Nos taux sont dans le haut de la
 fourchette du marché. Payé chaque mois par virement Interac, suivi en direct dans votre portail partenaire. Les premiers créateurs obtiennent des **conditions de
 partenaire fondateur**. Tous les détails : https://priceback.ca/partenaires
@@ -249,6 +249,9 @@ votre lien? — Maxim
 
 ## v4 · UGC creators (a different proposal: their rates and reach first)
 
+UGC creators have their own pages, kept off the partner page (Maxim, 2026-12-08): `priceback.ca/ugc` (EN) and
+`priceback.ca/createurs-ugc` (FR), `noindex`, not linked from the partner page.
+
 For a creator whose bio sells UGC or content by the piece, or who answers that they don't work on commission alone.
 Never skipped (Maxim, 2026-12-07): we ask their rates and their average reach, then Maxim decides go or no go. The
 email promises nothing and names no budget. Their reply goes in `creator_outreach` (kind `reply`, the rates and reach
@@ -273,8 +276,8 @@ I'd like to see if a video makes sense for us. Could you send me:
 
 Your personal code **{{test_code}}** gives you {{demo_credits}} credits on PriceBack, so you can try it before anything
 else (https://priceback.ca/partners/guide). We also run an affiliate partnership (you choose how you earn, for example
-6 % of every purchase your followers make, for as long as you're a partner), which can come on top:
-https://priceback.ca/partners
+6 % of every purchase your followers make in their first year, for as long as you're a partner), which can come on top. Everything for UGC creators:
+https://priceback.ca/ugc
 
 Maxim Lucas, Founder · marketing@priceback.ca
 
@@ -297,8 +300,8 @@ J'aimerais voir si une vidéo a du sens pour nous. Pourriez-vous m'envoyer :
 
 Votre code personnel **{{test_code}}** vous donne {{demo_credits}} crédits sur PriceBack, pour l'essayer avant tout
 (https://priceback.ca/partenaires/guide). Nous offrons aussi un partenariat d'affiliation (vous choisissez comment vous
-gagnez, par exemple 6 % de chaque achat de vos abonnés, tant que vous êtes partenaire), qui peut s'ajouter :
-https://priceback.ca/partenaires
+gagnez, par exemple 6 % de chaque achat de vos abonnés pendant leur première année, tant que vous êtes partenaire), qui peut s'ajouter. Tout pour les créateurs UGC :
+https://priceback.ca/createurs-ugc
 
 Maxim Lucas, fondateur · marketing@priceback.ca
 

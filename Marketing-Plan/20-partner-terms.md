@@ -36,7 +36,7 @@ Orléans, Ontario K1W 0P9. By accepting them in the partner portal you agree to 
    often you post. There is no minimum and no exclusivity.
 2. **What you earn.** You earn on paid purchases (credit packs and subscriptions) made by new PriceBack shoppers who
    signed up through your link or code. You choose how you earn, in the portal, before your code's first sign-up: (a) a
-   share of every purchase, renewals included, for as long as you are a partner; (b) a share of each shopper's first
+   share of every purchase each shopper makes in their first year (12 months from their sign-up with your code), for as long as you are a partner; (b) a share of each shopper's first
    purchase only; or (c) a fixed amount per purchase, by type (annual plan, monthly plan, credit pack). The rates of
    each option are shown in the portal; founding partners get higher rates. Once a shopper has signed up with your
    code, its option no longer changes for that code. Shoppers who enter your code at sign-up get bonus credits.
@@ -96,7 +96,7 @@ Road, Orléans (Ontario) K1W 0P9. En les acceptant dans le portail partenaire, v
    quoi publier, quand et à quelle fréquence. Aucun minimum, aucune exclusivité.
 2. **Ce que vous gagnez.** Vous gagnez sur les achats payés (forfaits de crédits et abonnements) des nouveaux
    utilisateurs de PriceBack inscrits avec votre lien ou code. Vous choisissez comment vous gagnez, dans le portail,
-   avant la première inscription avec votre code : (a) une part de chaque achat, renouvellements compris, tant que vous
+   avant la première inscription avec votre code : (a) une part de chaque achat que chaque utilisateur fait pendant sa première année (12 mois suivant son inscription avec votre code), tant que vous
    êtes partenaire; (b) une part du premier achat de chaque utilisateur seulement; ou (c) un montant fixe par achat,
    selon le type (forfait annuel, forfait mensuel, forfait de crédits). Les taux de chaque option sont affichés dans le
    portail; les partenaires fondateurs obtiennent des taux plus élevés. Dès qu'un utilisateur s'est inscrit avec votre

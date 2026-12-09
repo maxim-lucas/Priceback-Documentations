@@ -86,7 +86,7 @@ Made in Canada 🇨🇦, in English and French. Costco and Best Buy today, Home 
 
 | | |
 |---|---|
-| **Your earnings** | **6 %** of every purchase your followers make, renewals included (founding partners); 4 % for partners who join later |
+| **Your earnings** | **6 %** of every purchase each of your followers makes in their first year (founding partners); 4 % for partners who join later |
 | **How long** | On your sign-ups' purchases and renewals, for as long as you're a partner |
 | **Payment** | Monthly, by Interac e-Transfer, from $25 owed (smaller amounts carry over) |
 | **Tracking** | Your partner portal shows your sign-ups, sales, earnings and payments live, as totals |
@@ -120,7 +120,6 @@ their creators).
 **Is there a contract?** Yes, the Partner Terms you accept in your portal: [read them] (→ partners.priceback.ca/terms).
 **Do I have to disclose?** Yes. Every post is labelled #ad (#pub / #commandité in French), as Canadian law and Ad
 Standards require.
-**Can I promise my followers a saving?** No. Say what you saw in your own use; savings depend on what people buy.
 **Is PriceBack part of Costco?** No. PriceBack is independent and not affiliated with Costco, Best Buy, The Home Depot
 or RONA.
 **What if I already use PriceBack?** Write to us: we add your partner plan to your existing account.
@@ -195,7 +194,7 @@ Fait au Canada 🇨🇦, en français et en anglais. Costco et Best Buy aujourd'
 
 | | |
 |---|---|
-| **Vos gains** | **6 %** de chaque achat de vos abonnés, renouvellements compris (partenaires fondateurs); 4 % pour les partenaires qui se joignent plus tard |
+| **Vos gains** | **6 %** de chaque achat que chacun de vos abonnés fait pendant sa première année (partenaires fondateurs); 4 % pour les partenaires qui se joignent plus tard |
 | **Pendant combien de temps** | Sur les achats et les renouvellements de vos inscrits, tant que vous êtes partenaire |
 | **Paiement** | Chaque mois, par virement Interac, dès 25 $ dus (un montant plus petit est reporté) |
 | **Suivi** | Votre portail partenaire affiche en direct vos inscriptions, ventes, gains et paiements, en totaux |
