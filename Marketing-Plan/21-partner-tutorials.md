@@ -5,8 +5,8 @@ and `priceback.ca/partenaires/guide` (linked from the v4 email, the partner page
 and every reply). Each tutorial is short enough to become a 30–60 s screen recording later (the YouTube tutorials
 already feed `priceback.ca/blog/tutorials`).
 
-Checked against the app and the portal on 2026-12-07: onboarding's code field ("Got a code from a friend or a
-creator?", `OnboardingScreen`, sign-up only, `account_setup_complete` after), scan sources (camera, gallery, PDF /
+Checked against the app and the portal on 2026-12-07: onboarding's code field ("Have a promo code?" / « Vous avez un code promo? »,
+`AccountStep`, rechecked 2026-12-08, sign-up only, `account_setup_complete` after), scan sources (camera, gallery, PDF /
 text / email file), the Claim Assistant (Costco warehouse purchases are claimed in person, with the receipt shown
 from the app), the portal's pages (invite, terms, dashboard, share kit, payment details). Change this guide when one
 of those changes.
@@ -27,18 +27,20 @@ install referrer pre-fills the onboarding field. Until then, every post says the
 1. Download PriceBack: https://priceback.ca/app (iPhone and Android).
 2. Choose your language, then sign in with Google or Apple.
 3. On the set-up screen, fill in your postal code and your Costco warehouse.
-4. Under **"Got a code from a friend or a creator?"**, type your personal code, then finish.
+4. Under **"Have a promo code?"**, type your personal code, then finish.
 5. Your account now shows **Unlimited**.
 
 The code only works **while the account is created**. Already using PriceBack? Email marketing@priceback.ca and we
 add it to your account.
 
 **2. Scan your first receipt**
-1. Tap **Scan**.
-2. Take a photo of a paper receipt (flat, well lit, the whole receipt), or **Choose from Gallery** for a screenshot
-   of the receipt in the Costco app, or **Upload File** for a PDF or an emailed receipt.
-3. Check the date and the warehouse. If PriceBack isn't sure of the warehouse, it asks you to confirm it.
-4. Tap **Start tracking**. PriceBack now watches every item for the store's adjustment window (30 days at Costco).
+1. In the Costco app, open **Orders & Purchases**, then the receipt of a warehouse purchase, and tap **Print This Receipt**.
+2. Save it as a PDF. iPhone: tap Share, then **Save to Files**. Android: pick the **Save as PDF** printer.
+3. In PriceBack, tap **Scan**, then **Upload File**, and pick the PDF. You get the whole receipt, with its date and
+   totals. No Costco app? Take a photo of the paper receipt (flat, well lit, the whole receipt). Never a screenshot
+   (Maxim, 2026-12-08: the PDF export is the way, as in the app's tip notification).
+4. Check the date and the warehouse. If PriceBack isn't sure of the warehouse, it asks you to confirm it.
+5. Tap **Start tracking**. PriceBack now watches every item for the store's adjustment window (30 days at Costco).
 
 Tip: scan receipts from the last 30 days, not only today's. A receipt from two weeks ago can already have a drop.
 
@@ -124,18 +126,19 @@ Questions: marketing@priceback.ca
 1. Téléchargez PriceBack : https://priceback.ca/app (iPhone et Android).
 2. Choisissez votre langue, puis connectez-vous avec Google ou Apple.
 3. À l'écran de configuration, entrez votre code postal et votre entrepôt Costco.
-4. Dans **« Un code d'un ami ou d'un créateur ? »**, tapez votre code personnel, puis terminez.
+4. Dans **« Vous avez un code promo? »**, tapez votre code personnel, puis terminez.
 5. Votre compte affiche maintenant **Illimité**.
 
 Le code fonctionne seulement **à la création du compte**. Vous utilisez déjà PriceBack? Écrivez à
 marketing@priceback.ca et nous l'ajoutons à votre compte.
 
 **2. Numériser votre premier reçu**
-1. Touchez **Scanner**.
-2. Prenez en photo un reçu papier (à plat, bien éclairé, le reçu au complet), ou **Choisir de la galerie** pour
-   une capture du reçu de l'application Costco, ou **Téléverser un fichier** pour un PDF ou un reçu reçu par courriel.
-3. Vérifiez la date et l'entrepôt. Si PriceBack n'est pas certaine de l'entrepôt, elle vous demande de le confirmer.
-4. Touchez **Démarrer le suivi**. PriceBack surveille chaque article pendant la période d'ajustement du magasin
+1. Dans l'application Costco, ouvrez **Commandes et achats**, puis le reçu d'un achat en entrepôt, et touchez **Imprimer ce reçu**.
+2. Enregistrez-le en PDF. iPhone : touchez Partager, puis **Enregistrer dans Fichiers**. Android : choisissez l'imprimante **Enregistrer au format PDF**.
+3. Dans PriceBack, touchez **Scanner**, puis **Téléverser un fichier**, et choisissez le PDF. Vous obtenez tout le reçu,
+   avec sa date et ses totaux. Sans l'application Costco, prenez le reçu papier en photo (à plat, bien éclairé, le reçu au complet).
+4. Vérifiez la date et l'entrepôt. Si PriceBack n'est pas certaine de l'entrepôt, elle vous demande de le confirmer.
+5. Touchez **Démarrer le suivi**. PriceBack surveille chaque article pendant la période d'ajustement du magasin
    (30 jours chez Costco).
 
 Astuce : numérisez les reçus des 30 derniers jours, pas seulement celui d'aujourd'hui. Un reçu d'il y a deux
