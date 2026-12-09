@@ -2893,3 +2893,58 @@ PAIEMENT ADIDAS ENFAN`, 11828 `ARTICLES CAMEMBERT EX`, 12866 `POSTE DE PAIEMENT 
 (2017382) `receipt_name_fr` `POSTE DE PAIEMENT ADIDAS ENFAN` → `ADIDAS ENFAN`. No figure moved. Left for a person:
 item 12383 of `r_1796396812732_2sfe5`, `Articles vend 647465 AVOCATS` with no item number (a footer counter glued in
 front of the number: a separate shape, not this one).
+
+
+## RC-74 · A running items-sold count printed mid-receipt ended the item list (fixed, Priceback #897, 2026-12-09)
+
+**Printed shape.** Business Centre registers print a bottom-of-basket block in the middle of the receipt, with a
+running count, and then keep printing items:
+
+```
+1691714 EAU ESKA               5,49
+        CONSIGNE QC            3,50
+********* Bas du panier ***********
+***** Compte bas du panier 0 *****
+NOMBRE D'ARTICLES VENDUS= 3
+ 2 @ 118,90
+8882024 TIMBRES2024          237,80 FP
+1377112 NAT PLUS 2%            6,39
+...
+        SOUS-TOTAL           372,79
+```
+
+English: `TOTAL NUMBER OF ITEMS SOLD = 6` among the items (Gloucester BCTR #802).
+
+**What goes wrong** (Maxim, 2026-12-09: *"a very good receipt quality was scanned and wasnt parsed properly (2 or 3
+items only) … yesterday few similar cases"*). The cleanup already removed the basket banner and its count, but not
+the items-sold row printed with them. Two readers took that row as the receipt's own counter:
+
+1. `costcoItemBlockEnd` (`src/services/costcoReceiptParser.js`) fenced the item block at the **first** row matching
+   `FOOTER_CHECK_ROW_RE`, so everything below the basket block was cut. Introduced with the footer fence (#512).
+2. `readItemsSold` (`shared/costcoReceiptSections.js`) read the first `ARTICLES VENDUS` row anywhere as the
+   receipt's items-sold count (3), which the parse's self-check and unit cap used.
+
+The auto-fix and the desk then started from a 6–7 line reading. On j2roc the second `NAT PLUS 2%` came back from the
+auto-fix with no printed name (the shopper's pen stroke crosses it), shown as UNKNOWN.
+
+**Proof.** The production captures replayed with `main` reproduce the cut: j2roc c1650 6 lines (sum 38.77, the lines
+above the basket block), c1651 7 lines; de7go c1602 6 lines. With the fix: j2roc both captures 14/15 lines,
+**372.79 = SOUS-TOTAL to the cent**; de7go 17 lines; hktsi c1311 closes (129.97 + 9.30 = 139.27). Every committed
+capture parses byte-identically (no golden snapshot line moved).
+
+**Fix (Priceback #897).** One rule in the sections module: `segmentCostcoLines(...).countFloor` = the first SUBTOTAL or
+grand-total row. A count row above it is a basket count: not the fence (`costcoItemBlockEnd`), not the items-sold count
+(`readItemsSold`), and removed from the item block by the Costco denoise step `dropBasketCountRows`. A frame with no
+totals row keeps the old behaviour. `TOTAL TAX` / `INSTANT SAVINGS` rows still fence as before.
+
+**Ships with:** the next app build (the item parser runs on the phone). The server's printed-figure checks use the new
+`readItemsSold` once #897 is deployed.
+
+**Prod blast radius** (stored `raw_ocr` with an items-sold row before the subtotal, 2026-12-09): 4 receipts.
+
+| Receipt | Warehouse | Date | Lines kept | Status |
+|---|---|---|---|---|
+| `r_1796818020659_j2roc` | St Hubert BCTR #801 | 2026-12-08 | 6–7 of 14 | Fixed by hand on the desk 2026-12-09; covered by #897 |
+| `r_1796680389363_de7go` | Gloucester BCTR #802 | 2026-12-07 | 6 of 22 | Fixed by hand on the desk; covered by #897 (17 lines; a crumpled price column is a separate residual) |
+| `r_1795899487871_hktsi` | (id 3) | 2026-11-28 | 2 of 3 on the re-read | Covered by #897 |
+| `r_1796169115378_w0ng5` | (id 98) | 2026-12-01 | 14 of 14 | Not affected: parses the same on `main` and with #897, closes (165.10 + 4.94 = 170.04) |

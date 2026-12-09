@@ -13506,3 +13506,28 @@ drop.
   - Device check of 4.2.0 (the hidden All prices list's memory, the redirect frame).
   - Measure the cold-open latency on prod after #891 (target: p90 under 1 s).
   - Whether 4.1.2 (build 77) was submitted to the stores is unconfirmed.
+
+
+## 2026-12-09 · Receipt cut at a mid-receipt items-sold count (RC-74); a new shopper's held drops; held-approval popup
+
+- **Asked (Maxim):**
+  - A good-quality receipt read only 2–3 items; "Fix automatically" found more but named the Natrel milk UNKNOWN; a big
+    regression, with similar cases the day before. Fix it now and find the root cause.
+  - Two price drops approved for a new shopper did not reach them and their credits were not charged.
+  - If drops are held, show a small popup (even 2 seconds) so the approving admin knows what happens.
+- **Found:**
+  - RC-74: Business Centre registers print a running `NOMBRE D'ARTICLES VENDUS= 3` / `TOTAL NUMBER OF ITEMS SOLD = 6`
+    under a mid-receipt "Bas du panier" block; the parser ended the items there. Not an app-version regression: the same
+    cut on `main` and on 4.1.1.
+  - The new shopper's two drops (receipt `r_1796818845392_b4kow`, BC) are approved and HELD by the Dec 4 morning hold:
+    approved ~07:00 Pacific, they leave at 09:00 Pacific (17:00 UTC) and are charged then. Not a bug.
+- **Done:**
+  - Priceback #897: `countFloor` (sections), `costcoItemBlockEnd`, `readItemsSold`, `dropBasketCountRows`;
+    `shared/heldDropNotice` and the popup on the app's queue and Potential screens. Tests in the same commit.
+  - Priceback-Admin #29: the same notice as a 6 s toast on the web desk.
+  - RC-74 section in `Technical/Receipt_Parser_Root_Causes.md`.
+- **Open:**
+  - Merge #897 in a quiet window (backend/shared change, deploy rule), and Admin #29.
+  - The phone fix reaches shoppers with the next app build.
+  - de7go's residual: the crumpled photo shifts its price column ($86.05 short after the fix).
+  - Confirm after 17:00 UTC that the two held pushes went out and the commission was taken.
