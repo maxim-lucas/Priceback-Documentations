@@ -8,7 +8,7 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 
 | Date (ET) | Creator | Platform · followers | Lang | Address | Where published | Status | Follow-up due |
 |---|---|---|---|---|---|---|---|
-| 2026-12-06 | @costcodealsqc (Costco Deals Quebec) | Instagram · 7.0k | FR | costcodealsqc@gmail.com | Linktree (IG bio link) | Delivered, no reply | 2026-12-10 |
+| 2026-12-06 | @costcodealsqc (Costco Deals Quebec) | Instagram · 7.0k | FR | costcodealsqc@gmail.com | Linktree (IG bio link) | **Replied 12-07**; answered 12-08 (template A, STEPHANIEDEA, portal invite) | — |
 | 2026-12-06 | @andreannedesj (Andréanne Desjardins) | Instagram · 4.3k (TikTok 16k) | FR | andreanne@prismeinfluence.com | IG bio | Delivered, no reply | 2026-12-10 |
 | 2026-12-06 | @lindsaytarte (Lindsay Tartelette) | Instagram · 4.4k (TikTok 19k) | FR | lindspiecreator@gmail.com | IG bio | Delivered, no reply | 2026-12-10 |
 | 2026-12-06 | @chloelaliberte (Chloé Laliberté) | TikTok · 5.2k | FR | chloe.laliberte@hotmail.fr | TikTok bio | Delivered, no reply | 2026-12-10 |
@@ -16,14 +16,14 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 | 2026-12-06 | @mel.ferland (Mélina Ferland) | TikTok · 1.6k | FR | ferlandmelina@hotmail.ca | TikTok bio ("Collab") | Delivered, no reply | ask Maxim first (under 3k) |
 | 2026-12-06 | @noorcostcofinds | TikTok · 3.2k | EN | jaffriurooj1984@gmail.com | TikTok bio ("Collabs") | Delivered, no reply | 2026-12-10 |
 | 2026-12-06 | @laurenceroussel (Laurence Roussel) | TikTok · 13.8k | FR | laurenceroussel@hotmail.ca | TikTok bio ("Collabs/UGC") | Sent, no reply | 2026-12-10 |
-| 2026-12-06 | @melauquebec | TikTok · 13.7k | FR | mel_auquebec@outlook.com | TikTok bio ("Collab?") | **Replied 12-07** (12.5 h): wants to know more | — |
+| 2026-12-06 | @melauquebec | TikTok · 13.7k | FR | mel_auquebec@outlook.com | TikTok bio ("Collab?") | **Replied 12-07** (12.5 h): wants to know more; answered 12-08 (template A, MELAUQUEBEC, portal invite) | — |
 | 2026-12-06 | @lets_try_it_mama | TikTok · 20.4k | FR | lets_try_it_mama@hotmail.com | TikTok bio ("Collab") | Sent, no reply | 2026-12-10 |
-| 2026-12-06 | @majorieguilbault (Majorie Guilbault) | TikTok · 22.2k | FR | majoguilbault@outlook.com | TikTok bio | **Replied 12-06** (3 h): very interested, wants to test the app, asks commission + payment terms | — |
+| 2026-12-06 | @majorieguilbault (Majorie Guilbault) | TikTok · 22.2k | FR | majoguilbault@outlook.com | TikTok bio | **Replied 12-06** (3 h): very interested, wants to test the app, asks commission + payment terms; answered 12-08 (template A, MAJORIEGUILB, portal invite) | — |
 | 2026-12-06 | @marielaurenceproulx (Marie-Laurence Proulx) | TikTok · 6.5k | FR | proulxmarielaurence@gmail.com | TikTok bio | Sent, no reply | 2026-12-10 |
-| 2026-12-06 | @tryciacoiffeusestyliste (Trycia) | TikTok · 12.3k | FR | aliastrycia@gmail.com | TikTok bio ("Collab") | **Replied 12-06** (12 min): asks a hybrid deal (paid content + affiliate), commission %, duration, contract | — |
+| 2026-12-06 | @tryciacoiffeusestyliste (Trycia) | TikTok · 12.3k | FR | aliastrycia@gmail.com | TikTok bio ("Collab") | **Replied 12-06** (12 min): asks a hybrid deal (paid content + affiliate), commission %, duration, contract; answered 12-08 (template D: same deal for all, rates via /createurs-ugc, 450-credit test code, TRYCIATURGEO, portal invite); any fee = Maxim decides | — |
 | 2026-12-07 | @andreeann.chevrier (Andrée-Ann Chevrier) | TikTok · 10.4k | FR | aa.chevierr@gmail.com | TikTok bio | **Bounced** (no such Gmail user: typo in her bio) | ask Maxim: DM instead? |
 | 2026-12-07 | @genevieve.geteste (Geneviève, Lévis) | TikTok · 21.5k | FR | getestequebec@gmail.com | TikTok bio | Sent | 2026-12-11 |
-| 2026-12-07 | @paule_tiff (Tiffany, Saguenay) | TikTok · 5.8k | FR | tiffanysecret13@gmail.com | TikTok bio | Sent | 2026-12-11 |
+| 2026-12-07 | @paule_tiff (Tiffany, Saguenay) | TikTok · 5.8k | FR | tiffanysecret13@gmail.com | TikTok bio | **Replied 12-07**; answered 12-08 (template A, TIFFANYSECRE, portal invite) | — |
 
 Wave 2 (10k–25k, approved by Maxim 2026-12-06) went out as v3.1 (made in Canada, $30–40 a month, active partner).
 
