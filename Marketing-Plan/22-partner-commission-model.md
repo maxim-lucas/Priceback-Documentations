@@ -15,7 +15,7 @@ change of model is data, not code.
 | | Founding partners | Standard partners |
 |---|---|---|
 | Share of every purchase (subscriptions, renewals, credit packs) by the followers they bring | **6 %** | **4 %** |
-| How long | as long as the partnership lasts, renewals included | same |
+| How long | each shopper's first year only (12 months from sign-up), for as long as the partnership lasts | same |
 | Their own PriceBack | Unlimited Annual while active | 1 month of Unlimited |
 | Their followers | 15 bonus credits (worth $1 in price drops) | same |
 
@@ -24,7 +24,7 @@ change of model is data, not code.
 
 | Option | Founding | Standard |
 |---|---|---|
-| A share of every purchase, renewals included, no end | 6 % | 4 % |
+| A share of every purchase in the shopper's first year | 6 % | 4 % |
 | A share of the shopper's first purchase only | 10 % | 10 % |
 | A fixed amount per purchase, every purchase (defaults = the 6 % / 4 % money, said as amounts) | $3.00 annual, $0.30 monthly, $0.35 pack | $2.00, $0.20, $0.23 |
 
@@ -46,7 +46,7 @@ partnership lasts" before the first founding partner signs.
 | Wealthsimple (Canada) | free | $25 per referral, +$50 "Super Referrer" | wealthsimple.com/promotions |
 | YNAB / Monarch (budgeting, US) | $109 / $99.99 a year | no public creator rate found | myfinancialfreedomtracker.com |
 | No public creator program found | Flipp, Checkout 51, Caddle (Canada) | | |
-| **PriceBack** | $49.99 a year, $4.99 a month, packs $3–10 | **6 % / 4 %**, no end, renewals included | |
+| **PriceBack** | $49.99 a year, $4.99 a month, packs $3–10 | **6 % / 4 %**, on each shopper's first year only | |
 
 **Maxim's reading (2026-12-07):** the programs above are not all comparable: most are US and at a much bigger scale,
 or move money (fintech). **Rocket Money is the good comparison** ($4–10 per action). **Amazon's affiliate program pays

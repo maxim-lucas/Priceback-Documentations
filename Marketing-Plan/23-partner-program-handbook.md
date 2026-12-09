@@ -27,7 +27,7 @@ Desk: admin.priceback.ca → Partners.
 - **Results only.** No upfront fee in the first email, ever. A creator **under 5k followers** who asks for money gets a
   short, polite no; **5k and over**: pros and cons, Maxim decides (2026-12-07).
 - **Three options, the partner picks** (in the portal until their code's first sign-up; negotiable):
-  6 % founding / 4 % standard of every purchase, renewals included, no end date · 10 % of the first purchase ·
+  6 % founding / 4 % standard of every purchase in each shopper's first year only · 10 % of the first purchase ·
   a fixed amount per purchase type. Values in the database (`app_config PARTNER_DEAL_OPTIONS`).
 - **Store fees are always counted at 30 %** (worst case), never the 15 % small-business rate.
 - **Founding partners**: Unlimited 12 months (renewed while active) and the higher rates. **Standard**: 1 month of
