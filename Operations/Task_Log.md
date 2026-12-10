@@ -13548,3 +13548,30 @@ drop.
     Maxim's call to correct on the desk.
   - Should the quality check accept a slip whose lines add up (it says *refuse · totals_unread*; the gate is off)?
   - Reaches shoppers with the next app build.
+
+## 2026-12-10 · Expired price drops (Large Eggs) and drops not grouped (Toblerone ×7)
+
+- **Asked (Maxim):**
+  - "the actual drops in the queue are expired, i just got 3 drops for large eggs … it was mentionned that it is for 30
+    days … but it expired yesterday or today". Datafix first: who got it, and adjust the end date. Then always say the
+    real saving window, and for a drop with none "a different solution … so shoppers dont think we arent accurate and
+    waste their time … the rule should apply to the existing queue and clear them if they are expired too."
+  - "the drops are not regrouped a shopper today got 7x the drop for tobleron chocolate and it shows 7 times in the
+    app, i could send the drops grouped also (app and web) i did sent them one by one which is very bad."
+- **Found:**
+  - Eggs: ON receipts only, Dec 5–9, no dated source → the receipt window was the only limit. 4 sent on Dec 9 (53 cr
+    each, none claimed), 3 waiting. Only these (and an admin test) were open and undated.
+  - Toblerone: one line of 7 approved one unit at a time → 7 splits, 7 lines, 7 pushes (Bugs #404).
+- **Done:**
+  - Prod data fix: eggs dated Dec 5 – Dec 9 (8 rows, the Saving dates stamp), queue 15491–15493 superseded, correction
+    notices #11–#14 drafted (pending Maxim's approval).
+  - Priceback #902: observed end + 14-day freshness + "price confirmed … check before you go" (push, app, emails).
+    Backend → merge in the night window. Sweep rules §9b, Bugs #403.
+  - Priceback-Admin #31: the web desk's Approve / `a` / drawer / bulk tell every unit left.
+  - Priceback #903: the same in the app's desks; the shopper app groups one drop on several lines (one row ×N, one
+    claim). Rule 8c note in CLAUDE.md and the sweep rules, Bugs #404.
+- **Open:**
+  - Maxim: approve the 4 correction notices; decide whether to refund the 4 × 53 credits.
+  - #902's DB test (`priceDropUndatedEndDb`) was not run locally (no `.env` on this PC): run Fast Checkup before merging.
+  - Jason's 7 Toblerone lines stay 7 lines in the data; installed builds keep showing 7 rows until the next build
+    (a merge of the lines would move ledger refs and was not done).
