@@ -15252,3 +15252,21 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - Prevent: `backend/tests/claimOutcomeSql.test.js` (JS ⇔ SQL), `savingsSummaryDb` (a late claim),
   `__tests__/productStatus.test.js` (both of Sherry's lines), `homeHeroToClaim` (a late and a swept claim).
 
+
+## 402. A French pre-scan slip loses its coupons and gets no tax (Québec #503, 2026-12-09)
+
+- Date: 2026-12-09 · PR: `fix/receipt-no-total-2026-12-09` (RC-75) · Area: app parser (+ generated backend/shared)
+- Symptom: a clear photo of a self-checkout pre-scan slip (no totals on the paper) is saved with most instant savings
+  missing, a line or two missing, and tax 0. o7p9i: 17 of 18 lines, 1 of 5 coupons, $196.59.
+- Root cause: the language check saw the text after cleanup (one French marker), so the slip was read as English and
+  every amount Vision kept with a comma (`6,00-FP`, `8,79`) was dropped. Separately, the tax-code reader knew Québec's
+  key only from a printed tax block, which a slip doesn't print, so no tax was estimated.
+- Fix: `PRÉ-LECTURE` is a French marker. The language is also read on the paper as received (`paperText`). A paper
+  with no tax block takes its warehouse province's tax key when its own code is printed. An estimated tax goes into a
+  total that was only the lines' sum.
+- Files: shared/receiptLocale.js (+ backend/shared copy), src/services/costcoTaxReader.js,
+  src/services/costcoReceiptParser.js (one line, re-pinned), __tests__/{receiptLocale,costcoTaxReader,receiptProdCaptures}.test.js.
+- Detect next time: `select id from receipts where raw_ocr ~* 'PR[ÉE]\s*-?\s*LECTURE' and raw_ocr !~* 'SOUS.?TOTAL|SUBTOTAL|TOTAL PARTIEL'`,
+  and in the parse, a Costco receipt with comma amounts whose `language` came out "en".
+- Prevent: the two o7p9i captures in `receiptProdCaptures` (`paperTotals: false`) plus its slip test, and the unit
+  tests in `receiptLocale.test.js` and `costcoTaxReader.test.js`.

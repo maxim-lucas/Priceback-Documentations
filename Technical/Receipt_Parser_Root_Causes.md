@@ -2948,3 +2948,66 @@ totals row keeps the old behaviour. `TOTAL TAX` / `INSTANT SAVINGS` rows still f
 | `r_1796680389363_de7go` | Gloucester BCTR #802 | 2026-12-07 | 6 of 22 | Fixed by hand on the desk; covered by #897 (17 lines; a crumpled price column is a separate residual) |
 | `r_1795899487871_hktsi` | (id 3) | 2026-11-28 | 2 of 3 on the re-read | Covered by #897 |
 | `r_1796169115378_w0ng5` | (id 98) | 2026-12-01 | 14 of 14 | Not affected: parses the same on `main` and with #897, closes (165.10 + 4.94 = 170.04) |
+## RC-75 · A French pre-scan slip read as English: comma amounts dropped, no tax estimated (fixed, Priceback PR "RC-75", 2026-12-09)
+
+**Printed shape.** The self-checkout pre-scan slip prints the items and their tax codes and nothing else: no
+subtotal, tax, total, date or footer.
+
+```
+EF Membre 112003026958
+***DEBUT PRé-LECTURE ARTICLES*********
+1802194 SONOMA CRISP        17,99 FP
+0000404979 / 1802194          6,00-FP
+518247 MELANGE PRIN          3,99
+...
+***FIN PRé-LECTURE ARTICLES***********
+NOMBRE TOTAL ARTICLES PRé-LECTURE=20
+```
+
+**What goes wrong** (Maxim, 2026-12-09: *"almost every savings has been skipped, the quality of the image is very
+good … even the taxes should have been estimated"*). Two separate gaps:
+
+1. **Language.** `localizeReceiptOcr` (`shared/receiptLocale.js`) needs two French markers. It was given the text
+   after the compliance cleanup, which had dropped the `Membre` line, and the slip's own words matched no marker
+   (`NOMBRE TOTAL D'ART…` is not `NOMBRE TOTAL ARTICLES PRÉ-LECTURE`). It was read as English, the notation pass never
+   ran, and every amount Vision kept with its comma was invisible. On o7p9i that was `6,00-FP`, both `3,00-FP`,
+   `2,00-`, `8,79` and `3,99`: 4 of 5 coupons ($14 of $16), MELANGE PRIN, and two units. Vision returned the other
+   amounts with a point, so the slip still looked mostly read.
+2. **Tax.** `detectTaxCodeFormat` (`src/services/costcoTaxReader.js`) knew the Québec key only from the printed tax
+   block (`T.P.S.`, `T.V.Q.`, `FP=LES DEUX`). A slip prints none, so no format, so `fillMissingTax` never ran even
+   though four lines print `FP`.
+
+**Proof.** The phone's parser on capture c1673 reproduces the stored scan exactly: 17 lines, $196.59 (the quality
+check's `linesSum`). Neutralising only the input (comma decimals turned into points, parser unchanged) gives both captures
+20 units, 18 lines and all 5 coupons: $208.36. With the fix and no input change, both captures give $208.36 + tax
+$6.73 (TPS 2.25 + TVQ 4.48 on the FP base 44.92) = $215.09. The paper's lines are $208.40: a pen stroke crosses CEMOI's
+last digit, which both captures read as 12.95 instead of 12.99. That is a photo problem, not the parser.
+
+**Fix.**
+- `PR[ÉE]-LECTURE` joins `FR_MARKERS` (English prints `PRE-SCANNED`).
+- `localizeReceiptOcr({ …, paperText })`: the language is also detected on the OCR as received, before any cleanup.
+  `parseCostcoReceipt` passes `received.text`. Either text with two markers makes it French.
+- `detectTaxCodeFormat(text, province)`: a paper with **no** tax or subtotal row is read in the key of its printed
+  warehouse's province, and only when a price carries that key's code (`FP` in Québec, `H` in an HST province). A paper
+  that prints a tax block keeps its old verdict (an earlier version also read Ontario receipts with a tax block and moved
+  their item classes, so it was narrowed).
+- `fillMissingTax`: when the tax came from the codes alone, no total is printed and the parse's total is only the lines'
+  sum, the total becomes lines + tax. A printed total is never moved.
+- Corpus: the Gloucester #1362 English slip (`PXL_20260604_173020729`) now gets its HST estimate (105.45 × 13 % =
+  13.71, total 232.44). No other capture moved. The corpus marks a slip `paperTotals: false`, so the printed-total
+  score and the quality-check corpus checks skip it, and a test checks that a slip claims no printed total and carries
+  the codes' tax in its total.
+
+**Ships with:** the next app build (the parser runs on the phone). `backend/shared/receiptLocale.js` is the
+generated copy: on the server only `receiptLabelLanguage` reads the markers, so a French slip's names are now filed as
+French.
+
+**Open (Maxim).** The quality check still says *refuse · totals_unread* for a slip (it prints no totals by
+design). The gate is off; whether a slip should be accepted when its lines add up is Maxim's call.
+
+**Prod blast radius** (stored `raw_ocr` with `PRÉ-LECTURE` and no subtotal/total row, 2026-12-09): 2 receipts.
+
+| Receipt | Warehouse | Date | What was lost | Status |
+|---|---|---|---|---|
+| `r_1796858933627_o7p9i` | Québec #503 | 2026-12-09 | 4 of 5 coupons, MELANGE PRIN, 2 units, the tax | Fixed by hand on the desk 2026-12-09 (CHAUSSETTE saved as 18.98; the paper is 2 × 12.99 − 6.00 = 19.98; tax saved 0.00, the codes give 6.73); covered by RC-75 |
+| `r_1792239035073_tm3wi` | (id 99) | 2026-09-27 | nothing: its OCR has no comma amounts | Not affected |

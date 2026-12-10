@@ -13531,3 +13531,20 @@ drop.
   - The phone fix reaches shoppers with the next app build.
   - de7go's residual: the crumpled photo shifts its price column ($86.05 short after the fix).
   - Confirm after 17:00 UTC that the two held pushes went out and the commission was taken.
+## 2026-12-09 · Receipt with no total: savings skipped, no tax (Québec #503, o7p9i)
+
+- **Ask (Maxim):** "a receipt has been scanned without the total few minutes ago, i fixed it but i dont know why almost
+  every savings has been skipped … the parser should have had everything even with no total or taxes" and "even the
+  taxes should have been estimated".
+- **Done:**
+  - Root cause (RC-75): a French pre-scan slip read as English (one French marker after cleanup), so comma amounts were
+    dropped. Separately, no tax key without a printed tax block. Proven by replaying both prod captures.
+  - Priceback PR (branch `fix/receipt-no-total-2026-12-09`): `PRÉ-LECTURE` marker, `paperText`, the province key for a
+    paper with no tax block, and the estimated tax added to a lines-only total. Corpus green; the one other slip
+    (Gloucester #1362) gains its HST.
+  - RC-75 section, Bugs #402.
+- **Open:**
+  - o7p9i as stored: CHAUSSETTE 18.98 should be 19.98, tax 0.00 should be 6.73 (total 215.09, or 215.13 with CEMOI 12.99).
+    Maxim's call to correct on the desk.
+  - Should the quality check accept a slip whose lines add up (it says *refuse · totals_unread*; the gate is off)?
+  - Reaches shoppers with the next app build.
