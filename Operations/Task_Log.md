@@ -13563,15 +13563,17 @@ drop.
     each, none claimed), 3 waiting. Only these (and an admin test) were open and undated.
   - Toblerone: one line of 7 approved one unit at a time → 7 splits, 7 lines, 7 pushes (Bugs #404).
 - **Done:**
-  - Prod data fix: eggs dated Dec 5 – Dec 9 (8 rows, the Saving dates stamp), queue 15491–15493 superseded, correction
-    notices #11–#14 drafted (pending Maxim's approval).
-  - Priceback #902: observed end + 14-day freshness + "price confirmed … check before you go" (push, app, emails).
-    Backend → merge in the night window. Sweep rules §9b, Bugs #403.
+  - Prod data fix, silent: eggs dated Dec 5 – Dec 9 (8 rows, the Saving dates stamp), the 4 sent drops' ledger end
+    set to Dec 9, queue 15491–15493 superseded. Correction notices #11–#14 rejected (Maxim: "it is too late you just
+    fix silently and i will send them an email myself").
+  - Priceback #902: observed end + 14-day freshness + Maxim's wording for a drop with no end date, "Costco hasn't set
+    an end date for this price drop: it may end at any time, so claim it as soon as you can", on every drop push,
+    the reminder emails and the app. Backend → merge in the night window. Sweep rules §9b, Bugs #403.
   - Priceback-Admin #31: the web desk's Approve / `a` / drawer / bulk tell every unit left.
   - Priceback #903: the same in the app's desks; the shopper app groups one drop on several lines (one row ×N, one
     claim). Rule 8c note in CLAUDE.md and the sweep rules, Bugs #404.
 - **Open:**
-  - Maxim: approve the 4 correction notices; decide whether to refund the 4 × 53 credits.
+  - Maxim emails the 4 egg shoppers himself (Hoda, Sherry, Courtney, rahma). No refund made.
   - #902's DB test (`priceDropUndatedEndDb`) was not run locally (no `.env` on this PC): run Fast Checkup before merging.
   - Jason's 7 Toblerone lines stay 7 lines in the data; installed builds keep showing 7 rows until the next build
     (a merge of the lines would move ledger refs and was not done).

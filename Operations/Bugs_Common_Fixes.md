@@ -15280,9 +15280,10 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - Root cause: `savingEndsJoin` had no end for a price no flyer, printed tag or admin dated. Nothing could end it, so
   the push and the app counted the receipt window, and the queue re-check never closed it.
 - Fix: the observed end (a warehouse that had the low price is seen higher later → ended the day before,
-  `PRICE_DROP_OBSERVED_END`), freshness (`PRICE_DROP_UNDATED_FRESH_DAYS` = 14), and "price confirmed n days ago …
-  check before you go" in place of a day count. Data fix: eggs dated Dec 5 – Dec 9 by the Saving dates stamp, queue
-  rows 15491–15493 superseded, correction notices #11–#14 waiting for approval.
+  `PRICE_DROP_OBSERVED_END`), freshness (`PRICE_DROP_UNDATED_FRESH_DAYS` = 14), and in place of a day count "Costco
+  hasn't set an end date for this price drop: it may end at any time, so claim it as soon as you can." Data fix, done
+  silently: eggs dated Dec 5 – Dec 9 by the Saving dates stamp, the 4 sent drops' ledger end set to Dec 9, queue rows
+  15491–15493 superseded, correction notices #11–#14 rejected (Maxim emails the shoppers himself).
 - Files: backend/repos/priceDropRepo.js, backend/priceDropNotifier.js, backend/lib/pushI18n.js,
   backend/repos/priceDropQueueRepo.js, backend/server.js, backend/lib/unreachableDropEmails.js,
   backend/config/{defaults,configService}.js, src/services/{releasedDrops,claimDeadline,i18n}.js,

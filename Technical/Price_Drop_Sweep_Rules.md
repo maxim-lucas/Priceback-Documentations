@@ -533,10 +533,11 @@ Gloucester, Gloucester BC) from Dec 5 to Dec 9. There was no flyer, no printed t
 was NULL. The push and the app counted the receipt window ("n days left"). It went to 4 shoppers on Dec 9 (Sherry among
 them) and was over the next day; 3 more waited in the queue.
 
-**Data fix (prod, 2026-12-10).** The 8 ON $14.79 rows were stamped with the Admin · Saving dates shape (Dec 5 – Dec 9,
-`valid_until` 2026-12-09). Queue rows 15491–15493 were closed as superseded. 4 `claim_deadline_correction` notices
-(#11–#14) wait for approval on Admin · Notifications to approve. The 4 × 53 credits charged were not refunded: Maxim
-decides.
+**Data fix (prod, 2026-12-10), silent.** The 8 ON $14.79 rows were stamped with the Admin · Saving dates shape (Dec 5 –
+Dec 9, `valid_until` 2026-12-09), and the 4 sent drops' ledger end was set to Dec 9 (`price_drop_notifications`
+539–542). Queue rows 15491–15493 were closed as superseded. The 4 drafted `claim_deadline_correction` notices (#11–#14)
+were rejected, so they are never sent or drafted again. Maxim: *"Now it is too late you just fix silently and i will
+send them an email myself."* No refund was made.
 
 **The rules (Priceback #902).**
 1. **The observed end** (`PRICE_DROP_OBSERVED_END`, on). When a warehouse that sold the item at the low price is seen
@@ -547,10 +548,14 @@ decides.
 2. **Freshness** (`PRICE_DROP_UNDATED_FRESH_DAYS` = 14, 0 = off). A drop with no end is found, and kept in the queue,
    only while a shopper confirmed the price in the last N days (`undatedFreshSql`). It is 14, not less: of the 19
    undated drops claimed in the 60 days before, 5 were confirmed 8–12 days before they were sent.
-3. **What the shopper is told.** No day count. *"Price confirmed today / yesterday / n days ago by a shopper. No end
-   date is announced: check the price at your warehouse before you go."* (EN + FR, push; `lastConfirmed` in the push
-   data and the released drops, additive). The app chip reads "Price confirmed today" and the detail "Not announced ·
-   Price confirmed today" (next build). The day's wording is `shared/stockDay.stockAge`, the same as the stock age.
+3. **What the shopper is told (Maxim's wording).** *"make the drop with no end date window as costco didn't fix an end
+   date and this drop may expire at any time so claim it as soon as possible. This is transparent and should be done on
+   the drop notification for the same scenarios."* No day count, and *"Costco hasn't set an end date for this price
+   drop: it may end at any time, so claim it as soon as you can."* (FR: *"Costco n'a pas fixé de date de fin pour cette
+   baisse de prix : elle peut se terminer à tout moment, alors réclamez-la dès que possible."*). This applies to every
+   drop push (verified, bonus, clearance) and the reminder emails (`pushI18n` `verifiedDrop.endUnknown`). In the app
+   (next build), the chip reads "No end date · claim soon", the same sentence sits under the item, and the receipt
+   screen shows "Saving ends: No end date set by Costco". This replaces the store-window-alone wording of 2026-10-16.
 
 Measured over the 60 days before: 24 undated drops (19 claimed) against 537 dated ones. The observed end would have
 dated 2 of them (ended Oct 29 and Nov 5).
