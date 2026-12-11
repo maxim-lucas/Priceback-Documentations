@@ -3058,7 +3058,7 @@ the Costco parser hash re-pinned for the 3-line dispatch.
 **Open.** The parser reads every order on a screen, so a shopper who screenshots overlapping orders files the same line
 on two receipts. Whether to drop a line another receipt of the same account already holds is a business rule, not decided.
 
-## RC-77 · A TPD coupon whose slash Vision read as "X" was not applied (open, documented 2026-12-11)
+## RC-77 · A TPD coupon whose slash Vision read as "X" was not applied (fixed, Priceback #908, 2026-12-11)
 
 **Printed shape.** A Costco instant-savings row prints `<coupon number> / <item number>` under its item. Vision read the
 slash as a capital X:
@@ -3086,6 +3086,10 @@ response is in R2, capture #1729, and was not pulled: no Railway CLI on this mac
 | `r_1797003981982_mchpq` | scanned 2026-12-11 (warehouse id 103), HOLIDAY CAT 2065716 kept 16.99, its $4.00 coupon lost | Fixed by Maxim on the admin desk (12.99 / 16.99); lines now 732.35 + 83.08 = 815.43 |
 | `r_1794845098901_x221t` | `0000399278 X 14015` (SAUMON FUME) | None needed: stored 18.99 / 23.99, lines close to the total |
 
-**Proposed fix (not applied: Costco parser, needs Maxim's go-ahead).** In the Costco coupon-reference reader, read an
+**Fix (Maxim: "ok do it", Priceback #908).** `resolveSlashlessCouponRefs` (the RC-2 rule) reads an X / x / `×`
+standing alone between a coupon number and an item number as the slash, under its same guards (coupon-shaped number,
+item number printed on an item row of this receipt, a minus on the amount). Golden, ground-rules corpus and every
+committed capture unchanged; `__tests__/costcoCouponXSlash.test.js`. The proposal as first written: in the Costco
+coupon-reference reader, read an
 `X` (and `x`, `×`) standing alone between a `0000nnnnnn` coupon number and an item number as the slash, only when the item
 number matches an item row above it. Prove on the corpus that no other line moves.

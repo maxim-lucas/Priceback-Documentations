@@ -15343,3 +15343,13 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   the screen as online for installed builds. Both prod receipts repaired.
 - Prevent: `__tests__/costcoAppOnlineOrder.test.js` (both prod screens, cut-off orders, quantity, multi-item order, no
   committed warehouse capture matches); `costcoWithoutWordClaim.test.js` pins the two claims.
+
+## 407. A $4 coupon lost on a sharp photo: Vision read the coupon's "/" as "X" (2026-12-11)
+
+- Date: 2026-12-11 · PR: Priceback #908 · Area: Costco parser (coupons)
+- Symptom: `r_1797003981982_mchpq` read $736.35 against a printed $732.35; HOLIDAY CAT kept $16.99. The photo was sharp
+  (tilt 2.7°, 0.3 % faint) and the 0.49 % gap was inside the quality check's tolerance, so the scan was accepted.
+- Root cause: RC-77. `0000406624 X 2065716`: no coupon rule accepts an X where the slash goes.
+- Fix: `resolveSlashlessCouponRefs` reads a lone X / x / × as the slash, under its RC-2 guards. The receipt was fixed by
+  hand on the desk.
+- Prevent: `__tests__/costcoCouponXSlash.test.js` (each separator, each guard, the receipt's rows through the parser).
