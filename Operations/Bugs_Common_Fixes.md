@@ -15332,3 +15332,14 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   The counters ignore it.
 - Prevent: `backend/tests/adminDashboardOutlookDb.test.js` (the echo is one charge; a renewal 30 days later counts; a
   promotional plan is never a subscriber or money).
+
+## 406. A Costco app online-order screenshot saved as "Green", one order lost, type unknown (2026-12-11)
+
+- Date: 2026-12-11 · PR: Priceback `fix/costco-app-online-orders-hero-tax-2026-12-11` · Area: Costco parser (online)
+- Symptom: two screenshots of online orders in the Costco app waited for review; one line was named "Green", the type
+  read "unknown" and a warehouse was linked to an online order.
+- Root cause: RC-76. The generic online-invoice pass read the screen (one name line, one item per screen, the last Total).
+- Fix: `isCostcoAppOnlineOrder` (shared, phone + server) and its own reader `costcoAppOnlineOrder.js`; the server files
+  the screen as online for installed builds. Both prod receipts repaired.
+- Prevent: `__tests__/costcoAppOnlineOrder.test.js` (both prod screens, cut-off orders, quantity, multi-item order, no
+  committed warehouse capture matches); `costcoWithoutWordClaim.test.js` pins the two claims.

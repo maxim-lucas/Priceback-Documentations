@@ -416,3 +416,4 @@ Neither is ever sent to the shopper's app.
 - **2026-12-06 · names only, RC-73.** Seven receipt lines and one product register name carried the pay station's
   banner (`POSTE DE PAIEMENT …`, `ARTICLES …`, `PRE - …`); cleaned by id with the old value as a guard (SQL in
   `Technical/Receipt_Parser_Root_Causes.md` § RC-73). No figure moved.
+| 2026-12-11 | `r_1796958365377_w6yso`, `r_1796958424765_kkcry` | Costco online (app screenshot) | NOT bad photos: the app's online-order screen read by the invoice pass (RC-76): "Green" for a wrapped name, type unknown, a warehouse linked to an online order | Guarded SQL (Supabase connector): kkcry line + product 359040 renamed, both type online + warehouse cleared; w6yso keeps the Puma line only (Maxim). Not marked reviewed. |

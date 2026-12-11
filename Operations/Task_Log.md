@@ -16,6 +16,20 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-11 — Costco app online-order screenshots + "+ tax" on every hero amount
+
+- **Asked (Maxim):** *"2 receipts are waiting for review, the user took screenshots for costco online orders … adjust the
+  parser to consider these format for online orders only and fix it (1 photo have 2 orders take the one that is not in the
+  2nd receipt only) also … the hero card … waiting to claim and saving found amounts (any amounts in the hero card) should
+  mention + taxe so users understands that they will earn even more"*.
+- **Decisions:** the online screen gets its own Costco reader; warehouse receipts untouched (golden + corpus unchanged).
+  The parser reads every order on a screen; w6yso keeps only Puma by hand. "+ tax" on both big amounts and every savings
+  line (EN "+ tax", FR "+ taxes"); NOT on "spent this year" (money paid, already taxed). Receipts left unreviewed.
+- **Files:** `shared/costcoAppScreenshot.js`, `src/services/costcoAppOnlineOrder.js`, `costcoReceiptParser.js` (step 3),
+  `receiptParsers/index.js`, `HomeScreen.js`, `i18n.js`. RC-76, Bugs #406.
+- **Open (Maxim):** drop a line another receipt of the same account already holds (overlapping screenshots)? Not built.
+- **Status:** PR open → merge.
+
 ### 2026-11-25 — Sweep tile drop count, release 3.6.9 (both stores, internal), ads recommendations (Priceback #735–#738)
 
 - **Asked (Maxim):** the Run sweep tile shows the drops the last run found, amber above 0; then *"merge all your work then

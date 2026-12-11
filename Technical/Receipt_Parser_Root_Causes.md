@@ -3011,3 +3011,49 @@ design). The gate is off; whether a slip should be accepted when its lines add u
 |---|---|---|---|---|
 | `r_1796858933627_o7p9i` | Québec #503 | 2026-12-09 | 4 of 5 coupons, MELANGE PRIN, 2 units, the tax | Fixed by hand on the desk 2026-12-09 (CHAUSSETTE saved as 18.98; the paper is 2 × 12.99 − 6.00 = 19.98; tax saved 0.00, the codes give 6.73); covered by RC-75 |
 | `r_1792239035073_tm3wi` | (id 99) | 2026-09-27 | nothing: its OCR has no comma amounts | Not affected |
+
+## RC-76 · The Costco app's online-order screen read by the invoice pass: a wrapped name cut, a second order lost, type "unknown" (fixed, Priceback PR "costco-app-online-orders", 2026-12-11)
+
+**Printed shape.** A screenshot of *Orders and Purchases* → an online (costco.ca) order in the Costco app. One block per
+order, no `<item number> <NAME>` row, no tax, no order date:
+
+```
+Estimated Delivery Wednesday, December 16
+Ground: Free
+Shipping Terms
+Mytagalongs Set of 8 Packing Cubes, Hunter
+Green
+Item 1962917
+$39.99
+Quantity 1
+Buy Again
+Total
+$39.99
+```
+
+**What goes wrong.** With Costco picked, `parseCostcoReceipt` step 3 sent it to `parseCostcoOnlineReceipt` (the generic
+engine's NAME → `Item #` → PRICE three-line rule), which reads only the line right above `Item`: the wrapped name became
+its last line, `Green`. On a screen with two orders the second item was lost and the total was the last `Total` read
+($39.99 for a $29.97 + $39.99 screen). The result's type stayed `unknown`. With no store picked, nothing claimed Costco
+(no `COSTCO`, and `isCostcoAppScreenshot` needs `<number> <NAME>` item rows).
+
+**Proof.** The phone's parser on `main` (`a1b02412`) over the stored OCR gives the stored lines: kkcry 1962917 "Green"
+39.99; w6yso 1994670 Puma 29.97 only (the stored total $29.97 is the review screen's; the parse said $39.99).
+
+**Fix.** `isCostcoAppOnlineOrder` (`shared/costcoAppScreenshot.js`: the app's title / warehouse bar / tab bar + the
+shipping block + `Item <n>` + `Quantity n`) is the one definition for the phone (registry claim, the Costco parser's
+step 3) and the server (`screenshotPurchaseType` → `online` for installed builds that send `unknown`). Its own reader,
+`src/services/costcoAppOnlineOrder.js`: every complete item (a name of up to 3 lines read upwards to a boundary, the item
+number, the price, the quantity); an order cut off by the screenshot gives no line; total = the read orders' `Total`s
+(never below the lines, G4); tax and date unread. Golden, the ground-rules corpus and every committed capture unchanged;
+the Costco parser hash re-pinned for the 3-line dispatch.
+
+**Prod blast radius.** The two receipts below (one account, scanned 2026-12-11 03:06 UTC).
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1796958365377_w6yso` | Two orders on one screen (Puma kids set $29.97, packing cubes $39.99); the cubes are the whole of kkcry | Kept the Puma line only (Maxim: "take the one that is not in the 2nd receipt only"); type → online, warehouse cleared |
+| `r_1796958424765_kkcry` | Name saved "Green" | Line and product 359040 renamed "Mytagalongs Set of 8 Packing Cubes, Hunter Green"; type → online, warehouse cleared |
+
+**Open.** The parser reads every order on a screen, so a shopper who screenshots overlapping orders files the same line
+on two receipts. Whether to drop a line another receipt of the same account already holds is a business rule, not decided.
