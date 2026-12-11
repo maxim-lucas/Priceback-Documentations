@@ -15270,3 +15270,45 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   and in the parse, a Costco receipt with comma amounts whose `language` came out "en".
 - Prevent: the two o7p9i captures in `receiptProdCaptures` (`paperTotals: false`) plus its slip test, and the unit
   tests in `receiptLocale.test.js` and `costcoTaxReader.test.js`.
+
+
+## 403. A drop with no end date told as the receipt window, sent after it was over (Large Eggs, 2026-12-09)
+
+- Date: 2026-12-10 · PR: Priceback #902 (`fix/undated-drops-last-confirmed-2026-12-10`) · Area: price sweep, push, app
+- Symptom: shoppers got a push "n days left" (the receipt window) for a price only seen on receipts. In store the price
+  was already back up. Large Eggs ON $18.29 → $14.79, Dec 5–9, sent to 4 shoppers on Dec 9, 3 more in the queue.
+- Root cause: `savingEndsJoin` had no end for a price no flyer, printed tag or admin dated. Nothing could end it, so
+  the push and the app counted the receipt window, and the queue re-check never closed it.
+- Fix: the observed end (a warehouse that had the low price is seen higher later → ended the day before,
+  `PRICE_DROP_OBSERVED_END`), freshness (`PRICE_DROP_UNDATED_FRESH_DAYS` = 14), and in place of a day count "Costco
+  hasn't set an end date for this price drop: it may end at any time, so claim it as soon as you can." Data fix, done
+  silently: eggs dated Dec 5 – Dec 9 by the Saving dates stamp, the 4 sent drops' ledger end set to Dec 9, queue rows
+  15491–15493 superseded, correction notices #11–#14 rejected (Maxim emails the shoppers himself).
+- Files: backend/repos/priceDropRepo.js, backend/priceDropNotifier.js, backend/lib/pushI18n.js,
+  backend/repos/priceDropQueueRepo.js, backend/server.js, backend/lib/unreachableDropEmails.js,
+  backend/config/{defaults,configService}.js, src/services/{releasedDrops,claimDeadline,i18n}.js,
+  src/components/ClaimDeadlineChip.js, src/screens/DetailScreen.js.
+- Detect next time: `select q.id, q.receipt_item_id, q.saving_ends from price_drop_review_queue q join
+  price_drop_review_statuses s on s.id = q.status_id where s.code = 'pending' and q.saving_ends is null` and check each
+  product's latest price at the receipt's warehouse; sent drops: `price_drop_notifications.saving_ends is null`.
+- Prevent: `backend/tests/priceDropUndatedEndDb.test.js` (ended, other warehouse, running, stale, switch off),
+  `priceDropUndatedRules.test.js`, the push copy in `priceDropLockedPush.test.js`.
+
+## 404. One receipt line of 7 sent as 7 drops, 7 pushes and 7 rows (Toblerone, 2026-12-10)
+
+- Date: 2026-12-10 · PR: Priceback #903, Priceback-Admin #31 · Area: admin desks, shopper app
+- Symptom: a shopper got 7 pushes for TOBLERON 750, and the app listed it 7 times on To claim and on the receipt
+  ("Claim by Dec 20" ×7).
+- Root cause: every desk approval named no unit count, and the server's rule 8c tells one unit then and splits the
+  rest onto a new line with its own queue row (`priceDropQueueRepo.splitForUnits`). Approving the 7 rows one by one
+  made 7 lines. The phone draws one row per line.
+- Fix: every desk's plain Approve and bulk approve send `dropUnits.ALL_UNITS` (the whole line); the unit picker
+  defaults to every unit left. The app groups the same drop on several lines into one row and one claim
+  (`src/services/dropGroups.js`).
+- Files: shared/dropUnits.js (+ backend/shared copy), src/screens/{AdminPriceDropQueueScreen,AdminPotentialDropsScreen,
+  DetailScreen,ToClaimScreen,StoreSpaceScreen}.js, src/services/{dropGroups,storeSpaceData,i18n}.js,
+  src/components/spaces/SpDropRow.js; Priceback-Admin src/lib/drops.ts, src/pages/PriceDrops.tsx.
+- Detect next time: `select receipt_id, position, count(*) from receipt_items where deleted_at is null group by 1, 2
+  having count(*) > 1` among lines with a `price_drop_notifications` row.
+- Prevent: `__tests__/dropGroups.test.js`, `detailScreenDropGroups.test.js`, the desk tests (untouched approval sends
+  every unit; bulk sends `units: 32767`), Priceback-Admin `drops.test.ts`.

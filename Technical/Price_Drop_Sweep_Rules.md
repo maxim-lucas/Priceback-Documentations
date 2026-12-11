@@ -335,6 +335,21 @@ by the queue (`priceDropQueueRepo.review` / `reviewMany` / `autoApprove` / `retu
 (`AdminPriceDropQueueScreen.unitsLeft`). Migration 0060 (`units_approved`, `units_told`, `units`), applied to prod by
 hand before the deploy.
 
+**Every desk's plain Approve tells every unit left (Maxim, 2026-12-10).** *"Also the drops are not regrouped a shopper
+today got 7x the drop for tobleron chocolate and it shows 7 times in the app … i did sent them one by one which is very
+bad."* Jason's TOBLERON 750, one line of 7 ($17.49 → $13.49), was approved one unit at a time on the web desk: 7
+splits, 7 lines (receipt_items 14210, 14251–14256), 7 queue rows (15489, 15524–15529), 7 pushes. Now the row's Approve,
+the `a` key, the drawer and bulk approve, on the web desk and the app's queue and Potential screens, send
+`units: dropUnits.ALL_UNITS` (32767, the ceiling the server already accepted): `approvedAfter` gives the whole line,
+so it is one line and one push. The unit picker starts on every unit left; picking fewer still splits, as above. The
+server rule is unchanged (no count = one unit), so installed admin builds behave as before. Priceback #903,
+Priceback-Admin #31.
+
+**The shopper's app shows one drop once.** `src/services/dropGroups.js`: lines of one receipt with the same product,
+price paid per unit and drop (price now, end, lock, clearance, hold, last confirmed, claim state) are one row
+("TOBLERON 750 ×7", savings summed) on To claim, a store's space and the rail count, and one row with one Claim on
+the receipt screen (the Claim marks every line). Next app build.
+
 ### 8d. The automatic approval does what Maxim does by hand (2026-11-23)
 
 > *"I check the user (if under the 75 free credit for trial and has 5$ to 7$ as first drop, i adjust his credit to
@@ -506,6 +521,49 @@ off the line, `src/services/releasedDrops.js`), marks the sent queue row superse
 **Deploy order.** 0055 + 0056 on prod first (additive); deploy; then `scripts/datafix-harvest-source-types.js --write`
 (moves the legacy rows; a row whose twin the new code already wrote is kept as excluded history,
 `:pre0055:<id>`); then `scripts/withdraw-sent-drop.js --item 10227 --ended 2026-11-19 --write`.
+
+### 9b. A drop with no announced end (Maxim, 2026-12-10)
+
+*"we should always mention the real saving window, if we havent we should have a different solution for this type of
+drops so shoppers dont think we arent accurate and waste their time by going to the lineup for nothing … the rule
+should apply to the existing queue and clear them if they are expired too."*
+
+**The case.** Large Eggs (product 26735, SKU 669), $18.29 → $14.79 on Ottawa receipts only (Nepean, Kanata,
+Gloucester, Gloucester BC) from Dec 5 to Dec 9. There was no flyer, no printed tag and no admin dates, so `saving_ends`
+was NULL. The push and the app counted the receipt window ("n days left"). It went to 4 shoppers on Dec 9 (Sherry among
+them) and was over the next day; 3 more waited in the queue.
+
+**Data fix (prod, 2026-12-10), silent.** The 8 ON $14.79 rows were stamped with the Admin · Saving dates shape (Dec 5 –
+Dec 9, `valid_until` 2026-12-09), and the 4 sent drops' ledger end was set to Dec 9 (`price_drop_notifications`
+539–542). Queue rows 15491–15493 were closed as superseded. The 4 drafted `claim_deadline_correction` notices (#11–#14)
+were rejected, so they are never sent or drafted again. Maxim: *"Now it is too late you just fix silently and i will
+send them an email myself."* No refund was made.
+
+**The rules (Priceback #902).**
+1. **The observed end** (`PRICE_DROP_OBSERVED_END`, on). When a warehouse that sold the item at the low price is seen
+   selling it higher, after every low sighting in the province, the saving ends the day before. A higher price at a
+   warehouse that never had the low one (a Business Centre, another region) ends nothing. It sits in
+   `priceDropRepo.savingEndsJoin`, after the printed, flyer, admin and social ends, so the sweep, the queue re-check
+   (which closes waiting rows), the app's released list, reminders and Potential all read it.
+2. **Freshness** (`PRICE_DROP_UNDATED_FRESH_DAYS` = 14, 0 = off). A drop with no end is found, and kept in the queue,
+   only while a shopper confirmed the price in the last N days (`undatedFreshSql`). It is 14, not less: of the 19
+   undated drops claimed in the 60 days before, 5 were confirmed 8–12 days before they were sent.
+3. **What the shopper is told (Maxim's wording).** *"make the drop with no end date window as costco didn't fix an end
+   date and this drop may expire at any time so claim it as soon as possible. This is transparent and should be done on
+   the drop notification for the same scenarios."* No day count, and *"Costco hasn't set an end date for this price
+   drop: it may end at any time, so claim it as soon as you can."* (FR: *"Costco n'a pas fixé de date de fin pour cette
+   baisse de prix : elle peut se terminer à tout moment, alors réclamez-la dès que possible."*). This applies to every
+   drop push (verified, bonus, clearance) and the reminder emails (`pushI18n` `verifiedDrop.endUnknown`). In the app
+   (next build), the chip reads "No end date · claim soon", the same sentence sits under the item, and the receipt
+   screen shows "Saving ends: No end date set by Costco". This replaces the store-window-alone wording of 2026-10-16.
+   **The summary reminders too (Maxim, 2026-12-10, Priceback #904):** "💰 n price drops to claim" and the inactive
+   nudge count days from the soonest DATED drop only, and add the sentence for the undated ones: the push's own
+   sentence for one drop, "…for these price drops: they may end at any time…" when none is dated, "…for one of them /
+   n of them…" otherwise (one definition, `pushI18n.endUnknownSentence`). Their scheduling still reads the soonest
+   deadline of any drop; locked copies carry no days and no sentence.
+
+Measured over the 60 days before: 24 undated drops (19 claimed) against 537 dated ones. The observed end would have
+dated 2 of them (ended Oct 29 and Nov 5).
 
 ### 10. A line is priced in the province it was bought in (2026-11-20)
 
