@@ -556,6 +556,11 @@ send them an email myself."* No refund was made.
    drop push (verified, bonus, clearance) and the reminder emails (`pushI18n` `verifiedDrop.endUnknown`). In the app
    (next build), the chip reads "No end date · claim soon", the same sentence sits under the item, and the receipt
    screen shows "Saving ends: No end date set by Costco". This replaces the store-window-alone wording of 2026-10-16.
+   **The summary reminders too (Maxim, 2026-12-10, Priceback #904):** "💰 n price drops to claim" and the inactive
+   nudge count days from the soonest DATED drop only, and add the sentence for the undated ones: the push's own
+   sentence for one drop, "…for these price drops: they may end at any time…" when none is dated, "…for one of them /
+   n of them…" otherwise (one definition, `pushI18n.endUnknownSentence`). Their scheduling still reads the soonest
+   deadline of any drop; locked copies carry no days and no sentence.
 
 Measured over the 60 days before: 24 undated drops (19 claimed) against 537 dated ones. The observed end would have
 dated 2 of them (ended Oct 29 and Nov 5).

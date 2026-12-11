@@ -13577,3 +13577,13 @@ drop.
   - #902's DB test (`priceDropUndatedEndDb`) was not run locally (no `.env` on this PC): run Fast Checkup before merging.
   - Jason's 7 Toblerone lines stay 7 lines in the data; installed builds keep showing 7 rows until the next build
     (a merge of the lines would move ledger refs and was not done).
+
+## 2026-12-10 · Summary reminders: the "no end date" sentence
+
+- **Asked:** "Yes i approve you should" (the same sentence in the "$X to claim, n days left" summary reminders,
+  whose day count was the receipt window when a drop had no end date).
+- **Done:** Priceback #904. The claims reminder and the inactive nudge count days from dated drops only and add the
+  sentence (one drop / all / one of them / n of them, EN + FR, `pushI18n.endUnknownSentence`). Push data and
+  scheduling unchanged; preview gains `fewestDatedDaysLeft`, `undatedDrops`, `drop.endKnown`. Sweep rules §9b.
+- **Open:** backend merge waits for the night window (`deploy:check` refused at 19:13 Toronto). The DB files
+  (`pendingClaimsReminderDb`, `shopperPreviewRouteDb`) skipped locally (no `.env`).
