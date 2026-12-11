@@ -13621,3 +13621,36 @@ drop.
   - Types the shopper can search by name ("coat") across departments is NOT built: Types are per department.
   - The same names on the web prices site (`Priceback-Prices`) and the admin lookup are not done.
   - Reaches shoppers with the next app build.
+
+## 2026-12-10 · Admin dashboard: one charge counted once, new money cards, the app in the web's order
+
+- **Asked (Maxim):** a $4.99 renewal from 3–4 days ago shows today: counted twice? New cards: shoppers who got a drop,
+  shoppers who went to the paywall, renewals money expected in the next 7 days, credit buyers running low (a real
+  purchase, not free credits). App dashboard: keep everything, add what the web has, use the web's order, make "Price
+  checker scanned" clickable. "User subscribed 0 beside 1 renewal is confusing: always the same rules everywhere".
+- **Decided (asked, 2026-12-10):** same charge = same account + same plan < 25 days apart, earliest kept; no sync fix,
+  row #48 kept. New subscribers and Renewals are two counts. Paywall = Plan & credits (ManageSubscription) + the paywall,
+  accounts not on a plan as the number. Forecast: renewals of in-force, not-cancelled plans ending in 7 days at the
+  official CAD price; trials ending apart; cancelled-but-running as "Will not renew"; running low = bought a pack once,
+  not on a plan, under 100 credits; left-out, sandbox and partner plans excluded. Price checker: record account +
+  barcode (migration 0087). Partner plans: their own counter always; partner codes card = test codes used (big) over
+  sent, and earning codes used over issued + shoppers, all time.
+- **Found:** Bugs #405 (the webhook + `client_sync` echo of one renewal, days apart).
+- **Done:**
+  - Priceback (backend): `_planChargesSql` (one charge rule), `renewedSubscribers`, `dropReceivers`,
+    `paywallVisitors(Free)`, `partnerPlans`, `outlook()` (next 7 days, will not renew, running low, partner codes),
+    drill activities `renewals` / `paywall` / `priceChecks` / `partnerPlans` / `lowBalance`, the drill excludes left-out
+    accounts, `GET /api/admin/price-checker-scans`, migration 0087 (price_checker_scans.user_sub/barcode/product_id).
+    `LOW_BALANCE_CREDITS` pinned to the app's by `__tests__/lowBalanceParity.test.js`.
+  - Priceback (app): the paywall counts its own opening (`noteScreen("Paywall")`); `AdminDashboardScreen` in the web's
+    order (To do → activity → Next 7 days & watch list → funnel/filters/tabs via `components/admin/DashboardInsights`
+    → Go deeper); `AdminPriceCheckerScansScreen`.
+  - Priceback-Admin: the same cards and order, `OutlookKpis`, every card links to its accounts over the window
+    (`lib/dashboardWindow.drill`), `/price-checker` page.
+  - Migration 0087 applied on dev. `migrationJournalLedger.test.js`: 0086 pinned (found on prod, never pinned).
+- **Open:**
+  - 0087 on production (by hand + ledger row `0c143d0a737b…` at 1798100000000) BEFORE the Priceback merge; then pin it
+    in `migrationJournalLedger.test.js`. Without it `/api/admin/overview` fails (the checker counter reads user_sub).
+  - The paywall's own count starts with the next app build (ManageSubscription views count already).
+  - Already red on `main`, untouched: backend `creditReconGuards`, `priceDropChargeGuards`, `priceDropDrainControl`
+    (no DB locally); app `homeHeroToClaim` ("a claim made too late … is missed").
