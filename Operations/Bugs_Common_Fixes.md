@@ -15312,3 +15312,23 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   having count(*) > 1` among lines with a `price_drop_notifications` row.
 - Prevent: `__tests__/dropGroups.test.js`, `detailScreenDropGroups.test.js`, the desk tests (untouched approval sends
   every unit; bulk sends `units: 32767`), Priceback-Admin `drops.test.ts`.
+
+## 405. One $4.99 renewal counted twice on the admin dashboard, and shown again "today" days later (2026-12-10)
+
+- Date: 2026-12-10 · PR: Priceback `feat/dashboard-money-cards-2026-12-10` · Area: backend admin counters (+ app and web desk)
+- Symptom: a monthly renewal charged on Dec 6 (Toronto) read $9.98 over 7 and 30 days, and $4.99 under "Today" on Dec 10.
+  "User subscribed" read 0 beside "1 renewal" on the same card.
+- Root cause: production `subscription_events` holds the renewal twice: #44, the RevenueCat webhook (2026-12-07 02:59 UTC),
+  and #48, `client_sync` (2026-12-10 18:28 UTC, `rcsync:…:1799289682000`), for the same billing period (expiry 2027-01-07).
+  `/api/me/subscription/sync` records a RENEWAL when the expiry "changes", and compares the webhook's millisecond expiry
+  with the REST API's second-precision `expires_date`, so the next app opening looked like a renewal. The counters
+  deduped one row per (account, product, Toronto day), so rows days apart were two charges.
+- Fix: one charge = one account + one plan (canonical product), paid INITIAL_PURCHASE/RENEWAL, non-sandbox, not
+  promotional, and no earlier paid row of the same account and plan within 25 days (`SAME_CHARGE_DAYS`, the earliest
+  kept) — `adminConsoleRepo._planChargesSql`, read by the counters, the gain and the `paying` drill. New subscribers and
+  Renewals are two cards everywhere. Verified on production (read-only): 24 h $0 (was $4.99), 7 d one renewal $4.99
+  (was $9.98).
+- Not fixed, by Maxim's choice: the sync's millisecond compare still writes the echo row, and row #48 stays in the DB.
+  The counters ignore it.
+- Prevent: `backend/tests/adminDashboardOutlookDb.test.js` (the echo is one charge; a renewal 30 days later counts; a
+  promotional plan is never a subscriber or money).
