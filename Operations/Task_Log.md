@@ -16,6 +16,32 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-11 — Prices tab audit: Railway cost ×8, slow lists, "300 at Gatineau", filters, stock blanks
+
+- **Asked (Maxim):** *"the app is too slow specialy the deals and warehouse prices screens … the all prices section in
+  gatineau having only around 300 price while the saving tab showed more than 400 … the only way to reload the full
+  catalogue was to me to close the app … the usage on railway is excessive"*; then *"filters have some problems, and the
+  results shows problem not mentionning the warehouse stock or availability sometime … full audit … no leaks, no memory
+  over consumption, no freeze, no unlogic behavior"*; then plan mode first.
+- **Found (prod, read-only):** the ready lists (#891) warm 80 keys into an 80-entry cache → eviction thrash (269 full
+  builds in 3 h, one warehouse 12×); API RX 0.5 → 15–26 GB/day, memory 0.35 → 1 GB; each deploy rebuilds every list.
+  Gatineau's server list was always 5,864 rows: the ~300 is the phone stamping a failed answer with the old rows.
+- **Decisions (Maxim, AskUserQuestion):** a saving runs until midnight of the SHOPPER's local day on every screen
+  (`tz` sent by the app and the web site; no `tz` → the place's province day); All prices fresh 30 min (was 5);
+  typing searches from 3 characters, the Search key from 2; every row says its stock (replaces the 2026-12-06 hiding
+  on online-price rows); On sale / All prices price parity is a separate follow-up, each rule asked then.
+- **Files:** `backend/server.js` (warehouse-prices family), new `backend/lib/warehousePriceListCache.js`,
+  `priceHistoryService.js`, `priceHistoryRepo.js`, `adminPriceLookupRepo.js`, `dealsRepo.js`, `dealsCache.js`,
+  `warehouseStockRepo.js`, `shared/trackingTime.js`; app `WarehousePricesScreen.js`, `DealsScreen.js`, `pricesTab.js`,
+  `warehousePricesService.js`, `dealsService.js`, `authService.js`; Priceback-Prices fetches. Plan:
+  `Technical/Warehouse_Price_List_Cache.md`.
+- **Status:** shipped 2026-12-11. Backend Priceback #909 (live, `d936c489`; prod parity: Gatineau On sale 419 = 419,
+  All prices 5,856 rows), app #910 (merged; ships with the next build), app.priceback.ca #55 (`tz`, deployed),
+  docs this PR. Owner actions left: Railway source branch `production` (or `watchPatterns`), draining 60 s, Supabase
+  egress Dec 9-11. Follow-up D5 (On sale / All prices price parity) to be asked rule by rule. Open, not ours: the
+  mobile suite's 100 % functions floor on `costcoReceiptParser.js` reads 99.47 % on `main` (#907/#908), needs
+  Maxim's go-ahead (Costco parser rule).
+
 ### 2026-12-11 — Costco app online-order screenshots + "+ tax" on every hero amount
 
 - **Asked (Maxim):** *"2 receipts are waiting for review, the user took screenshots for costco online orders … adjust the

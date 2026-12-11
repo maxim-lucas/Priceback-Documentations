@@ -50,3 +50,9 @@ running. The last receipt was written an hour earlier. Nothing was lost.
    variable redeploys the service, so set it at night.
 3. Then the standing rule in `CLAUDE.md` ("Railway deploys the backend to production from `main`") becomes "merged to
    `main`, deployed at night by `npm run deploy:check -- --deploy`".
+
+**Until setting 1 is made, every merge to `main` redeploys the API, app-only merges included** (measured 2026-12-11:
+Priceback #910 changed only `src/` and `__tests__/` and still restarted production; `backend/railway.json` has no
+`watchPatterns`). A restart also empties the API's in-memory caches: the warehouse price lists (about 80) are rebuilt
+by the warm-up (`Technical/Warehouse_Price_List_Cache.md`). A narrower stopgap, if setting 1 waits: `watchPatterns`
+limited to `backend/**` (the shared rules are mirrored into `backend/shared`), checked once on a docs-only merge.

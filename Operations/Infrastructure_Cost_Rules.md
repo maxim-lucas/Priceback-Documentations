@@ -109,6 +109,20 @@ What changed:
 | Memory | About 3.5 MB per list, about 200 MB more. Prod used 0.5 GB of 8 GB (`railway metrics`). About $2 a month. |
 | Requests to outside sources | None. The lists read our own database. |
 
+### Warehouse price lists: the thrash fix (2026-12-11, Priceback #909)
+
+The 2026-12-08 change above kept 80 lists ready in a cache of 80 entries shared with every other list. Each other
+list evicted a ready one and the next tick rebuilt it: 269 full builds in 3 hours, the API reading 15-26 GB a day
+(was ~0.5 GB) and averaging ~1.0 GB of memory (peak 5.4 GB on Dec 10, 7 deploys). Measured with `railway metrics`
+and `railway logs --filter "warehouse-prices built"` (60 builds in the hour before the fix).
+
+What changed: the ready lists are pinned in their own pool (visits never evict them), visited lists keep an LRU of
+24, searches a 40,000-row budget; a list is fresh 30 minutes (was 5); at most 2 builds at a time; each build reads
+about a fifth of the history rows. Details and the measuring commands: `Technical/Warehouse_Price_List_Cache.md`.
+
+Targets: fewer than 30 builds an hour, average memory below 0.6 GB, network in below 3 GB a day.
+Measured after the deploy: see the table below (filled the same day).
+
 ## 4. How to re-measure
 
 ```bash
