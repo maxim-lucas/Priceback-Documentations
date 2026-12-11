@@ -13587,6 +13587,7 @@ drop.
   scheduling unchanged; preview gains `fewestDatedDaysLeft`, `undatedDrops`, `drop.endKnown`. Sweep rules §9b.
 - **Open:** backend merge waits for the night window (`deploy:check` refused at 19:13 Toronto). The DB files
   (`pendingClaimsReminderDb`, `shopperPreviewRouteDb`) skipped locally (no `.env`).
+
 ## 2026-12-10 · Filters: Department / Type / Refine, one apply, a typing pause that follows the typist
 
 - **Asked (Maxim):**
