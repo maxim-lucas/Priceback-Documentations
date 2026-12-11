@@ -13587,3 +13587,36 @@ drop.
   scheduling unchanged; preview gains `fewestDatedDaysLeft`, `undatedDrops`, `drop.endKnown`. Sweep rules §9b.
 - **Open:** backend merge waits for the night window (`deploy:check` refused at 19:13 Toronto). The DB files
   (`pendingClaimsReminderDb`, `shopperPreviewRouteDb`) skipped locally (no `.env`).
+## 2026-12-10 · Filters: Department / Type / Refine, one apply, a typing pause that follows the typist
+
+- **Asked (Maxim):**
+  - After picking the "Category" filter a second "Category" filter appears; the first should be Department. A shopper
+    (and the owner) cannot tell how the filters work, and cannot find clothes. Clear naming everywhere. Proposal first.
+  - Approved: every parent pick switches to its child pane until the shopper validates; searching must not refresh on
+    every tap/keystroke ("can hold the UI for a few seconds").
+  - Typing search: send when the typist pauses longer than their own speed, "few ms to 1 s max, depending on the
+    speed of the user; if it is not doable don't do it".
+- **Found:**
+  - Two panes were both named "Category": the department (Same-Day's top level) and the product-details facet
+    `category` (the fine kind, "Coats"). Brand/Size stayed locked behind the first.
+  - Every tap in the sheet and every letter re-asked the list (fixed 250/300 ms debounce on top).
+  - The dev DB (gnedluuylimjwdmtvswl, schema `priceback`) has NO store_departments rows, so the clothing departments'
+    real Types could not be checked there; production was not queried.
+- **Done (Priceback PR, branch `feat/filters-department-type-2026-12-10`, app only, no backend change):**
+  - Names: Department (FR Rayon) → Type → Refine (FR Affiner); "All departments / Tous les rayons".
+  - The sheet edits a DRAFT: `TwoPaneFilterSheet` `onApply` ("Show n results"), close/swipe discards, Reset resets the
+    draft. A light read (limit=1) gives the draft's Types, product filters and count; the list is not touched.
+    The warehouse pick stays immediate. Quick pills and Clear filters on the main screen apply at once.
+  - Steps: a Department pick moves to Type once its options are read (`advance`, `nextOpenPane`); a Type pick (single
+    choice) moves to Refine. The path "Apparel › Coats" shows under the sheet title.
+  - A department search with no match offers "Search products for “…”" (puts the words in the tab's search box).
+  - `src/services/typingPause.js`: wait = 2.2 × the typist's recent key gap, 150 ms floor, 1000 ms cap, 450 ms for a
+    first letter; a paste/more than one character at once, and the Search key, go immediately. The lists' own 250/300 ms
+    debounce was removed (it would stack). Message for the words before is hidden while typing (`typingPending`).
+  - Tests: typingPause, nextOpenPane, the step flow, draft-never-asks-the-list, close-discards, the search fallthrough;
+    old per-tap tests updated to "Show n" applies. `exportServiceDates` is flaky in the full run only (zone test, passes alone).
+- **Open:**
+  - Check the clothing department's Types on production data before judging the Type pane (dev has none).
+  - Types the shopper can search by name ("coat") across departments is NOT built: Types are per department.
+  - The same names on the web prices site (`Priceback-Prices`) and the admin lookup are not done.
+  - Reaches shoppers with the next app build.
