@@ -3057,3 +3057,35 @@ the Costco parser hash re-pinned for the 3-line dispatch.
 
 **Open.** The parser reads every order on a screen, so a shopper who screenshots overlapping orders files the same line
 on two receipts. Whether to drop a line another receipt of the same account already holds is a business rule, not decided.
+
+## RC-77 · A TPD coupon whose slash Vision read as "X" was not applied (open, documented 2026-12-11)
+
+**Printed shape.** A Costco instant-savings row prints `<coupon number> / <item number>` under its item. Vision read the
+slash as a capital X:
+
+```
+2065716 HOLIDAY CAT        16.99 F
+0000406624 X 2065716        4.00-F
+```
+
+**What goes wrong.** The Costco coupon reader knows the ref only with a `/` (or `TPD/`), so `0000406624 X 2065716` is not
+a coupon reference: the `4.00-F` row is never tied to HOLIDAY CAT, and the line keeps $16.99. The receipt's lines then add
+up to exactly $4 more than its printed SOUS-TOTAL.
+
+**Proof.** The quality check stored the phone's reading: 27 lines, $736.35 against the printed $732.35 (`gapPct` 0.49 %,
+under the 25 % tolerance, so the scan was accepted). On the stored flat OCR, the parser on `main` (`359614ef`) leaves
+HOLIDAY CAT at 16.99; changing only that row's `X` to `/` (parser unchanged) applies the coupon: 12.99 / 16.99, $4.00
+less. The flat text alone does not replay the phone's full reading (the phone also had the word geometry; the Vision
+response is in R2, capture #1729, and was not pulled: no Railway CLI on this machine). The photo itself is sharp (tilt
+2.7°, 0.3 % faint): this is a misread glyph, not a bad photo.
+
+**Prod blast radius.** 2 receipts carry `<coupon> X <item>` in `raw_ocr`; only one lost its coupon.
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797003981982_mchpq` | scanned 2026-12-11 (warehouse id 103), HOLIDAY CAT 2065716 kept 16.99, its $4.00 coupon lost | Fixed by Maxim on the admin desk (12.99 / 16.99); lines now 732.35 + 83.08 = 815.43 |
+| `r_1794845098901_x221t` | `0000399278 X 14015` (SAUMON FUME) | None needed: stored 18.99 / 23.99, lines close to the total |
+
+**Proposed fix (not applied: Costco parser, needs Maxim's go-ahead).** In the Costco coupon-reference reader, read an
+`X` (and `x`, `×`) standing alone between a `0000nnnnnn` coupon number and an item number as the slash, only when the item
+number matches an item row above it. Prove on the corpus that no other line moves.
