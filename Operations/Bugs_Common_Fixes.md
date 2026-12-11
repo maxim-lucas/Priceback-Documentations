@@ -15353,3 +15353,28 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - Fix: `resolveSlashlessCouponRefs` reads a lone X / x / × as the slash, under its RC-2 guards. The receipt was fixed by
   hand on the desk.
 - Prevent: `__tests__/costcoCouponXSlash.test.js` (each separator, each guard, the receipt's rows through the parser).
+
+## 408. All prices showed ~300 rows at Gatineau while On sale showed 400+; Railway used 30 % of the month in 3 days (2026-12-11)
+
+- Date: 2026-12-11 · PR: Priceback #909 (backend), #910 (phone), Priceback-Prices #55 (`tz`) · Area: Prices tab
+- Symptom: after moving between warehouses, All prices at Gatineau kept ~300 rows (On sale: 400+) until the app was
+  closed; both lists were slow; the API read 15-26 GB a day (was ~0.5) and averaged ~1 GB of memory.
+- Root causes (each proven on prod):
+  1. **Cache thrash.** The warm-up kept up to 80 lists ready in a cache of 80 entries: every other list (nationwide, a
+     province, the web site, a viewer with no warehouse) evicted a ready one, which the next 30-min tick rebuilt. 269
+     full builds in 3 hours; warehouse 516 rebuilt 12 times.
+  2. **5-minute freshness**: any visit to an older list started a full rebuild.
+  3. **Over-wide reads**: a build read every warehouse's history in the province, all of it (ON #524: 122,243 rows).
+  4. **A degraded list was cached for hours**: a stock or attribute read that failed (`.catch(() => new Map())`)
+     produced a list with no stock and no filters, kept like a good one.
+  5. **The phone presented another query's rows as the answer**: a failed (or hung, no timeout) request left the
+     previous warehouse's rows on screen, stamped with the new key; paging then appended the new warehouse's pages to
+     them. That is the "300 at Gatineau" — the server sent 5,864 rows every time.
+- Fix: one list cache module (ready lists pinned, visited LRU 24, searches by a row budget, fresh 30 min, 2 builds at a
+  time); narrowed history reads (122,243 -> 21,837 rows, parity-tested); a degraded build never kept; the phone keeps
+  rows only for the same query, says "unavailable" with Try again otherwise, bounds every list request (15 s), and a
+  failed page says so once instead of looping.
+- Prevent: `backend/tests/warehousePriceListCache.test.js`, `priceListNarrowing(Db).test.js`, the route's degraded
+  and counts tests; `__tests__/pricesListRules.test.js` and the "2026-12-11 audit" blocks in `deals.test.js` and
+  `warehousePricesBrowse.test.js`. Rule: a cache that holds a pinned set must never share its eviction with visits;
+  a list that failed is never shown as another list's answer. `Technical/Warehouse_Price_List_Cache.md`.
