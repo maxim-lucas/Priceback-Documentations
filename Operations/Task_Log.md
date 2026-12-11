@@ -38,7 +38,10 @@
 - **Status:** shipped 2026-12-11. Backend Priceback #909 (live, `d936c489`; prod parity: Gatineau On sale 419 = 419,
   All prices 5,856 rows), app #910 (merged; ships with the next build), app.priceback.ca #55 (`tz`, deployed),
   docs this PR. Owner actions left: Railway source branch `production` (or `watchPatterns`), draining 60 s, Supabase
-  egress Dec 9-11. Follow-up D5 (On sale / All prices price parity) to be asked rule by rule. Open, not ours: the
+  egress Dec 9-11. Measured after both deploys: 7 full-list builds in 53 steady minutes (was 60/h), API memory 0.32 GB
+  (was 1.20), one deploy's warm-up reads ~0.6 GB (`Operations/Infrastructure_Cost_Rules.md`). Held for a quiet-hour
+  merge, before the next build: the list timeout (15 s) is below the worst cold build seen (18.5 s); sheet Reset as a
+  draft; "1,000" as a price; "In stock" counted on Nationwide. Follow-up D5 (On sale / All prices price parity) to be asked rule by rule. Open, not ours: the
   mobile suite's 100 % functions floor on `costcoReceiptParser.js` reads 99.47 % on `main` (#907/#908), needs
   Maxim's go-ahead (Costco parser rule).
 

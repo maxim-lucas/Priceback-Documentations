@@ -121,7 +121,31 @@ What changed: the ready lists are pinned in their own pool (visits never evict t
 about a fifth of the history rows. Details and the measuring commands: `Technical/Warehouse_Price_List_Cache.md`.
 
 Targets: fewer than 30 builds an hour, average memory below 0.6 GB, network in below 3 GB a day.
-Measured after the deploy: see the table below (filled the same day).
+
+Measured on production the same day, read-only. The app half (#910) redeployed the API at 16:30 Toronto. Its
+warm-up rebuilt the 80 ready lists one at a time, from 16:31 to 16:39. The steady window starts after that.
+
+| Measure | Before | After (#909 + #910 live) |
+|---|---|---|
+| Full-list builds | 60 in the hour before #909; 269 in 3 h that morning | **7 in 53 min** (16:40–17:33): 4 ready lists refreshed past 30 min, 3 lists outside the ready set. The 17:00 and 17:30 warm-ups rebuilt nothing ("80 checked"). |
+| Search builds | not counted apart | 23 in the same window, p50 0.25 s, 952 rows in all |
+| Full-list build time | 3–25 s | p50 6.5 s. Two builds of warehouse 521 took 18.5 s and 23.5 s with no job running (`job_runs`): open, see below. |
+| API memory | 1.20 GB average 15:00–16:00; 1.28 GB on Dec 10, same hour | **0.32 GB** average, 0.34 GB max (16:16–16:30: after #909's warm-up, cache full) |
+| Network in (mostly Postgres) | 0.40 GB 15:00–16:00; 1.39 GB on Dec 10, 16:40–17:35 | 0.01 GB in 16:16–16:30 |
+| One deploy's warm-up | — | **~0.6 GB read** (0.63 GB, 16:06–16:30) and ~8 min of builds, after every merge to `main` |
+
+Builds come from `railway logs --json --filter "warehouse-prices"`. Each build line carries its reason
+(`[cold|revalidate|warm membership day]`). Memory and network come from
+`railway metrics --raw --json`, which samples once a minute.
+
+Railway stopped reporting both services after the 16:30 deploy. The summary read 0 MB, and the raw series went
+flat with CPU at exactly 0.000 while builds were in the log. The full steady hour's memory and network are owed:
+re-read them from a later day's `railway metrics --since 24h --raw --json` and add them here.
+
+Open: the two slow builds of warehouse 521 (search phase 15–18 s, against 2.2 s for the same list at 16:36)
+coincide with no job. The phone's list timeout (15 s, #910) is shorter than both. A shopper on the next build who
+opens such a list cold sees "Couldn't update · Try again". Try again is then answered from the cache, because the
+server finishes the build. A follow-up raises the list timeout above the worst cold build measured.
 
 ## 4. How to re-measure
 
@@ -132,6 +156,12 @@ railway metrics -s Priceback -e production --since 7d --memory --cpu --network
 railway metrics -s Priceback -e Development --since 7d --memory --cpu --network
 railway metrics -s Priceback -e production --since 30d --network --raw --json   # egress per 4 h, find the spike
 ```
+
+Two traps, both met on 2026-12-11:
+- **An `--until` in the future returns zeros.** The summary prints "0 MB" for the whole window, not an error.
+- **A flat series is no data, not an idle service.** After a deploy, Railway's metrics can stop reporting for an
+  hour or more (`metrics --all` shows "—"). The raw series then repeats the last value, with CPU at exactly 0.000.
+  Check the logs before you believe it.
 
 How the infrastructure grows with the number of shoppers (tiers, tripwires, costs, zero-downtime procedures):
 `Roadmap/Scaling_Plan_By_User_Count.md`.
