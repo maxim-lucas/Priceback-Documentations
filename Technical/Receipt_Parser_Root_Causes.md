@@ -3011,3 +3011,85 @@ design). The gate is off; whether a slip should be accepted when its lines add u
 |---|---|---|---|---|
 | `r_1796858933627_o7p9i` | Québec #503 | 2026-12-09 | 4 of 5 coupons, MELANGE PRIN, 2 units, the tax | Fixed by hand on the desk 2026-12-09 (CHAUSSETTE saved as 18.98; the paper is 2 × 12.99 − 6.00 = 19.98; tax saved 0.00, the codes give 6.73); covered by RC-75 |
 | `r_1792239035073_tm3wi` | (id 99) | 2026-09-27 | nothing: its OCR has no comma amounts | Not affected |
+
+## RC-76 · The Costco app's online-order screen read by the invoice pass: a wrapped name cut, a second order lost, type "unknown" (fixed, Priceback PR "costco-app-online-orders", 2026-12-11)
+
+**Printed shape.** A screenshot of *Orders and Purchases* → an online (costco.ca) order in the Costco app. One block per
+order, no `<item number> <NAME>` row, no tax, no order date:
+
+```
+Estimated Delivery Wednesday, December 16
+Ground: Free
+Shipping Terms
+Mytagalongs Set of 8 Packing Cubes, Hunter
+Green
+Item 1962917
+$39.99
+Quantity 1
+Buy Again
+Total
+$39.99
+```
+
+**What goes wrong.** With Costco picked, `parseCostcoReceipt` step 3 sent it to `parseCostcoOnlineReceipt` (the generic
+engine's NAME → `Item #` → PRICE three-line rule), which reads only the line right above `Item`: the wrapped name became
+its last line, `Green`. On a screen with two orders the second item was lost and the total was the last `Total` read
+($39.99 for a $29.97 + $39.99 screen). The result's type stayed `unknown`. With no store picked, nothing claimed Costco
+(no `COSTCO`, and `isCostcoAppScreenshot` needs `<number> <NAME>` item rows).
+
+**Proof.** The phone's parser on `main` (`a1b02412`) over the stored OCR gives the stored lines: kkcry 1962917 "Green"
+39.99; w6yso 1994670 Puma 29.97 only (the stored total $29.97 is the review screen's; the parse said $39.99).
+
+**Fix.** `isCostcoAppOnlineOrder` (`shared/costcoAppScreenshot.js`: the app's title / warehouse bar / tab bar + the
+shipping block + `Item <n>` + `Quantity n`) is the one definition for the phone (registry claim, the Costco parser's
+step 3) and the server (`screenshotPurchaseType` → `online` for installed builds that send `unknown`). Its own reader,
+`src/services/costcoAppOnlineOrder.js`: every complete item (a name of up to 3 lines read upwards to a boundary, the item
+number, the price, the quantity); an order cut off by the screenshot gives no line; total = the read orders' `Total`s
+(never below the lines, G4); tax and date unread. Golden, the ground-rules corpus and every committed capture unchanged;
+the Costco parser hash re-pinned for the 3-line dispatch.
+
+**Prod blast radius.** The two receipts below (one account, scanned 2026-12-11 03:06 UTC).
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1796958365377_w6yso` | Two orders on one screen (Puma kids set $29.97, packing cubes $39.99); the cubes are the whole of kkcry | Kept the Puma line only (Maxim: "take the one that is not in the 2nd receipt only"); type → online, warehouse cleared |
+| `r_1796958424765_kkcry` | Name saved "Green" | Line and product 359040 renamed "Mytagalongs Set of 8 Packing Cubes, Hunter Green"; type → online, warehouse cleared |
+
+**Open.** The parser reads every order on a screen, so a shopper who screenshots overlapping orders files the same line
+on two receipts. Whether to drop a line another receipt of the same account already holds is a business rule, not decided.
+
+## RC-77 · A TPD coupon whose slash Vision read as "X" was not applied (fixed, Priceback #908, 2026-12-11)
+
+**Printed shape.** A Costco instant-savings row prints `<coupon number> / <item number>` under its item. Vision read the
+slash as a capital X:
+
+```
+2065716 HOLIDAY CAT        16.99 F
+0000406624 X 2065716        4.00-F
+```
+
+**What goes wrong.** The Costco coupon reader knows the ref only with a `/` (or `TPD/`), so `0000406624 X 2065716` is not
+a coupon reference: the `4.00-F` row is never tied to HOLIDAY CAT, and the line keeps $16.99. The receipt's lines then add
+up to exactly $4 more than its printed SOUS-TOTAL.
+
+**Proof.** The quality check stored the phone's reading: 27 lines, $736.35 against the printed $732.35 (`gapPct` 0.49 %,
+under the 25 % tolerance, so the scan was accepted). On the stored flat OCR, the parser on `main` (`359614ef`) leaves
+HOLIDAY CAT at 16.99; changing only that row's `X` to `/` (parser unchanged) applies the coupon: 12.99 / 16.99, $4.00
+less. The flat text alone does not replay the phone's full reading (the phone also had the word geometry; the Vision
+response is in R2, capture #1729, and was not pulled: no Railway CLI on this machine). The photo itself is sharp (tilt
+2.7°, 0.3 % faint): this is a misread glyph, not a bad photo.
+
+**Prod blast radius.** 2 receipts carry `<coupon> X <item>` in `raw_ocr`; only one lost its coupon.
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797003981982_mchpq` | scanned 2026-12-11 (warehouse id 103), HOLIDAY CAT 2065716 kept 16.99, its $4.00 coupon lost | Fixed by Maxim on the admin desk (12.99 / 16.99); lines now 732.35 + 83.08 = 815.43 |
+| `r_1794845098901_x221t` | `0000399278 X 14015` (SAUMON FUME) | None needed: stored 18.99 / 23.99, lines close to the total |
+
+**Fix (Maxim: "ok do it", Priceback #908).** `resolveSlashlessCouponRefs` (the RC-2 rule) reads an X / x / `×`
+standing alone between a coupon number and an item number as the slash, under its same guards (coupon-shaped number,
+item number printed on an item row of this receipt, a minus on the amount). Golden, ground-rules corpus and every
+committed capture unchanged; `__tests__/costcoCouponXSlash.test.js`. The proposal as first written: in the Costco
+coupon-reference reader, read an
+`X` (and `x`, `×`) standing alone between a `0000nnnnnn` coupon number and an item number as the slash, only when the item
+number matches an item row above it. Prove on the corpus that no other line moves.
