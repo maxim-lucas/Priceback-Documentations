@@ -53,6 +53,28 @@ Changing a rate (`firstAfter`, `every`, `max`) is one line in the table; every s
 5. **Remote tuning**: move the placement table to `/api/me` (`ads.placements`) so rates change without a release;
    the phone table stays the fallback.
 
+## 3b. Next: Android + web ads, ON HOLD until the next app version (Maxim, 2026-12-12)
+
+> "hold the ads now, we should build the latest updates in the next version (app) before enabling ads to avoid being
+> blocked upon approval it takes weeks … add it to the roadmap to be done in the next days"
+
+**Why the wait:** an ads declaration or an ads build sent to review now could hold the pending app updates in store
+review for weeks. Ship the current updates first, as their own version; turn ads on in the version after.
+
+**Ready (2026-12-12):** web ads are live (AdSense on priceback.ca, app.priceback.ca, partners.priceback.ca; `ads.txt`).
+Priceback #915: the ads build switch is Android-only; iOS never links AdMob (stays as 4.0.3, no ATT).
+
+**To do in the next days, in this order, after the next app version is approved on both stores:**
+1. Play Console (account that owns PriceBack): App content → Ads **Yes**, Advertising ID **Yes**; Data safety back to the
+   2026-11-25 answers (`Publishing-Compliance/AdMob_Setup_And_Store_Declarations.md`). Read back.
+2. Priceback-Website #26 (privacy "no ads") rewritten: ads on Android and the web, none on iPhone. Merge before step 4.
+3. EAS production env `ADS_ENABLED=true` (iOS is safe by #915).
+4. Android-only release (`<build app>` for Android): bump, tag, GitHub release, `eas build -p android --profile production`,
+   Play submission (Maxim's go-ahead).
+5. Prod `app_config.ADS_ENABLED=true` once Play shows Ads: Yes and the ads build is live.
+6. Later, separately: rewarded ads (verify the SSV URL on both rewarded units, set `ADMOB_REWARDED_AD_UNITS`, then
+   `AD_REWARD_ENABLED`).
+
 ## 4. Turning it on (checklist)
 
 0. ~~Prerequisite — the SDK is not in store builds.~~ **Done 2026-11-25** (Priceback `feat/ads-sdk-in-store-builds`):
