@@ -13735,3 +13735,33 @@ drop.
     statement 0.2–5 ms, generic plans included). Most likely pool waits behind the then 5–28 s list queries; to be
     re-read in Railway's build log after this deploy.
   - Sentry is still unreadable from this PC (no `.env` / `SENTRY_API_TOKEN` after the move to `D:\`).
+
+## 2026-12-12 · AI Headquarters: the 8-department AI organisation, 9 agents, 20 skills (plan O1–O3)
+
+- **Ask (Maxim):** "i want to set a full Ai management for priceback (entire ecosystem)", with an HQ brief (8
+  departments, approval policy, reporting format). Focus: the support mailbox, social posting/analysis/content, user
+  growth "specialy in quebec", stability, conversion and new features. Mid-task: "also implement all skills needed for
+  every persona", "privilege all free tools until we get more paid users", and KeeperPlus (keeperplusapp.com) as a
+  reference.
+- **Found:**
+  - The approved design already existed (`Roadmap/Growth_Stability_Agents_Plan_2026-12.md` §4, O1–O3, deferred).
+    Built on it, mapped onto the brief's 8 departments.
+  - Corrections to the brief: no Firebase Analytics / Google Analytics SDK in the app or website (Firebase = FCM push
+    only); PriceBack is a price-drop / price-adjustment app, not a cashback-rate app.
+  - **Quebec = 73.7% of 30-day sign-ups (372/505)**, but only 2 of those 372 are current subscribers. The gap is
+    conversion, not awareness.
+  - Connectors: Supabase ✅, Meta Ads ✅ (account `1116794840684638`; `18057049` disabled by Meta), Metricool ❌ (no
+    networks), Composio Gmail/Instagram/TikTok ❌, built-in Gmail ❌, Sentry token ❌ on this PC. support@ is a
+    Namecheap forward that Claude cannot read.
+  - KeeperPlus is a tax-document app (different product); its site links to no social accounts.
+- **Done (docs PR):**
+  - `AI-HQ/`: README, facts, org chart with honest status, approval and escalation (free-tools-first §4), connector
+    registry, KPIs and sources plus `sql/kpi_pack.sql` (K1–K10, all run on prod 2026-12-12), cadence, Quebec playbook,
+    support desk playbook and EN/FR-CA templates, records (Decision Inbox with 4 open decisions, Decision Log, run log).
+  - `.claude/agents/`: `priceback-coo` + 8 `director-*`. `.claude/skills/`: 20 persona skills. `AI-HQ/claude/install.ps1`
+    copies them to the workspace root.
+  - The user-level `priceback-social-media` placeholder skill now points to the new pipeline.
+- **Open:**
+  - Maxim: D-20261212-01..04 in `AI-HQ/records/Decision_Inbox.md` (cadence, support mailbox access, Metricool,
+    Quebec conversion focus).
+  - Nothing is scheduled yet; no department is ✅ operational until a tested run is logged.
