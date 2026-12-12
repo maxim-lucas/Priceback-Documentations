@@ -15378,3 +15378,24 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   and counts tests; `__tests__/pricesListRules.test.js` and the "2026-12-11 audit" blocks in `deals.test.js` and
   `warehousePricesBrowse.test.js`. Rule: a cache that holds a pinned set must never share its eviction with visits;
   a list that failed is never shown as another list's answer. `Technical/Warehouse_Price_List_Cache.md`.
+
+## 409. Prices lists took 5–28 s and the database outgrew its memory: the harvest's churn bloated the indexes (2026-12-12)
+
+- Date: 2026-12-12 · PR: Priceback #912 · Area: Prices tab, database
+- Symptom: full warehouse lists built in 5–28 s (search stage), `/api/me/warehouse-prices` 24 % over 2 s; database
+  721 MB on a 1 GB instance, cache hit down to 99.42 %; pool waits.
+- Root causes (proven with EXPLAIN (ANALYZE, BUFFERS) on prod):
+  1. **Heap fetches in the storefront rule.** `lib/storefrontScope`'s stock checks (available here / in the province /
+     anywhere) had only `pair_unique (warehouse_id, product_id)` and `product_idx`, so each of ~45 K probes per list
+     fetched the reading's row to test `available`.
+  2. **Index bloat from rewrites.** The nightly harvest deletes and re-inserts the same price rows (14 M each way for
+     252 K live rows) and updates 1 M stock readings 15 M times. A B-tree keyed on an ever-growing id never reuses the
+     half-empty pages: `product_regular_prices_pkey` 82 MB for 5.6 MB of keys. Default autovacuum (20 %) left the
+     visibility map stale, so even index-only scans went to the heap.
+- Fix: partial index `warehouse_stock_reads (product_id, warehouse_id) WHERE available`; REINDEX CONCURRENTLY of the
+  bloated indexes (721 → 586 MB); autovacuum at 2 % on both tables (migration 0088); `jobs/reindexBloated` measures
+  every day and rebuilds an index once it is > 1.6× a fresh build. Warehouse 541's list query: 5.76 s → 1.22 s.
+- Prevent: `backend/tests/reindexBloated.test.js` (planner pinned on prod's measured sizes). Rule: **a table a job
+  rewrites wholesale gets a bloat watch and a tighter autovacuum the day the job ships**; an EXISTS on a flag column
+  gets a partial index on that flag, not a second full index. The remaining churn source (checkpoint writes) is a
+  decision in `Operations/Task_Log.md` 2026-12-12.
