@@ -13817,3 +13817,16 @@ drop.
   The two together pass the catalogue tests (88/88, 0 skipped) before #914 went in. Railway deploys `main`; the first
   run on the new code is tonight's 04:00 UTC window. To check tomorrow: the weekly `full` run's request count and
   `products_new`, and `product_regular_price_history` rows per night.
+
+## 2026-12-12 · Ads on for non-iOS (web + Android app)
+- **Asked (Maxim):** AdSense and AdMob are verified; turn ads on for the web and the app, not iOS, and fix anything missing.
+- **Web:** already live. `WEB_ADS_PRICES_ENABLED` / `WEB_ADS_PARTNERS_ENABLED` true, `WEB_ADS_CONFIG` set, `/api/public/site-config`
+  serves the AdSense units; `priceback.ca` loads AdSense; `ads.txt` + `app-ads.txt` 200. Units requested on app.priceback.ca,
+  status `unfilled` at 21:5x UTC (normal after approval). No code change.
+- **App:** **Priceback #915** — the ads build switch is Android-only (`config/profiles/eas.js` `adsBuildSwitch`): an iOS EAS
+  build resolves ads OFF whatever `ADS_ENABLED` says, so iPhone binaries keep no SDK / ATT / tracking manifest (4.0.1
+  rejection). Tests + mutation check in the PR.
+- **Still to do, in order:** Play Console → Ads **Yes**, Advertising ID **Yes**, Data safety back to the 2026-11-25 answers
+  (`Publishing-Compliance/AdMob_Setup_And_Store_Declarations.md`); Priceback-Website #26 (privacy "no ads") rewritten to
+  "ads on Android and the web, none on iPhone"; EAS production `ADS_ENABLED=true`; Android 4.2.1 build + Play submission
+  (Maxim's go-ahead); prod `app_config.ADS_ENABLED=true` once Play says Ads: Yes. Rewarded ads stay off (SSV URL unverified).
