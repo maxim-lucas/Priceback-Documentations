@@ -18,6 +18,7 @@ did not have. One run per publication, any day of the week; a quiet day costs pr
 | `fromHour`, `toHour` | Toronto hours (inclusive) the hourly probe runs | 6, 20 |
 | `fallbackHour` | if no run finished today by this hour, run anyway (catches a saving only at warehouses the probe does not read) | `toHour` |
 | `probeWarehouses` | Same-Day only: warehouse codes the probe reads (≤ 10). Empty = the first warehouse of the site's list | `[]` |
+| `skipRestocks` | Same-Day only: a saving back in stock where it was listed before wakes no run (§3b). `false` = any new key wakes it | `true` |
 | `enabled: false` | back to the fixed `start_hour` / `runs_per_day` / `days_per_week` schedule | — |
 
 With `watch` set, `start_hour` / `runs_per_day` are ignored. A source with no probe for its type (blogs —
@@ -46,6 +47,32 @@ A probe and a run produce the same **keys**, one per saving (`services/savings/s
 After a good run the keys are kept in kv_state `savings_watch:<code>`. A probe key not in that set = new → run.
 Removals never trigger (the 00:05 list still holding last week's ended savings is *not* new). No keys on file
 (first check after a deploy) → run at once.
+
+## 3b. What wakes a Same-Day run (2026-12-12)
+
+Same-Day lists only what is **in stock**, so a probe key is also new when a saving merely came back in stock. Since
+2026-12-12 (Maxim: *"brainstorm and use the best strategy"*), each new key is sorted against the database
+(`savingsRepo.classifyWatchKeys`) before it wakes the full run:
+
+| the new key is | means | wakes the run |
+| --- | --- | --- |
+| no saving on file for its item, province, amount and end date | a new saving, a deeper amount, a new end date | **yes** |
+| a saving on file, never listed at that warehouse (`saving_warehouses`) | the saving spread to a warehouse: it now counts there, for Deals and drops | **yes** |
+| a saving listed at that warehouse before | back in stock | **no** |
+
+Why the third is safe: every screen reads stock from `warehouse_stock_reads`, and the catalogue's stock pass writes
+it three times a day (`Operations/Catalogue_Harvest_Orchestrator.md` §7). The saving and its warehouse are already
+on file, so no drop is missed; the next woken run or the daily fallback refreshes the saving's own flags.
+
+Measured on the 14 days before (2026-11-29 … 12-12, 63 full runs of `sameday_costco`): 25 runs (~36 min each, about
+15 hours) had only the third kind at the probe warehouses and found no new saving (60 warehouse links elsewhere in
+total, picked up later by the next run). 33 had a new saving, 5 only a new warehouse (2 to 20 links each); those
+still run. Fewer runs also means fewer holds on the day catalogue run, which waits for the savings harvest.
+
+Unsure = the old rule: if the sort fails, every new key wakes the run, and costco.ca (whose page is the whole source)
+is not sorted. `check.signal` in kv_state (`newSaving`, `newPair`, `restock`) shows each probe's sort;
+`check.newSavings` still counts every new key. Turn it off with `"skipRestocks": false` in the source's
+`config.watch`, no deploy. Tests: `harvestSavingsWatch.test.js`, `savingsWatchSortDb.test.js` (dev DB).
 
 ## 4. The publish log — when each site actually publishes
 
