@@ -76,8 +76,9 @@ Impact is on the database's working set and write volume unless said otherwise. 
 | Id | What | Impact | Effort | Needs |
 |---|---|---|---|---|
 | **P1** | Regular prices: no insert-then-delete on checkpoints; no history for a run's own rows absorbed by the province; savings / upload never delete warehouse rows (#410) | ~1 M row writes and ~13 K noise history rows a day; a real price bug fixed | S | **Done**, Priceback PR (this page's date) |
-| **P1b** | Prod cleanup of the history noise P1 stops (stitch split spans, drop spans equal to the province, drop "province seen early" rows), behind a full backup | ≈ 200 K of 719 K history rows; ~30 MB | S | backup taken (`backup.prh_full_20261212`); waiting for Maxim's confirmation of the delete in Supabase |
-| **P2** | Stock: write a reading only when `available` / `listed` changes; one `warehouse_passes` row per completed warehouse pass carries the time; the age shown = the newer of the two. `fillfactor 80` on the table | ~2 M updates a day → the few % that change; 183 MB table stops growing | M | approval (the label rule `shared/stockDay` is unchanged) |
+| **P1b** | Prod cleanup of the history noise P1 stops (stitch split spans, drop spans equal to the province, drop "province seen early" rows), behind a full backup | ≈ 200 K of 719 K history rows; ~30 MB | S | **Done 2026-12-12** (Maxim: "cleanup history"): 718,899 → 517,619 history rows. 83,745 split spans stitched (122,648 stitch rows deleted, 33,542 live rows back-dated), 12,297 spans equal to the province and 66,335 "province seen early" rows deleted. Checked after: 0 warehouse overlaps, 0 history after a live `price_since`, 0 negative spans, every row still in the backup; 423 same-price neighbours left differ in eco fee (real). Backups `backup.prh_full_20261212` and `backup.prp_price_since_20261212`, drop after 2026-12-26 |
+| **P2a** | `fillfactor 80` on `warehouse_stock_reads` (38 % HOT) and `saving_warehouses` (15 % HOT), autovacuum 2 % on `saving_warehouses` | the stock pass's ~1 M updates become mostly HOT: no index writes, pages pruned in place, less index bloat | S | **Done**, migration 0089 (#916), applied on prod and dev 2026-12-12 |
+| **P2b** | Stock: write a reading only when `available` / `listed` changes; one `warehouse_passes` row per completed warehouse pass carries the time; the age shown = the newer of the two | write volume (not memory: the rows are still read to compare) | M | **Deferred** (2026-12-12): every reader of `read_at` changes (the six `warehouseStockRepo` readers, the stock-age label rule Maxim ranks first); revisit if WAL or disk grows after P2a |
 | **P3** | Savings: the hourly harvest updates a saving / its warehouses only when something changed; "still listed" from the run that read it | 6 M + 1.3 M updates → changes only | M | approval |
 | **P4** | `product_details`: write only when the content's hash changes | 419 K updates → changes only; 87 MB table | S | approval |
 | **P5** | `product_regular_prices.last_seen_at`: refreshed at most once per 20 h (`ON CONFLICT … DO UPDATE … WHERE`), so an unchanged price writes nothing | ~3 M updates | S | **Done** (#913). Readers count days: shown only past 14 days, freshness windows 35 days |
@@ -88,7 +89,7 @@ Impact is on the database's working set and write volume unless said otherwise. 
 | **P9** | One price-timeline function for every place and screen (section 3) | fewer queries per screen, one rule; easier to cache | L | approval, after P1–P6 |
 | **P10** | Database 1 GB → 2 GB (~US$15/month) | headroom | — | Maxim (money); re-measure after P1–P5 first |
 
-Recommended order (updated after #913): **P1b, P2 (+ fillfactor), S1, P4, P3, P8, D1, P9.** P5 and P4 are small and safe; P2 and P3 are the biggest
+Recommended order (updated 2026-12-12 after #916): ~~P1b~~, ~~P2a~~, ~~S1~~ done; next **D1, P4, P3, P8, P9**; P2b deferred. P5 and P4 are small and safe; P2 and P3 are the biggest
 memory wins; P6 must come before P7 (one owner first, then its stability rule).
 
 ## 4b. Stock several times a day, and the missing products (Maxim, 2026-12-12)
@@ -97,14 +98,22 @@ memory wins; P6 must come before P7 (one owner first, then its stability rule).
 love) … a lot of products are still missing and i want also the harvest to have always all warehouse products in all
 categories with stock and prices"*.
 
-**Stock today:** every province nightly (23:00 → 07:00 Toronto), Ontario and Québec again in the morning
-(`CATALOG_DAY_*`). Median warehouse reading 8.3 h old; one warehouse 24 days old (it lists 11 products: to check).
+**Stock before 2026-12-12:** every province nightly (23:00 → 07:00 Toronto), Ontario and Québec again in the morning
+(`CATALOG_DAY_*`). **Since #916: every warehouse three times a day** (night, 06:00, ~11:00). Median warehouse reading 8.3 h old; one warehouse 24 days old (it lists 11 products: to check).
 Each pass rewrites ~1 M rows, and only 37.8 % of those updates are HOT (no index write): the table's pages are full.
 
 | Id | What | Needs |
 |---|---|---|
-| **P2** | write a stock reading only when it changed, freshness from one `warehouse_passes` row per completed warehouse pass; `fillfactor 80` on `warehouse_stock_reads` (also `saving_warehouses` 15 % HOT, `catalog_items` 8 %, `price_points` 2.5 %) | prod migration (Maxim confirms in Supabase) |
-| **S1** | after P2: the morning refresh for **every** province (not only ON / QC), then an afternoon pass, measured against the Same-Day request budget (`CATALOG_SAMEDAY_REQUESTS_PER_MINUTE`) | approval; watch Same-Day for throttling |
+| **P2a** | `fillfactor 80` on `warehouse_stock_reads` and `saving_warehouses` | **Done** (#916, migration 0089). Correction: `catalog_items` (8 % HOT) and `price_points` (2.5 %) would **not** gain: their updates change an indexed column (`last_seen_at`, `observed_at`), and an update that changes an indexed column is never HOT, whatever the free space |
+| **P2b** | write a stock reading only when it changed | **Deferred** (see the menu) |
+| **S1** | the day run re-reads **every** province and the Business Centre once their read is 5 h old (`CATALOG_DAY_REFRESH_ALL`), until 14:00 (`CATALOG_DAY_UNTIL_HOUR`), on 6 sessions: a morning and a midday read on top of the night's | **Done** (#916, 2026-12-12); prod rows set to 14 and 6. ~+62k Same-Day requests a day; watch for a wall |
+
+**Why the day run was slow (measured 2026-12-12):** the morning read ON + QC at ~67 requests/min (the night: ~214) because
+it used 3 sessions and its lanes wait while a savings harvest runs (`savingsGate`). The savings harvest's hourly probe
+(`harvestSavings.decideWatched`, warehouses 1261 and 163) starts a full 107-warehouse run (~40 min) for any key it has not
+seen, including a known saving newly listed at a probe warehouse and a restock flicker: 17 of the last 40 full runs found
+no new saving (~630 minutes over 10 days), each one holding the day run. Changing what wakes the full run is a business
+rule: Maxim's call.
 
 **Products:** Same-Day's product sitemap lists 9,112 Costco products; the weekly run resolves 8,820 (251 unresolved, 41
 without an item number) and the nightly fill reads those at every warehouse: a warehouse lists a median 6,458 of them
@@ -130,6 +139,7 @@ regardless.)
 | 2059363 "CANADIENS" | known from one receipt only (2026-12-09); Same-Day sells one Canadiens item, a throw blanket (2101016, priced) | 1 |
 | Kids' clothes | Same-Day lists ~120 kids' items in all. We have 205 kids' clothing products: 54 from Same-Day (priced, stock), 149 from costco.ca (online price), 2 from receipts | mostly 1 |
 | Lego | Same-Day lists 10 Lego sets. We have 45: 13 from Same-Day, 20 from costco.ca, 12 from receipts / the flyer | mostly 1 |
+| Kids' snow clothes (2026-12-12) | Same-Day lists 16 Sunice snowsuits (boys 1809000–1809007, girls 7025450–7025457) and kids' gloves and mittens (Roots 2021197, Hudsen 2030290 / 1931897, Heatfit 2012768, Karbon 1818416–1818420, PUMA fleece pant 8452000): every one priced, with a stock reading of the day at each warehouse that lists it (snowsuits listed at 94 warehouses; boys' in stock at 23, girls' at 60). 12 more (Bearpaw, Dakine, Eddie Bauer, Gusti, Lolë, Miles, Puma, Spyder, Sunice) are costco.ca only: an online price, no warehouse stock | covered; the rest 1 |
 
 **Case 2, measured:** 38 of an 833-product sample of the sitemap were unknown to the catalogue (4.6 %, ~420 products).
 Read at all 107 warehouses, 36 of the 38 are sold somewhere (32 with an item number: regional dairies and cheeses, a

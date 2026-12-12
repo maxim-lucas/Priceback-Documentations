@@ -16,6 +16,27 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-12 — Price history cleanup on prod; stock three times a day; fillfactor on the stock tables
+
+- **Asked (Maxim):** *"ok cleanup history, merge and continue. Kids cloth for snow"*, on top of *"the stock updated daily
+  and if we can few times a day to be the most accurate (this is one of the main functions users love)"*.
+- **P1b, done on prod:** backup first (`backup.prh_full_20261212`, `backup.prp_price_since_20261212`, drop after
+  2026-12-26), then 718,899 → 517,619 history rows: split spans stitched, spans equal to the province and "province seen
+  early" rows deleted. Verified: no overlap, no history after a live `price_since`, no negative span, every row in the
+  backup. `Technical/Performance_And_Memory_Plan_2026-12.md` has the counts.
+- **S1 + P2a, Priceback #916 (merged):** the day run re-reads every province and the Business Centre once their read is
+  5 h old (`CATALOG_DAY_REFRESH_ALL`, on), until 14:00, on 6 sessions: every warehouse's stock and prices three times a
+  day. Migration 0089: `fillfactor 80` on `warehouse_stock_reads` and `saving_warehouses` (applied on prod and dev with
+  the ledger row before the merge). Prod rows `CATALOG_DAY_UNTIL_HOUR` 11 → 14 and `CATALOG_DAY_WORKERS` 3 → 6 after the
+  merge. ~+62k Same-Day requests a day, ~+$1/month Railway. Runbook: `Operations/Catalogue_Harvest_Orchestrator.md` §7.
+- **Deferred:** P2b (write a stock reading only when it changes): every `read_at` reader and the stock-age label rule
+  would change, for write volume only.
+- **Kids' snow clothes:** traced; all 16 Same-Day snowsuits and the kids' gloves/mittens are priced with today's stock
+  at every warehouse that lists them; 12 more are costco.ca only (no warehouse source).
+- **Open for Maxim:** what should wake a full savings run (17 of 40 found nothing new; each holds the day run); the
+  "Not listed here? Scan the tag" prompt (D2).
+- **Status:** done.
+
 ### 2026-12-11 — Prices tab audit: Railway cost ×8, slow lists, "300 at Gatineau", filters, stock blanks
 
 - **Asked (Maxim):** *"the app is too slow specialy the deals and warehouse prices screens … the all prices section in
