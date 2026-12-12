@@ -16,6 +16,16 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-12 — Savings harvest: a saving back in stock no longer wakes a full run
+
+- **Asked (Maxim):** *"brainstorm and use the best strategy"* (what should wake a full savings run).
+- **Measured:** 63 full `sameday_costco` runs in 14 days; 25 (~15 h) were woken only by savings back in stock at the probe
+  warehouses and found no new saving.
+- **Priceback #918:** each new probe key is sorted (`savingsRepo.classifyWatchKeys`): a new saving or a saving listed at
+  a warehouse for the first time wakes the run; back in stock does not (the catalogue's stock pass covers it three times a
+  day). Unsure = the old rule; off with `config.watch.skipRestocks = false`. `Technical/Savings_Harvest_Schedule.md` §3b.
+- **Status:** done.
+
 ### 2026-12-12 — Reminder email failed: fixed, sent that evening, now Monday/Wednesday/Friday to everyone waiting
 
 - **Asked (Maxim):** *"i got a failed run for the price drop reminder email, so fix it … and make it send the reminders
@@ -47,8 +57,8 @@
   would change, for write volume only.
 - **Kids' snow clothes:** traced; all 16 Same-Day snowsuits and the kids' gloves/mittens are priced with today's stock
   at every warehouse that lists them; 12 more are costco.ca only (no warehouse source).
-- **Open for Maxim:** what should wake a full savings run (17 of 40 found nothing new; each holds the day run); the
-  "Not listed here? Scan the tag" prompt (D2).
+- **Open for Maxim:** the "Not listed here? Scan the tag" prompt (D2). (What wakes a full savings run: decided the same
+  day, see the entry above.)
 - **Status:** done.
 
 ### 2026-12-11 — Prices tab audit: Railway cost ×8, slow lists, "300 at Gatineau", filters, stock blanks
