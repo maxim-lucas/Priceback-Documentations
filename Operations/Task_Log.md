@@ -13807,4 +13807,8 @@ drop.
   **Next:** P2 + fillfactor (prod migration), S1 (stock for every province in the morning, then an afternoon pass), D1
   (daily sitemap). Products: the sitemap's 9,112 are all read; missing ones are mostly not on Same-Day (plan §4b).
   P1b cleanup: Supabase confirmation expired twice (Maxim away); waiting for him at the prompt.
+- **Missing products (Maxim's examples, same day):** traced each one (plan §4b). Most aren't on Same-Day at all (the
+  brie bake, Lolë 9944333, most kids' clothes and Lego); Earls Alfredo isn't sold on Same-Day in Québec (live probe
+  matched our stock at 7 of 7 warehouses). Found a real gap: the weekly run searched 25 of 107 warehouses, so ~350
+  regional products were never priced. **#914** searches every warehouse (Bugs #411). Next: D1 (daily new products).
 

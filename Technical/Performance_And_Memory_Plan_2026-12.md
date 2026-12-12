@@ -111,15 +111,37 @@ without an item number) and the nightly fill reads those at every warehouse: a w
 (2,800 in stock). 10,788 products have a warehouse price somewhere, of 26,376 Costco products known (the rest come from
 costco.ca, receipts, the flyer). So a product missing at a warehouse is one of:
 
-1. not on Same-Day at all (warehouse-only items: no delivery listing), so no harvest of Same-Day can see it;
-2. new on Same-Day since the weekly sitemap read (up to 7 days late);
-3. among the 251 unresolved / 41 without an item number;
-4. a category the weekly run skipped by its cap (149 skipped in run 204).
+1. **not on Same-Day at all** (warehouse-only: no delivery listing), so no Same-Day harvest can see it;
+2. **on Same-Day, but sold only at warehouses the weekly run never searched.** It searched 25 of 107: ~350 products
+   (fixed by #914, below);
+3. new on Same-Day since the weekly sitemap read (up to 7 days late);
+4. Same-Day does not sell it at that warehouse (its own per-warehouse assortment; our reading matches Same-Day's).
 
-| Id | What | Needs |
+(Correction: the "149 skipped by cap" of run 204 are category reads, not products: every sitemap product is searched
+regardless.)
+
+**Maxim's examples, traced 2026-12-12** (Same-Day sitemap of the day, 9,171 products; the database; live probes):
+
+| Example | What it is | Case |
 |---|---|---|
-| **D1** | read the sitemap **daily** (a diff is cheap) so a new Same-Day product is priced the next night, not up to 7 days later; lift the category cap; report the unresolved items by name | approval |
-| **D2** | for items Same-Day never lists: costco.ca / receipts / flyer as the fallback the price-history rule already allows, said as such | Maxim: a few missing products (name or item number + warehouse) to trace which case they are |
+| Cranberry walnut brie bake | not in the Same-Day sitemap (Same-Day has "Baked Brie and Fig", 2108268, which we price), not on costco.ca, no receipt | 1 |
+| Lolë 9944333 | not in the database at all; Same-Day sells only 2 Lolë items (a backpack, joggers), both priced | 1 |
+| 1847431 Earls Alfredo Sauce | priced, listed at 52 warehouses. Same-Day does not sell it at any Québec warehouse (0/25) nor at 33 of 45 in Ontario. Probed live at 7 warehouses: our reading matched every one | 4 |
+| 2059363 "CANADIENS" | known from one receipt only (2026-12-09); Same-Day sells one Canadiens item, a throw blanket (2101016, priced) | 1 |
+| Kids' clothes | Same-Day lists ~120 kids' items in all. We have 205 kids' clothing products: 54 from Same-Day (priced, stock), 149 from costco.ca (online price), 2 from receipts | mostly 1 |
+| Lego | Same-Day lists 10 Lego sets. We have 45: 13 from Same-Day, 20 from costco.ca, 12 from receipts / the flyer | mostly 1 |
+
+**Case 2, measured:** 38 of an 833-product sample of the sitemap were unknown to the catalogue (4.6 %, ~420 products).
+Read at all 107 warehouses, 36 of the 38 are sold somewhere (32 with an item number: regional dairies and cheeses, a
+Gatineau chocolate milk, an Ottawa Senators blanket, produce, Business-type supplies). Fixed by **#914**: the weekly
+run searches every warehouse until nothing is missing (+650–750 requests a week).
+
+| Id | What | Status |
+|---|---|---|
+| **D0** | search every warehouse for a Same-Day product (was 25) | **#914** |
+| **D1** | read the sitemap **daily** and look up only the new products, so a new Same-Day product is priced the next night, not up to 7 days later | next (a "new products" mode of the weekly run; a few requests a day) |
+| **D2** | items Same-Day never lists (case 1): there is no official per-warehouse source. What reaches them: receipts and shelf-tag scans (real warehouse prices, already ingested), the flyer, costco.ca (an online price, said as such by the price-history rule). Lever: ask for a tag scan where a product is missing ("Not listed here? Scan the tag") | Maxim: product decision |
+| **D3** | stock for case-1 items: no source exists (Same-Day is the only per-warehouse stock reading) | none |
 
 ## 5. Measurement to repeat after each item
 

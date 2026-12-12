@@ -15430,3 +15430,18 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   and the admin upload yield to the catalogue's prices (P6); the province price stays while within 1.25× of the most
   common (P7); an unchanged price writes nothing (P5).
 
+## 411. ~350 Same-Day products were never priced: the weekly run searched 25 of 107 warehouses (2026-12-12)
+
+- **Symptom:** Maxim, *"a lot of products are still missing"*. Regional products (a Gatineau chocolate milk, a Québec
+  cheese curd, an Ottawa Senators blanket) had no warehouse price and no stock anywhere, though Same-Day sells them.
+- **Root cause:** `harvestSamedayCatalog`'s discovery read at most `maxLocations` warehouses, default **25**, ordered
+  one per province first. A sitemap product sold only after the 25th was left `unresolved` (251 in run 204), never
+  entered the catalogue, so the nightly price and stock pass (which reads only known products) never read it.
+- **Proof:** 38 of an 833-product sample of the day's sitemap were unknown (4.6 %); read at all 107 warehouses, 36
+  were found (32 with an item number).
+- **Fix:** #914: default every warehouse; each reads only what is still missing (+650–750 requests a week).
+- **Not this bug:** products Same-Day never lists (warehouse-only clothing, most Lego, a deli bake). There, receipts,
+  tag scans, the flyer and costco.ca are the only sources (plan §4b, D2).
+- **Prevent:** a cap on a discovery loop is a cap on the catalogue. Report `unresolved` per run, and treat a run that
+  leaves products unresolved with warehouses unread as a coverage defect, not a statistic.
+
