@@ -13765,3 +13765,14 @@ drop.
   - Maxim: D-20261212-01..04 in `AI-HQ/records/Decision_Inbox.md` (cadence, support mailbox access, Metricool,
     Quebec conversion focus).
   - Nothing is scheduled yet; no department is ✅ operational until a tested run is logged.
+
+## 2026-12-12 · AI HQ moved to the private repo `priceback-hq`; routines scheduled
+
+- **Ask (Maxim):** "schedule all of them and you supervise them until you fix the entire workflow to be autonomus";
+  the mailbox is Zoho; tokens are in the old-device backup; use the IG skill suite.
+- **Found:** this repo is PUBLIC. Daily agent output (KPIs, support, decisions) cannot live here. Tokens restored
+  locally from the backup (`Priceback/.env`, `backend/.env`, both gitignored): the Sentry token works; the RevenueCat
+  key in the backup is empty. support@ is a Zoho mailbox: the app password is valid, but IMAP is disabled.
+- **Done:** `priceback-hq` (private) holds AI-HQ, 14 agents, 45 skills (HQ + ig-* + humanizer + geo-*) and the
+  records. `AI-HQ/` here is now a pointer. Composio Zoho Mail + Sentry connection links were sent to Maxim.
+- **Open:** Decision D-20261212-05 (make this repo private?). Earlier numbers stay in the public history.
