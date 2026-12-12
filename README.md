@@ -4,7 +4,7 @@ Central documentation hub for all PriceBack projects (app, backend, website, mar
 
 ## Structure
 
-- **`AI-HQ/`** — the AI Headquarters: company facts, the 8-department AI organisation (COO + directors), approval and escalation policy, connector registry, KPI SQL pack, cadence, Quebec playbook, support desk, Decision Inbox. Its agents and skills are in `.claude/` (install to the workspace with `AI-HQ/claude/install.ps1`).
+- **`AI-HQ/`**: moved to the private repo `priceback-hq` (2026-12-12). This folder keeps only a pointer.
 - **`Marketing-Plan/`** — go-to-market strategy, social media, Claude/MCP automation, growth tactics, launch calendar.
 - **`Technical/`** — architecture, database design/schema, environment config, build guides, ingestion pipelines, sign-in/paywall configs.
 - **`Roadmap/`** — future roadmap, price-drop roadmap, dual-capture plan, Plan A+B rollout, Costco-coupons ingestion roadmap, the scaling plan by user count (`Scaling_Plan_By_User_Count.md`), the admin desk on the web (`Admin_Web_Desk.md`, repo `Priceback-Admin`).
