@@ -13735,3 +13735,26 @@ drop.
     statement 0.2–5 ms, generic plans included). Most likely pool waits behind the then 5–28 s list queries; to be
     re-read in Railway's build log after this deploy.
   - Sentry is still unreadable from this PC (no `.env` / `SENTRY_API_TOKEN` after the move to `D:\`).
+
+## 2026-12-12 · Regular-price churn stopped, savings no longer wipes warehouse prices, performance plan
+
+- **Asked (Maxim):** "continue last session work, i approve your recommandations" (the 2026-12-12 stability decisions:
+  don't save a warehouse price equal to its province price; the 2 GB upgrade is not needed today); the stock question
+  (server or phone filters) and "a better solution for the full price history organizations"; then "the main target is
+  to get the best performance and less memory consumption anywhere in the app … before scaling more"; "any datafix
+  should be done in prod for the price history and price savings, do it … no redundant data"; "create a backup first
+  before cleanup, always" (memory rule `backup-before-any-cleanup`).
+- **Found (prod):** three leaks in `writeRegularPrices`, Bugs #410: checkpoint insert-then-delete (~1 M a night);
+  "province seen early" history rows (13,081 in 2 days); the hourly savings harvest deleting the catalogue's Same-Day
+  warehouse rows (a real price bug: those warehouses showed the province price until the next catalogue read). Savings
+  data has no duplicates (5 same-period pairs are different amounts at different warehouses, legitimate).
+- **Done:** Priceback `fix/regular-prices-no-churn` (no migration, no route or response change). Tests on dev, 0
+  skipped: `regularPricesDb` 12/12 (4 new, mutation-checked), blast radius 157/157 + 184/184. Plan with the stock
+  answer, the price-history organisation and a ranked menu (P1–P10): `Technical/Performance_And_Memory_Plan_2026-12.md`.
+- **Prod cleanup (P1b):** full backup `backup.prh_full_20261212` (718,899 rows = live, RLS on, drop after 2026-12-26).
+  The delete itself needs Maxim's confirmation in the Supabase prompt (it expired once while he was away; a script with
+  the production URL was refused as a way around that confirmation). Dry run: stitch 71,149 split groups (89,106 rows
+  merged away, 33,539 groups continue into the live row), then spans equal to the province, then "seen early" rows.
+- **Open (Maxim):** P6 (one owner of a province's Same-Day price) and P7 (province price stability) are business rules.
+  `creditReconGuards` "breakdownFor with no subs" fails on clean `main` without a database (pre-existing).
+
