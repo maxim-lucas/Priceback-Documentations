@@ -15445,3 +15445,23 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Prevent:** a cap on a discovery loop is a cap on the catalogue. Report `unresolved` per run, and treat a run that
   leaves products unresolved with warehouses unread as a coverage defect, not a statistic.
 
+## 412. The price-drop reminder email failed, and drop pushes lost their "N more waiting": a shared SQL fragment's alias shadowed its caller's (2026-12-12)
+
+- **Symptom:** Maxim, *"i got a failed run for the price drop reminder email"*. The 14:00 Toronto run of 2026-12-12
+  (job_runs 60746) failed with *column l.product_id does not exist*; the 16:49 and 17:42 checks skipped, the day held.
+- **Root cause:** #902 (2026-12-10) added an observed-end subquery to `priceDropRepo.savingEndsJoin` with an inner
+  derived table aliased `l`. Three callers pass `product: sql\`l.product_id\`` from `FROM lines l`
+  (`dropReminderEmailRepo.candidateRows`, `priceDropRepo.pendingClaimRows`, `unreachableDropRows`): inside the
+  fragment the inner `l` won, and it has no `product_id`.
+- **Silent part:** `priceDropNotifier._waitingBySub` calls `pendingClaimRows` and catches the error, so every drop push
+  from 2026-12-10 to the fix went out without its "N more claims are waiting" count. Nothing alerted.
+- **Why the tests missed it:** `dropReminderEmailRepoDb` and `pendingClaimsReminderDb` cover these queries and fail on
+  it, but they skip without a database (`node --test` loads no `.env`), and #902 was verified without them.
+- **Fix:** Priceback #917: every name the fragments declare starts with `se_` (`_savingEndsJoin`, `_observedEndSql`,
+  `toldSavingEnds`); `savingEndsJoinAliases.test.js` renders the join the way each caller calls it and fails on any
+  name a caller could use, with no database. The same PR moved the reminder to Monday, Wednesday and Friday at 19:00
+  Toronto, everyone with drops waiting, and gives a failed day back for a retry.
+- **Prevent:** a SQL fragment pasted into other queries prefixes every alias it declares (one prefix per fragment) and
+  has an alias test. After a change to a shared query, run the DB suites of its callers on dev
+  (`--env-file=.env --env-file=test.env`, under the run lock), and read `skipped`: a green run that skipped them proves
+  nothing.

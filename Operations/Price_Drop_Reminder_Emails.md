@@ -19,7 +19,7 @@ Code (Priceback, branch `hotfix/drop-reminder-emails`):
 
 ## Who gets an email
 
-A live account (`status = true`, no deletion requested) with an email address and **at least one fresh drop**. **Push-reachable, recently active shoppers are included too** (Maxim, 2026-11-08: *"they should always be included"*): the email is a recap on top of the push, not a substitute. The reasons below are recorded on each shopper in the preview as information; they no longer gate the email:
+**Since 2026-12-12: everyone with a drop waiting, every send day** (Maxim: *"everyone with drops waiting"*, and *"i need the reminder to show them the full waiting to claim amount as in the hero card, not since the last reminder"*). A live account (`status = true`, no deletion requested) with an email address and **at least one drop still claimable today**, named in an earlier email or not. Until 2026-12-12 a shopper was emailed only when a drop was new since their last email. **Push-reachable, recently active shoppers are included too** (Maxim, 2026-11-08: *"they should always be included"*): the email is a recap on top of the push, not a substitute. The reasons below are recorded on each shopper in the preview as information; they no longer gate the email:
 
 | Reason | Meaning |
 |---|---|
@@ -27,9 +27,9 @@ A live account (`status = true`, no deletion requested) with an email address an
 | `push_denied` | `users.push_permission = 'denied'`: the phone reported notifications as turned off. |
 | `inactive` | the app has not been opened for **more than** `DROP_REMINDER_EMAILS_INACTIVE_DAYS` (3). "Opened" = the later of `users.app_seen_at` (every bootstrap) and the newest `devices.last_seen` the shopper owns. Never seen = inactive. |
 
-A **drop** is a `price_drop_notifications` row on a receipt line that is unclaimed, still watched and not deleted (the same filters as the push reminder). It is **fresh** when it can still be claimed today on the shopper's provincial day (`shared/claimDeadline`: the earlier of the store window and the saving's last day) **and** the line has no row in `price_drop_reminder_emails`.
+A **drop** is a `price_drop_notifications` row on a receipt line that is unclaimed, still watched and not deleted (the same filters as the push reminder). It is **waiting** when it can still be claimed today on the shopper's provincial day (`shared/claimDeadline`: the earlier of the store window and the saving's last day). It is **fresh** when, besides, the line has no row in `price_drop_reminder_emails`.
 
-**Once per drop.** After an email, each line it covered is written to `price_drop_reminder_emails` (UNIQUE on `receipt_item_id`) before the next email goes. That line is never fresh again. A new drop for the same shopper has no row, so it is emailed in the next run. **The recap says everything still waiting, not only what is new (Maxim, 2026-11-25):** *"it should mention the total of all waiting claims."* The fresh drops only decide WHETHER an email goes; the amount, the count and the earliest deadline (and so the "last day" banner) cover every open drop of the shopper, fresh or already mentioned in an earlier email (`plan()` → `recap.total` / `count` / `earliestEnd`; `recap.freshTotal` / `freshCount` keep the new part for the owner recap).
+**The amount is the hero card's.** The email names every drop waiting: the amount, the count and the earliest deadline (and so the "last day" banner) cover every open drop, fresh or already named (`plan()` → `recap.total` / `count` / `earliestEnd`), the same (paid − lowest) × quantity per line as the app's "To claim" (`src/services/dropTotals.js`, server twin `lib/pendingClaims.summarize`). `price_drop_reminder_emails` (UNIQUE on `receipt_item_id`) keeps the first email that named each line: history and the owner recap's "new" part (`recap.freshTotal` / `freshCount`), never a gate.
 
 A drop whose window has closed is never a reason to email. It only counts in the missed total.
 
@@ -53,14 +53,18 @@ Sent from support@priceback.ca through Zoho (`lib/supportMailer`), Reply-To supp
 
 ## When it runs
 
-`server.js` calls the job every day at **19:00 UTC** (3 PM ET), plus once 8 minutes after boot. A scheduled run goes ahead only when:
+**Monday, Wednesday and Friday at 19:00 Toronto, since 2026-12-12** (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend so this gave them chances, but still every 3 days"*, then *"we can do monday, wednesday, friday instead"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:
 
 1. `DROP_REMINDER_EMAILS_ENABLED` is not off;
-2. it is 13:00 UTC or later (a boot at night sends nothing);
-3. `DROP_REMINDER_EMAILS_INTERVAL_DAYS` (3) have passed since the last run (`kv_state` `job:dropReminderEmails:lastRun`, 2 h slack for cron jitter);
-4. this process won the day's slot (`kv_state` `job:dropReminderEmails:slot`), so two processes during a deploy never both run.
+2. it is a send day in Toronto: `DROP_REMINDER_EMAILS_DAYS`, or one of `DROP_REMINDER_EMAILS_EXTRA_DATES`;
+3. it is from `DROP_REMINDER_EMAILS_HOUR` (19:00) to 22:59 Toronto, any DST (`sendTime`), never later at night;
+4. this process won that Toronto day (`kv_state` `job:dropReminderEmails:sendDay`), so two processes during a deploy never both run.
 
-At most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) emails per run, largest savings first, 3 s apart. The rest wait for the next run.
+**A run that sent nothing gives its day back** (the query threw, no mailbox, every email refused): the slot is rewritten `<day>:failed`, and the next hourly check retries, until 22:59. A run that sent even one email keeps the day, so nobody gets two the same evening. Before 2026-12-12 a failure held the day: the 14:00 run of 2026-12-12 failed, and nothing could run again that day.
+
+At most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) emails per run, the largest totals waiting first, 3 s apart. The rest wait for the next send day. **Watch it:** 84 shoppers had drops waiting on 2026-12-12; past 100, the smallest totals would wait every time, so raise the cap (Zoho's daily limit allows it) before the list passes 100.
+
+`job:dropReminderEmails:lastRun` still records the last real send (the desk shows it); it no longer decides anything.
 
 ## Settings (Admin › Config, category *notifications*; no deploy)
 
@@ -68,7 +72,10 @@ At most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) emails per run, largest savings
 |---|---|---|
 | `DROP_REMINDER_EMAILS_ENABLED` | `true` | Kill switch for the schedule. A manual run still works. |
 | `DROP_REMINDER_EMAILS_SEND` | **`false`** | **HOLD.** While false, every run (scheduled or manual) only prepares the list and the recap and sends nothing. Turn it on only after approving the list. |
-| `DROP_REMINDER_EMAILS_INTERVAL_DAYS` | `3` | Days between runs. |
+| `DROP_REMINDER_EMAILS_DAYS` | `["mon","wed","fri"]` | Send days, Toronto. Weekday names; none valid falls back to Monday, Wednesday, Friday. |
+| `DROP_REMINDER_EMAILS_HOUR` | `19` | Send hour, Toronto (0 to 23). Retries until 3 hours after it. |
+| `DROP_REMINDER_EMAILS_EXTRA_DATES` | `[]` | One-off send days (`"YYYY-MM-DD"`, Toronto), e.g. before a holiday. A past date does nothing; leave it or empty it. 2026-12-12 was the first. |
+| `DROP_REMINDER_EMAILS_INTERVAL_DAYS` | `3` | **Not read since 2026-12-12** (it was the days between runs). |
 | `DROP_REMINDER_EMAILS_INACTIVE_DAYS` | `3` | "Not opened for more than N days". |
 | `DROP_REMINDER_EMAILS_MAX_PER_RUN` | `100` | Cap per run (Zoho's sending limit). |
 | `DROP_REMINDER_RECAP_TO` | `maxim.lucas@viacesi.fr` | Where the owner's recap goes after every real send run. Blank or not an address = no recap. |
@@ -111,7 +118,7 @@ The terminal `--send` is refused while the switch is off, unless `--i-approved` 
 | Catalogue harvest, all enabled sources | `POST /api/admin/jobs/harvestCatalog/run` | `node scripts/runJobNow.js harvestCatalog` |
 | One harvest source | `POST /api/admin/savings/sources/<code>/run`, `POST /api/admin/catalog/sources/<code>/run` (existing) | `… harvestSavings --source <code>` |
 
-A forced reminder run skips the switch, the hours, the cadence and the slot, but **never the hold**. A forced *send* restarts the 3-day cadence; a preview or a test does not. The harvest endpoints answer 202 at once with `started` and `running` (skipped because a run is in progress); the run rows are in the usual run history. The terminal harvest runs in that process and waits.
+A forced reminder run skips the switch, the send days and hours and the slot, but **never the hold**, and never touches the day's slot. The harvest endpoints answer 202 at once with `started` and `running` (skipped because a run is in progress); the run rows are in the usual run history. The terminal harvest runs in that process and waits.
 
 ## SMTP on the server (one-time)
 
@@ -155,3 +162,7 @@ Consequence: the **automatic job cannot deliver by itself yet**. With `DROP_REMI
 ## Second send (2026-11-08)
 
 After #552 (push-reachable shoppers always included) the 10 shoppers who had been skipped were sent by hand: 10 sent, 0 failed, $66.50. Ledger: 27 emailed in all. `DROP_REMINDER_EMAILS_SEND` was left **on** by Maxim's choice (it is the `app_config` row, not an env var, so Admin › Config still controls it).
+
+## The failed run of 2026-12-12 and the new schedule
+
+The 14:00 Toronto run failed: *column l.product_id does not exist*. #902 (2026-12-10) gave the saving-end join's observed-end subquery the alias `l`, which shadowed the caller's `l` (`FROM lines l`) in `dropReminderEmailRepo.candidateRows`, `priceDropRepo.pendingClaimRows` and `unreachableDropRows`. The same error was swallowed by `priceDropNotifier._waitingBySub`, so every drop push from 2026-12-10 to the fix went out without its "N more claims waiting". Fixed in Priceback #917 (every name the shared fragments declare starts with `se_`; `savingEndsJoinAliases.test.js` needs no database and fails on a name a caller could use). The same PR moved the email to Monday, Wednesday and Friday at 19:00 Toronto, everyone with a drop waiting, and sent 2026-12-12's reminders that evening through `DROP_REMINDER_EMAILS_EXTRA_DATES = ["2026-12-12"]`. Bugs_Common_Fixes: *A shared SQL fragment's alias shadowed its caller's*.
