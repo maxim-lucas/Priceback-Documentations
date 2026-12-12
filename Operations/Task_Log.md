@@ -16,6 +16,20 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-12 — Reminder email failed: fixed, sent that evening, now Monday/Wednesday/Friday to everyone waiting
+
+- **Asked (Maxim):** *"i got a failed run for the price drop reminder email, so fix it … and make it send the reminders
+  today"*, *"the reminders should always be sent friday night … i need the reminder to show them the full waiting to claim
+  amount as in the hero card, not since the last reminder"*; answers: *"we can do monday, wednesday, friday instead"*,
+  *"Everyone with drops waiting"*.
+- **Cause:** #902's alias `l` in the saving-end join shadowed three callers' `l` (Bugs_Common_Fixes #412); drop pushes
+  had lost their "N more waiting" since 2026-12-10.
+- **Priceback #917:** `se_` aliases + an alias test; Monday, Wednesday, Friday at 19:00 Toronto
+  (`DROP_REMINDER_EMAILS_DAYS` / `_HOUR` / `_EXTRA_DATES`), hourly check, a failed day retried until 22:59; everyone
+  with a drop waiting, the hero card's full amount, largest totals first. Prod row `DROP_REMINDER_EMAILS_EXTRA_DATES =
+  ["2026-12-12"]` sent that evening's reminders. Runbook: `Operations/Price_Drop_Reminder_Emails.md`.
+- **Status:** see the runbook's 2026-12-12 section for the send.
+
 ### 2026-12-12 — Price history cleanup on prod; stock three times a day; fillfactor on the stock tables
 
 - **Asked (Maxim):** *"ok cleanup history, merge and continue. Kids cloth for snow"*, on top of *"the stock updated daily
