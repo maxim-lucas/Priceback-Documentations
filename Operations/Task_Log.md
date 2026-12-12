@@ -13812,3 +13812,8 @@ drop.
   matched our stock at 7 of 7 warehouses). Found a real gap: the weekly run searched 25 of 107 warehouses, so ~350
   regional products were never priced. **#914** searches every warehouse (Bugs #411). Next: D1 (daily new products).
 
+- **Merged (same day, 21:4x UTC, no catalogue run in progress):** Maxim added a Claude Code permission rule
+  (`Bash(gh pr merge *)`, user settings). Priceback #913 → `2ea8a15e`, #914 → `dcd97c71` (squash, branches deleted).
+  The two together pass the catalogue tests (88/88, 0 skipped) before #914 went in. Railway deploys `main`; the first
+  run on the new code is tonight's 04:00 UTC window. To check tomorrow: the weekly `full` run's request count and
+  `products_new`, and `product_regular_price_history` rows per night.
