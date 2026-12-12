@@ -13798,4 +13798,13 @@ drop.
   merged away, 33,539 groups continue into the live row), then spans equal to the province, then "seen early" rows.
 - **Open (Maxim):** P6 (one owner of a province's Same-Day price) and P7 (province price stability) are business rules.
   `creditReconGuards` "breakdownFor with no subs" fails on clean `main` without a database (pre-existing).
+- **Follow-up (Maxim, same day):** approved P6 (one owner of a province's Same-Day price) and P7 (province price
+  stability); *"the price in warehouse should always be the same in the real warehouse … if the province has a different
+  price we should always have the warehouse price the real one"*; stock daily and several times a day; every warehouse
+  product in every category. **Done in #913:** P5, P6, P7 and P6b (a warehouse not read keeps its real price; the
+  weekly 2-warehouse run never decides a province price; the equal-price delete keeps real spans in the history).
+  Tests (dev, 0 skipped): `regularPricesDb` 14/14 (each new behaviour mutation-checked), `regularPrices` 17/17.
+  **Next:** P2 + fillfactor (prod migration), S1 (stock for every province in the morning, then an afternoon pass), D1
+  (daily sitemap). Products: the sitemap's 9,112 are all read; missing ones are mostly not on Same-Day (plan §4b).
+  P1b cleanup: Supabase confirmation expired twice (Maxim away); waiting for him at the prompt.
 

@@ -80,15 +80,46 @@ Impact is on the database's working set and write volume unless said otherwise. 
 | **P2** | Stock: write a reading only when `available` / `listed` changes; one `warehouse_passes` row per completed warehouse pass carries the time; the age shown = the newer of the two. `fillfactor 80` on the table | ~2 M updates a day → the few % that change; 183 MB table stops growing | M | approval (the label rule `shared/stockDay` is unchanged) |
 | **P3** | Savings: the hourly harvest updates a saving / its warehouses only when something changed; "still listed" from the run that read it | 6 M + 1.3 M updates → changes only | M | approval |
 | **P4** | `product_details`: write only when the content's hash changes | 419 K updates → changes only; 87 MB table | S | approval |
-| **P5** | `product_regular_prices.last_seen_at`: refreshed at most once per 20 h (`ON CONFLICT … DO UPDATE … WHERE`), so an unchanged price writes nothing | ~3 M updates | S | approval (its only reader, `regularsForSavings`, uses a 35-day threshold) |
-| **P6** | **One owner of a province's Same-Day price**: the catalogue where it read the province; the savings harvest and the admin upload fill gaps only (the rule Bug 6 already applies to in-store regulars) | stops the province price flipping hourly between two sources, each flip rewriting warehouse rows and history; prices shown stop changing between runs | S | **business rule: Maxim** |
-| **P7** | Province price stability: when warehouses split (e.g. half at $4.39, half at $4.53), keep the current province price unless the other wins by a clear margin | fewer province changes → fewer warehouse rewrites; each warehouse's own price is unchanged | S | **business rule: Maxim** |
+| **P5** | `product_regular_prices.last_seen_at`: refreshed at most once per 20 h (`ON CONFLICT … DO UPDATE … WHERE`), so an unchanged price writes nothing | ~3 M updates | S | **Done** (#913). Readers count days: shown only past 14 days, freshness windows 35 days |
+| **P6** | **One owner of a province's Same-Day price**: the catalogue where it read the province; the savings harvest and the admin upload fill gaps only (the rule Bug 6 already applies to in-store regulars) | stops the province price flipping hourly between two sources, each flip rewriting warehouse rows and history; prices shown stop changing between runs | S | **Done** (#913, Maxim approved 2026-12-12): `yieldToCatalogue` |
+| **P7** | Province price stability: when warehouses split (e.g. half at $4.39, half at $4.53), keep the current province price unless the other wins by a clear margin | fewer province changes → fewer warehouse rewrites; each warehouse's own price is unchanged | S | **Done** (#913, Maxim approved): the stored price stays while within 1.25× of the most common |
+| **P6b** | **The warehouse's price is always the real one** (Maxim, 2026-12-12): a warehouse row ends only when that warehouse was READ at the province's price; one not read (out of stock that night, a stopped run) keeps its last real price; a run reading a few warehouses per province (the weekly `full` run reads 2) never decides a province's price the nightly fill set | accuracy; fewer delete-and-recreate cycles | S | **Done** (#913) |
 | **P8** | Lists rebuilt when their data changed (a generation counter bumped by the catalogue, savings and stock writers), not on a 30-minute clock | most of the day zero rebuilds; API CPU, memory and database egress down | M | approval |
 | **P9** | One price-timeline function for every place and screen (section 3) | fewer queries per screen, one rule; easier to cache | L | approval, after P1–P6 |
 | **P10** | Database 1 GB → 2 GB (~US$15/month) | headroom | — | Maxim (money); re-measure after P1–P5 first |
 
-Recommended order: **P1b, P6, P5, P4, P2, P3, P8, P7, P9.** P5 and P4 are small and safe; P2 and P3 are the biggest
+Recommended order (updated after #913): **P1b, P2 (+ fillfactor), S1, P4, P3, P8, D1, P9.** P5 and P4 are small and safe; P2 and P3 are the biggest
 memory wins; P6 must come before P7 (one owner first, then its stability rule).
+
+## 4b. Stock several times a day, and the missing products (Maxim, 2026-12-12)
+
+*"the stock updated daily and if we can few times a day to be the most accurate (this is one of the main functions users
+love) … a lot of products are still missing and i want also the harvest to have always all warehouse products in all
+categories with stock and prices"*.
+
+**Stock today:** every province nightly (23:00 → 07:00 Toronto), Ontario and Québec again in the morning
+(`CATALOG_DAY_*`). Median warehouse reading 8.3 h old; one warehouse 24 days old (it lists 11 products: to check).
+Each pass rewrites ~1 M rows, and only 37.8 % of those updates are HOT (no index write): the table's pages are full.
+
+| Id | What | Needs |
+|---|---|---|
+| **P2** | write a stock reading only when it changed, freshness from one `warehouse_passes` row per completed warehouse pass; `fillfactor 80` on `warehouse_stock_reads` (also `saving_warehouses` 15 % HOT, `catalog_items` 8 %, `price_points` 2.5 %) | prod migration (Maxim confirms in Supabase) |
+| **S1** | after P2: the morning refresh for **every** province (not only ON / QC), then an afternoon pass, measured against the Same-Day request budget (`CATALOG_SAMEDAY_REQUESTS_PER_MINUTE`) | approval; watch Same-Day for throttling |
+
+**Products:** Same-Day's product sitemap lists 9,112 Costco products; the weekly run resolves 8,820 (251 unresolved, 41
+without an item number) and the nightly fill reads those at every warehouse: a warehouse lists a median 6,458 of them
+(2,800 in stock). 10,788 products have a warehouse price somewhere, of 26,376 Costco products known (the rest come from
+costco.ca, receipts, the flyer). So a product missing at a warehouse is one of:
+
+1. not on Same-Day at all (warehouse-only items: no delivery listing), so no harvest of Same-Day can see it;
+2. new on Same-Day since the weekly sitemap read (up to 7 days late);
+3. among the 251 unresolved / 41 without an item number;
+4. a category the weekly run skipped by its cap (149 skipped in run 204).
+
+| Id | What | Needs |
+|---|---|---|
+| **D1** | read the sitemap **daily** (a diff is cheap) so a new Same-Day product is priced the next night, not up to 7 days later; lift the category cap; report the unresolved items by name | approval |
+| **D2** | for items Same-Day never lists: costco.ca / receipts / flyer as the fallback the price-history rule already allows, said as such | Maxim: a few missing products (name or item number + warehouse) to trace which case they are |
 
 ## 5. Measurement to repeat after each item
 
