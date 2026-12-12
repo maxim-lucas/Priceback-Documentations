@@ -24,6 +24,20 @@ Follow-up: once, 4 days after the first email, same thread, only without a reply
 | 2026-12-07 | @andreeann.chevrier (Andrée-Ann Chevrier) | TikTok · 10.4k | FR | aa.chevierr@gmail.com | TikTok bio | **Bounced** (no such Gmail user: typo in her bio) | ask Maxim: DM instead? |
 | 2026-12-07 | @genevieve.geteste (Geneviève, Lévis) | TikTok · 21.5k | FR | getestequebec@gmail.com | TikTok bio | Sent | 2026-12-11 |
 | 2026-12-07 | @paule_tiff (Tiffany, Saguenay) | TikTok · 5.8k | FR | tiffanysecret13@gmail.com | TikTok bio | **Replied 12-07**; answered 12-08 (template A, TIFFANYSECRE, portal invite) | — |
+| 2026-12-08 | @costgoer (Monica, Costco Finds Canada West) | Instagram · 22.3k | EN | costgoer@gmail.com | IG bio ("Collabs") | Sent (v3.1) | 2026-12-12 |
+| 2026-12-08 | @savingsrn (Bella, Toronto) | Instagram · 23.1k | EN | Savingsrn@gmail.com | IG bio | Sent (v3.1) | 2026-12-12 |
+| 2026-12-08 | @cdndealfinds | Instagram · 3.3k | EN | cdndealfinds@gmail.com | IG bio (follows @priceback) | Sent (v3.1) | 2026-12-12 |
+| 2026-12-08 | @queenofcostco (Costco reviewer, Ontario) | TikTok · 9.1k | EN | TheQueenReviewer@gmail.com | TikTok bio | Sent (v3.1) | 2026-12-12 |
+| 2026-12-09 | @mandy_curran / @mandybuysthings (Mandy) | IG 5.9k · TikTok 28.2k | EN | mandybuysthingstt@gmail.com | TikTok bio | Sent (v4, no code); Nov DM unsent | 2026-12-13 |
+| 2026-12-09 | @we_love_costco (Treena, Ottawa) | IG 104k | EN | IG partnership DM (bio: "DM me", no email) | — | Sent (short v4 DM, no code) | 2026-12-13 |
+| 2026-12-09 | @family_goals_in_qc (Québec City) | IG 2.9k | FR | IG partnership DM (no email) | — | Sent (short v4 DM FR, no code); **replied "Oui" 12-09 05:52**; answered 12-09 (template A FR in 4 DMs, founding partner #9, test FAMILY-M2D0GJ9HD8YQ9, earning FAMILYGOALSI); no email yet → asked for one for the portal invite | — |
+| 2026-12-09 | @glorythedealfinder (Glory, GTA) | IG 15.3k | EN | glorythedealfinder@gmail.com | IG bio | Sent (v4, no code) | 2026-12-13 |
+| 2026-12-09 | @gulslifestyle (Gul, Mississauga, Pakistani-Canadian) | IG 21.6k | EN | gulslifestyle@gmail.com | IG bio | Sent (v4, no code) | 2026-12-13 |
+| 2026-12-09 | @costcofindslondon (London ON) | IG 19.4k | EN | costcofindslondonon@gmail.com | IG bio | Sent (v4, no code) | 2026-12-13 |
+| 2026-12-09 | @vancitycostcodeals (Vancouver) | TikTok 10.1k | EN | vancitycostcodeals@gmail.com | TikTok bio | Sent (v4, no code) | 2026-12-13 |
+
+Since 2026-12-09 the full vetting record (every profile looked at, LATER TIER / REVIEW / not_a_match with reason)
+lives in prod `creator_prospects`; this table keeps only the sends. Next wave: start from `status='prospect'`.
 
 Wave 2 (10k–25k, approved by Maxim 2026-12-06) went out as v3.1 (made in Canada, $30–40 a month, active partner).
 
@@ -33,13 +47,44 @@ the rate, payment, duration and contract and wanted to test first; both fee requ
 money → a short no; 5k+ → pros and cons, Maxim decides. No new first email until v4 (test code, partner page, guide)
 is approved.
 
+
+## Wave 4 vetting (2026-12-08, Meta Creator Hub + TikTok, keyword "costco")
+
+Rules (Maxim, 2026-12-08): the goal is paying users; Canada only, French and Canadian-origin audiences first; read
+every profile's audience and posts; no Costco content → skip; unsure → log for review and skip; an email in the bio
+beats a Meta message. Everything is in `creator_prospects` (notes start with REVIEW / LATER TIER).
+
+- **Already contacted in Nov (no second first message):** @letsgetdills = Christine Dill (Ottawa, Costco), @mandy_curran
+  = Mandy (Costco Canada finds). No reply to the Nov DM: a follow-up is Maxim's call.
+- **For Maxim's review (skipped):** @we_love_costco (Treena, Ottawa, "Costco Canada price tracker": best content fit,
+  IG 104k, above tier); @jedepenselocal (buy-local QC, no Costco); @family_goals_in_qc (Québec City, French, all
+  Costco, 2.9k); @ruxandrabotezatu (FR savings/cooking, 3.9k); @frenchie.givree.au.qc (79k, lifestyle);
+  @clearthemaple, @the_couponbae, @lindasbudgetbuys, @savingshonestly (Canadian deals/freebies, no Costco).
+- **2026-12-09 (Maxim):** Nov-DM contacts only by a published email. @mandy_curran: email found on TikTok
+  @mandybuysthings (28.2k) bio, mandybuysthingstt@gmail.com → v4 EN, **no code** (rule below), drafted in Zoho, partner
+  #8 created before the rule (kept). @letsgetdills: no email on IG or TikTok bio → no contact. Review list approved to
+  send, but @we_love_costco ("I have not opened my Costco email… Pls DM me") and @family_goals_in_qc ("📩 pour
+  échanger") publish no email: DM only, awaiting Maxim. The 12-08 wave (costgoer, savingsrn, cdndealfinds,
+  queenofcostco) went out as v3.1 by mistake; first emails are v4 from now on.
+- **Rule 2026-12-09 (Maxim): no partner record and no code before a creator says yes.** Why: otherwise the desk fills
+  with partners who never accept. Details: 19, "The test code".
+- **Later tier (not vetted further):** costcoandy (IG 44k / FB 149k), ranos.ca (37k), costcofindscanada (811k),
+  SaveMoneyInWinnipeg (FB 68k).
+- **Costco, no email (no approved channel):** @costco.bc.pro (Vancouver, 6.3k), @costco_queenie (4.1k).
+- **Not a match:** dollaramagoodies, trouvaile.co, trouvaillesco, les.trouvailles.d.stella, megan.caron, alytoupin,
+  florence.survivor, maxiparent, coachgabbohdjalian, notesbysoukaina.
+- Meta-message-only Hub leads still unvetted: Addy Greenie Cart Canada, Savingscanada, canadiandealhuntingmama, Tag to
+  Till, CouponChrisCanada, Let's save together Canada (Facebook pages, general deals).
+
 ## Contacted on Meta by Maxim before the log (Nov 2026, v0 DM)
 
 Found in the Meta inbox on 2026-12-07 and recorded in `creator_outreach` (proposal `v0-meta-nov`) so nobody gets a second
 first message: costco.windsor.mama (already in wave 3 below: **do not message again**), Christine Dill, Cassandra Marques,
 Mandy, @livingonaloonie (Kathleen Cassidy), @culturegurl, @socially_kathryn, @megabargain (**not delivered**: refuses
 message requests), @azharexperiences, @marjlovesdeals, @looniesavers (Dhwani & Aayush), @costcodealsqc (DM 11-18, then our
-email 12-06). Replies: Vithusha & Vinoshan (11-19, want a fixed content fee plus commission: awaiting Maxim), Mohamad
+email 12-06). Replies: Vithusha & Vinoshan (@vsquaredkaadhal IG 1.9K, TikTok 10.5K+, Toronto; 11-19, want a fixed content fee plus
+commission; **answered 12-09** in the Creator Hub DM: template D (UGC: rates via /ugc, Maxim decides) + A 1–4, UGC
+partner #10, test VSQUAR-2DSFWVAKB4628 (450 credits), earning VSQUAREDKAAD, portal invite emailed), Mohamad
 Younes (11-03, declined).
 
 Skipped 2026-12-07, under 3k (TikTok #epiceriequebec): lachasseusederabais, maman.organise.sajournee, annabelle.hudon,

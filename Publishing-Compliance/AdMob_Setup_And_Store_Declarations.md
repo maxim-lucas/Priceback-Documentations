@@ -1,5 +1,10 @@
 # AdMob Setup and Store Declarations
 
+**Status (2026-12-12): Android only.** Since Priceback #915 an iOS EAS build never links the SDK, whatever
+`ADS_ENABLED` says (`config/profiles/eas.js` `adsBuildSwitch`); an Android build links it when `ADS_ENABLED=true` in
+the EAS production environment. iOS stays as 4.0.3 (no ads, no ATT, App Privacy: no tracking). iOS ads come back only
+with a code change there, after `Roadmap/Ads_Revenue_Concept.md` §4 step 0b.
+
 **Status (2026-11-25):** the SDK links in a production build made with `ADS_ENABLED=true` (`config/adsSdkLane.js`, Phase E step 19); without it, absent as before. Original status: code merged and **ABSENT from production builds** (not merely inert —
 the lab lane keeps the SDK out of the binary entirely). Buildable and testable
 on `eas build --profile lab` as of 2026-08-31.
