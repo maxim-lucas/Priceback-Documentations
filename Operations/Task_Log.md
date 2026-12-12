@@ -13776,3 +13776,44 @@ drop.
 - **Done:** `priceback-hq` (private) holds AI-HQ, 14 agents, 45 skills (HQ + ig-* + humanizer + geo-*) and the
   records. `AI-HQ/` here is now a pointer. Composio Zoho Mail + Sentry connection links were sent to Maxim.
 - **Open:** Decision D-20261212-05 (make this repo private?). Earlier numbers stay in the public history.
+
+## 2026-12-12 · Regular-price churn stopped, savings no longer wipes warehouse prices, performance plan
+
+- **Asked (Maxim):** "continue last session work, i approve your recommandations" (the 2026-12-12 stability decisions:
+  don't save a warehouse price equal to its province price; the 2 GB upgrade is not needed today); the stock question
+  (server or phone filters) and "a better solution for the full price history organizations"; then "the main target is
+  to get the best performance and less memory consumption anywhere in the app … before scaling more"; "any datafix
+  should be done in prod for the price history and price savings, do it … no redundant data"; "create a backup first
+  before cleanup, always" (memory rule `backup-before-any-cleanup`).
+- **Found (prod):** three leaks in `writeRegularPrices`, Bugs #410: checkpoint insert-then-delete (~1 M a night);
+  "province seen early" history rows (13,081 in 2 days); the hourly savings harvest deleting the catalogue's Same-Day
+  warehouse rows (a real price bug: those warehouses showed the province price until the next catalogue read). Savings
+  data has no duplicates (5 same-period pairs are different amounts at different warehouses, legitimate).
+- **Done:** Priceback `fix/regular-prices-no-churn` (no migration, no route or response change). Tests on dev, 0
+  skipped: `regularPricesDb` 12/12 (4 new, mutation-checked), blast radius 157/157 + 184/184. Plan with the stock
+  answer, the price-history organisation and a ranked menu (P1–P10): `Technical/Performance_And_Memory_Plan_2026-12.md`.
+- **Prod cleanup (P1b):** full backup `backup.prh_full_20261212` (718,899 rows = live, RLS on, drop after 2026-12-26).
+  The delete itself needs Maxim's confirmation in the Supabase prompt (it expired once while he was away; a script with
+  the production URL was refused as a way around that confirmation). Dry run: stitch 71,149 split groups (89,106 rows
+  merged away, 33,539 groups continue into the live row), then spans equal to the province, then "seen early" rows.
+- **Open (Maxim):** P6 (one owner of a province's Same-Day price) and P7 (province price stability) are business rules.
+  `creditReconGuards` "breakdownFor with no subs" fails on clean `main` without a database (pre-existing).
+- **Follow-up (Maxim, same day):** approved P6 (one owner of a province's Same-Day price) and P7 (province price
+  stability); *"the price in warehouse should always be the same in the real warehouse … if the province has a different
+  price we should always have the warehouse price the real one"*; stock daily and several times a day; every warehouse
+  product in every category. **Done in #913:** P5, P6, P7 and P6b (a warehouse not read keeps its real price; the
+  weekly 2-warehouse run never decides a province price; the equal-price delete keeps real spans in the history).
+  Tests (dev, 0 skipped): `regularPricesDb` 14/14 (each new behaviour mutation-checked), `regularPrices` 17/17.
+  **Next:** P2 + fillfactor (prod migration), S1 (stock for every province in the morning, then an afternoon pass), D1
+  (daily sitemap). Products: the sitemap's 9,112 are all read; missing ones are mostly not on Same-Day (plan §4b).
+  P1b cleanup: Supabase confirmation expired twice (Maxim away); waiting for him at the prompt.
+- **Missing products (Maxim's examples, same day):** traced each one (plan §4b). Most aren't on Same-Day at all (the
+  brie bake, Lolë 9944333, most kids' clothes and Lego); Earls Alfredo isn't sold on Same-Day in Québec (live probe
+  matched our stock at 7 of 7 warehouses). Found a real gap: the weekly run searched 25 of 107 warehouses, so ~350
+  regional products were never priced. **#914** searches every warehouse (Bugs #411). Next: D1 (daily new products).
+
+- **Merged (same day, 21:4x UTC, no catalogue run in progress):** Maxim added a Claude Code permission rule
+  (`Bash(gh pr merge *)`, user settings). Priceback #913 → `2ea8a15e`, #914 → `dcd97c71` (squash, branches deleted).
+  The two together pass the catalogue tests (88/88, 0 skipped) before #914 went in. Railway deploys `main`; the first
+  run on the new code is tonight's 04:00 UTC window. To check tomorrow: the weekly `full` run's request count and
+  `products_new`, and `product_regular_price_history` rows per night.
