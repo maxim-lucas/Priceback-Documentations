@@ -143,7 +143,7 @@ How it stays out of the way:
 | `CATALOG_DAY_REFRESH_HOURS` | 5 | a shard the day run refreshes is read again when its last read started this long ago (1 … 24) |
 
 **Prod rows (2026-12-12):** `CATALOG_DAY_UNTIL_HOUR` and `CATALOG_DAY_WORKERS` had rows (11 and 3), which outrank the new
-defaults, so they were set to 14 and 6 after the merge. `CATALOG_DAY_REFRESH_ALL` has no row: the default (on) applies.
+defaults, so they were set to 14 and 6 after the merge. `CATALOG_DAY_REFRESH_ALL`: the boot seeded its row (true) with the deploy (17:34 Toronto).
 
 **The prod row `CATALOG_NIGHT_WORKERS` is 3** (set 2026-12-04). The boot never overwrites an existing row, so the new budget
 takes effect only when it is changed on the admin desk (Admin · Config) to 6. With 3, the orchestrator still runs: Ontario 2
