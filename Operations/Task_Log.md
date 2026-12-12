@@ -13697,3 +13697,41 @@ drop.
   - The paywall's own count starts with the next app build (ManageSubscription views count already).
   - Already red on `main`, untouched: backend `creditReconGuards`, `priceDropChargeGuards`, `priceDropDrainControl`
     (no DB locally); app `homeHeroToClaim` ("a claim made too late … is missed").
+
+## 2026-12-12 · Stability: the Prices list's slow search, the database outgrowing its memory, partner_clicks RLS
+
+- **Asked (Maxim):** "fix the stability findings now specialy the price slow loading and find a solution for the
+  database memory … also fix all critical files" (after the usage / growth / stability analysis, plan in
+  `Roadmap/Growth_Stability_Agents_Plan_2026-12.md`). Context: the falling first-scan rate is intended (the app is
+  marketed prices-first now), and "expired" claims are mostly shoppers who never tapped Claimed.
+- **Found (prod, measured):**
+  - `/api/me/warehouse-prices` avg 1.4 s, 24 % over 2 s, max 9.6 s; full warehouse lists 5–28 s, the search stage
+    dominating; pool waits `waiting=2 total=10`.
+  - EXPLAIN (ANALYZE, BUFFERS) of warehouse 541's list: 5.76 s, 590 K buffers; the storefront rule's stock checks
+    probed `warehouse_stock_reads` ~45 K times, each fetching the heap row.
+  - Database 721 MB (329 MB on 11-29) on Micro (1 GB RAM), cache hit 99.42 %. Index bloat from the harvest's churn:
+    `product_regular_prices_pkey` 82 MB for 5.6 MB of keys (14 M deletes + 14 M inserts for 252 K live rows),
+    `warehouse_stock_reads` pkey/pair_unique 45/47 MB.
+  - `partner_clicks` had RLS disabled (Supabase advisor, critical).
+  - `SUPABASE_DB_LIMIT_MB` still 500 (the free tier) on a Pro (8 GB) project.
+- **Done (Priceback #912, merged):**
+  - On prod by hand: the in-stock partial index (CONCURRENTLY), REINDEX CONCURRENTLY of the 5 bloated indexes, VACUUM
+    ANALYZE. Result: list query 5.76 s → 1.22 s; database 721 → 586 MB.
+  - Migration 0088 (prod + dev, ledger `96ce1b9b5c66…` at 1798200000000): the index, 2 % autovacuum on the two churned
+    tables, RLS on `partner_clicks`. 0087 pinned in `migrationJournalLedger.test.js` (found applied on prod).
+  - `jobs/reindexBloated`, daily 15:10 Toronto: rebuilds only indexes > 1.6× a fresh build and > 8 MB, concurrently,
+    under an advisory lock, never during the harvest.
+  - `SUPABASE_DB_LIMIT_MB` → 8192 (prod row + code default).
+- **Open (decisions for Maxim):**
+  - **The harvest's checkpoint writes** (`samedayCatalogSource` → `writeRegularPrices`): every reading is written as a
+    warehouse row while the run goes, and the end-of-run province write deletes the ~1 M that equal their province
+    price, writing a history row for each (12–50 K short-lived history rows a day, `product_regular_price_history`
+    705 K rows / 105 MB). Recommendation: skip a checkpoint row when the warehouse has no row of its own and its
+    province row has the same price and fee. The price shown never changes, but `last_seen_at` freshness (deals,
+    price history) would come only from the end-of-run write, so a run that dies keeps the previous freshness.
+  - **Compute Micro → Small** (2 GB, ~US$15/month): the database is back under the memory, but the catalogue grows
+    with products × warehouses × time.
+  - The flat ~1.2 s "readings" stage of the Business Centre 802 searches (04:43 UTC) was not reproduced in SQL (every
+    statement 0.2–5 ms, generic plans included). Most likely pool waits behind the then 5–28 s list queries; to be
+    re-read in Railway's build log after this deploy.
+  - Sentry is still unreadable from this PC (no `.env` / `SENTRY_API_TOKEN` after the move to `D:\`).
