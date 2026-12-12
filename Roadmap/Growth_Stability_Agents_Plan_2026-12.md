@@ -4,7 +4,7 @@
 > M = monetization, P = proactive, X = simplicity, O = operations/agents). Pick IDs; the next phase executes only those.
 > Each line shows **Impact / Effort / Risk** and whether it needs **your decision (🟡)**, **money (💲)** or **an app release (📱)**.
 > Approved 2026-12-12. **Status 2026-12-12:** E1, E2 and E4 are fixed (Priceback #912, Bugs #409); the `SUPABASE_DB_LIMIT_MB` part of S9 is done.
-> Agents (O) are deferred by Maxim ("i will check for the agents later"). The rest of the menu is open for selection.
+> Agents (O): O1–O3 built 2026-12-12 as `AI-HQ/` (8 departments, 9 agents, 20 skills); scheduling (O2) waits for Decision D-20261212-01. The rest of the menu is open for selection.
 
 ---
 
