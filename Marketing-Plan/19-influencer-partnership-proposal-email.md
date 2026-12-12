@@ -95,14 +95,6 @@ Added 2026-12-07 (Maxim; measurements in `19b-outreach-review-2026-12-07.md`):
 
 ## The test code (v4)
 
-**Rule (Maxim, 2026-12-09): no code in the first email.** The first email offers the free year and says "reply 'yes'
-and I'll send your personal code and your link". The partner record (and with it both codes) is created **only after
-the creator answers yes**, then sent with reply template A (19d).
-**Why:** creating a partner for every creator we write to would fill the desk with partners who never answered or
-never accept, and hand out a year of Unlimited to people who may never post. We only know they accept when they reply.
-In the drafts below, steps 1–3 and `{{test_code}}` move to the reply; the first email keeps the offer only.
-(Exception left as is: Mandy Curran, partner #8, was created 2026-12-09 before this rule; her email carries no code.)
-
 A partner code is a "friend or creator code" typed once, **while the account is created** (onboarding: "Got a code
 from a friend or a creator?"). The server refuses it after setup (`account_setup_complete`), and the app link
 (`priceback.ca/app`) does not carry a code into the app, so the email gives the code and the three steps.
@@ -242,26 +234,6 @@ août 2021 à août 2026. Conditions Costco Exécutif : costco.ca. Chiffres Pric
 Road, Orléans (Ontario) K1W 0P9. Votre adresse professionnelle est publiée sur votre profil {{platform}}. Pas
 intéressé ? Répondez « stop » et je ne vous écrirai plus.</small>
 
-## v4 · Instagram DM (no published email only; Instagram caps message requests at ~600 characters)
-
-Sent as a "prioritized" partnership message from @priceback.ca (first used 2026-12-09, Maxim approved).
-
-EN: Hi {{first_name}}! Maxim, founder of PriceBack (made in Canada). {{personal_line, one clause}}: shoppers scan their
-Costco receipt, we tell them when a price drops so they can claim the adjustment. 3 in 4 who scan get a price drop.
-⏎⏎ Paid partnership, founding terms: 6 % of every purchase your followers make in their first year, for as long as
-you're a partner. No cap, no exclusivity, paid monthly by Interac. Plus a free year of Unlimited to try it first:
-priceback.ca/partners ⏎⏎ Reply "yes" and I'll send your code and link. Posts are labelled #ad. Not interested? Tell me
-and I won't write again.
-
-FR : Bonjour! Ici Maxim, fondateur de PriceBack (app faite au Canada). {{ligne personnelle}} : on numérise son reçu
-Costco, et on est avisé quand un prix baisse pour réclamer la différence. 3 personnes sur 4 qui numérisent obtiennent
-une baisse de prix. ⏎⏎ Partenariat rémunéré, conditions fondateur : 6 % de chaque achat de vos abonnés pendant leur
-première année, tant que vous êtes partenaire. Sans plafond, sans exclusivité, payé chaque mois par Interac. Et une
-année d'Illimité offerte pour l'essayer d'abord : priceback.ca/partenaires ⏎⏎ Répondez « oui » et je vous envoie
-votre code et votre lien. Publications identifiées #pub. Pas intéressé(e)? Dites-le-moi et je ne vous écrirai plus.
-
-Before a DM to someone already messaged in Nov 2026: unsend the old DM first (Maxim, 2026-12-09).
-
 ## v4 · Follow-up / relance (4 days, same thread, only without a reply)
 
 EN: Hi {{first_name}}, quick follow-up. Your code **{{test_code}}** is still waiting for you: one receipt is enough to
@@ -344,7 +316,7 @@ rights (a video we can run as an ad is worth more than one post).
 - [ ] Maxim approves v4 (6 % founding in the email; a standard partner's email says 4 % and 1 month of Unlimited)
 - [ ] The creator's earning code carries 15 referee credits (trigger: sign-up)
 - [ ] Partner page and guide live on priceback.ca (EN + FR), links above answer 200
-- [ ] NO partner record and NO test code before the creator says yes (Maxim, 2026-12-09: see "The test code")
+- [ ] Test code created for the creator (one use, 12 months, expiry 60 days) and logged
 - [ ] Bio address checked against the creator's name and handle (the 12-07 bounce)
 - [ ] Bio sells UGC by the piece? Then send the UGC proposal below instead, never skip
 - [ ] Followers 3k+ (8k+ preferred: every reply so far came from 12k–22k)

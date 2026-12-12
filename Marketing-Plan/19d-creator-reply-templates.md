@@ -5,8 +5,6 @@ Maxim, 2026-12-08: every reply to a creator uses these templates, so nothing is 
 
 ## Before writing
 
-0. Only for a creator who replied: the partner and codes are never created before a reply (Maxim, 2026-12-09:
-   otherwise the desk fills with partners who never accept; see 19, "The test code").
 1. Create the partner: admin.priceback.ca → Partners → New partner (name, contact email, notes with handle, followers,
    province, date of reply). **Type = UGC creator** for UGC sellers (their test code = 450 credits, never Unlimited).
    No store name in the name (it makes the code). Note the **test code** (one use, 60 days) and the **earning code**.
