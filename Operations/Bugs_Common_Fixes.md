@@ -15399,3 +15399,32 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   rewrites wholesale gets a bloat watch and a tighter autovacuum the day the job ships**; an EXISTS on a flag column
   gets a partial index on that flag, not a second full index. The remaining churn source (checkpoint writes) is a
   decision in `Operations/Task_Log.md` 2026-12-12.
+
+## 410. Warehouse Same-Day prices vanished every hour and the price history filled with noise (2026-12-12)
+
+- Date: 2026-12-12 · PR: Priceback `fix/regular-prices-no-churn` · Area: backend (catalogue, savings harvest, price history)
+- Symptom: `product_regular_price_history` held 646 K warehouse spans for 251 K live prices; 336 K lasted under 3 hours.
+  One Québec product sat at a steady $4.53 at its warehouse for a week, yet its row was created and deleted 2–4 times a
+  day (04:06 → 11:40, 11:51 → 12:41, 14:31 → 15:41 …), and between those writes the warehouse showed the province's
+  $4.39. `product_regular_prices`: 15.0 M inserts and 14.8 M deletes for 251 K rows (the bloat of #409).
+- Root causes (all in `productCatalogRepo.writeRegularPrices`, proven on prod data):
+  1. **Insert-then-delete.** A nightly fill's checkpoints write every reading as a warehouse row; a reading equal to its
+     province's price was inserted and then deleted by the same chunk's cleanup (~1 M a night, invisible, all churn).
+  2. **The province's change seen early.** Mid-run the province row still has last run's price, so every warehouse read
+     at the new price got its own row; the end-of-run province write then deleted them as stale **with a history row
+     each** (13,081 rows Dec 10–12, median 72 min; the deletes end at the exact instant the province's new price starts).
+  3. **The savings harvest treated its one-price-per-province reading as the province's whole answer.** Its Same-Day
+     province write ran the "stale warehouse rows" delete, so every hourly savings run deleted the catalogue's
+     warehouse rows (matched to the savings runs 11:05–11:42, 12:05–12:43, 15:06–15:42); the next catalogue read put
+     them back. The admin upload had the same path.
+- Fix: (1) a new warehouse row equal to its unchanged province row is never inserted (same end state); (2) a warehouse
+  row this run created that now equals the province's new price goes without a history row; (3) `wholeProvince: false`
+  for writers that never read a warehouse (savings harvest, admin upload): they no longer delete warehouse rows.
+- Files: `backend/repos/productCatalogRepo.js` (`writeRegularPrices`, `_writeRegularChunk`), `savingsRepo.js`,
+  `costcoImportRepo.js`; tests `backend/tests/regularPricesDb.test.js` (4 new, each mutation-checked).
+- Detect next time: short warehouse spans per day (query in `Technical/Performance_And_Memory_Plan_2026-12.md` §5);
+  `n_tup_ins` / `n_tup_del` rate on `product_regular_prices` against its live rows.
+- Prevent: **a writer that read one price per province never deletes a warehouse's row**; a province row is a whole
+  answer only from a read of every warehouse. Still open: the province price has two owners (catalogue and savings)
+  and flips between them (plan P6, Maxim's rule).
+
