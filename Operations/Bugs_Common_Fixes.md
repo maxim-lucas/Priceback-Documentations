@@ -15425,6 +15425,8 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - Detect next time: short warehouse spans per day (query in `Technical/Performance_And_Memory_Plan_2026-12.md` §5);
   `n_tup_ins` / `n_tup_del` rate on `product_regular_prices` against its live rows.
 - Prevent: **a writer that read one price per province never deletes a warehouse's row**; a province row is a whole
-  answer only from a read of every warehouse. Still open: the province price has two owners (catalogue and savings)
-  and flips between them (plan P6, Maxim's rule).
+  answer only from a read of every warehouse, and a warehouse row ends only when that warehouse was READ at the
+  province's price (Maxim: the warehouse's price is always the real one). Same PR (Maxim approved): the savings harvest
+  and the admin upload yield to the catalogue's prices (P6); the province price stays while within 1.25× of the most
+  common (P7); an unchanged price writes nothing (P5).
 
