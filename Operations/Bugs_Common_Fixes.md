@@ -15465,3 +15465,32 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   has an alias test. After a change to a shared query, run the DB suites of its callers on dev
   (`--env-file=.env --env-file=test.env`, under the run lock), and read `skipped`: a green run that skipped them proves
   nothing.
+
+## 413. A parser fix never reached the receipts already scanned, and a fix on the desk did not raise the confidence (2026-12-13)
+
+- **Date:** 2026-12-13 · **PR:** Priceback "receipt-reading-confidence" · **Area:** both
+- **Symptom:** a readable Lévis receipt stored scrambled (21 lines, 528.86 for 495.35) stayed that way after the parser
+  was fixed; a receipt the admin fixed by hand or with *Fix automatically* still showed "not printed on the receipt" and
+  a low price-drop confidence; Costco app screenshots lost their TPD savings and were never app-approved.
+- **Root cause:** (1) the parser runs on the phone and an installed build keeps its parser forever (no OTA), so a fix
+  only reached the next build's NEW scans; (2) a line typed on the desk is not in the stored OCR text, and two copies of
+  the "is this line printed?" rule (the badge's and the drop verifier's) judged it against that text; (3) every coupon
+  rule assumed 39xxxx numbers, and Costco moved to 40xxxx (RC-79). RC-78 / RC-79 in
+  `Technical/Receipt_Parser_Root_Causes.md`.
+- **Fix:** the server re-reads a waiting receipt from its kept Vision response with the app's own parser, bundled
+  (`backend/lib/receiptServerParse.js`, `appReceiptParser.bundle.js`, `RECEIPT_SERVER_REPARSE`), and applies it only when
+  it proves on the paper; an admin's balanced save stamps `receipt_items.desk_confirmed_at` (0090) and the ONE line rule
+  (`receiptAutoFix.linesOnPaper`) counts a confirmed line as printed; one coupon-number shape
+  (`shared/ocrCleanup` `COUPON_NUMBER_SOURCE`).
+- **Files:** `backend/lib/receiptServerParse.js`, `scripts/buildServerParser.js`, `backend/lib/badScanRepair.js` (mode
+  `reparse`), `backend/lib/receiptAutoFix.js` (`linesOnPaper`, `readingConfidence`), `backend/services/savings/dropVerifier.js`,
+  `backend/lib/receiptAutoApproval.js` (`isApprovableScreenshot`, `RULES_VERSION`, the sweep),
+  `backend/lib/receiptApprovalLearning.js`, `src/services/costcoReceiptParser.js`, `shared/ocrCleanup.js`.
+- **Detect next time:** Railway log `[server-parse]` (applied / not_proven / has_history per receipt); a waiting receipt's
+  `auto_review.reparsedWith` names the parser build that read it again, `auto_review.rules` the approval rules that judged
+  it. `SELECT id, auto_review->>'reparsedWith', auto_review->>'rules' FROM priceback.receipts WHERE admin_reviewed_at IS
+  NULL AND auto_review->>'level' = 'low'`.
+- **Prevent:** `__tests__/serverParserBundle.test.js` fails when the bundle is older than the parser (`node
+  scripts/buildServerParser.js` rebuilds it) and pins the bundle's parse to the app's; any parser change ships with a
+  rebuilt bundle, and the sweep reads every waiting receipt again once per new build. `RULES_VERSION` is bumped whenever
+  an approval rule can approve more.

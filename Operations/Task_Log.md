@@ -16,6 +16,27 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-13 — Receipts: a fix raises the confidence, the server re-reads with the newest parser, screenshots approved
+
+- **Asked (Maxim):** confidence stays low after a manual or automatic fix; a blurry but readable receipt parsed scrambled
+  (missing items, bigger total, missing quantities); find the root causes of the last days' receipt problems, make the
+  parser more stable and autonomous, approve more receipts when nothing is really wrong; *"after the fix i want the new
+  version to reparse the actual receipt in the review"*; *"the app should fix the receipt after the deploy … not you"*;
+  Costco app screenshots and PDFs approved at high confidence (2xpnc); *"make sure there is no regression to all the
+  existing code for the parsers"*.
+- **Decided (Maxim, asked):** approvals: no date stamp, total printed elsewhere and database fills, all three, "but it
+  should be logic" (a fill that is not sure still asks for a review); a desk save confirms its lines only when it is
+  balanced; the Lévis receipt is fixed by the deployed app, not by hand.
+- **Root causes:** RC-78 (pen dash before an amount, a multi-buy "@" read as "2", installed builds keep their parser, a
+  desk fix not counted, two copies of the line rule) and RC-79 (Costco coupon numbers 39xxxx → 40xxxx), in
+  `Technical/Receipt_Parser_Root_Causes.md`.
+- **Shipped (Priceback PR "receipt-reading-confidence"):** the parser fixes (golden: 4 of 230 fixtures moved, each the
+  receipt being fixed); `backend/lib/receiptServerParse.js` + the bundled app parser (`RECEIPT_SERVER_REPARSE`, on);
+  `badScanRepair` mode `reparse`; migration 0090 `receipt_items.desk_confirmed_at` (applied to dev and prod with its
+  ledger row); `linesOnPaper`, the one line rule (the drop verifier's copy folded in); the screenshot approval rule; the
+  learned tier's rules; versioned judgements (`auto_review.rules`).
+- **Status:** done once deployed and verified on f8fle and 2xpnc (runbook log).
+
 ### 2026-12-12 — Savings harvest: a saving back in stock no longer wakes a full run
 
 - **Asked (Maxim):** *"brainstorm and use the best strategy"* (what should wake a full savings run).

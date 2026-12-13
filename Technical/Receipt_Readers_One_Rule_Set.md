@@ -16,6 +16,7 @@ has **one definition**. This page maps every rule to that definition.
 | # | Reader | Where it runs | Key | State today |
 |---|---|---|---|---|
 | 0 | **The parser** | on the phone | — | Always reads first. It reads the store, the warehouse, the date, the refusals, and the **draft** every other reader is given. It is the reading every fallback keeps. |
+| 0b | **The parser, newest build** (2026-12-13, RC-78) | server, `backend/lib/receiptServerParse.js` | — (Admin · `RECEIPT_SERVER_REPARSE`) | The same parser, bundled from `src/` (`appReceiptParser.bundle.js`), reading the scan's kept Vision response again: after an upload and, for receipts still waiting with a failed check, once per parser build. Its reading replaces the phone's only when the phone's does not prove and its own does (lines + tax = total, figure rules, a printed SUBTOTAL or TOTAL). It is the parser's reading (reader `parser`), not an AI reader; never asked to read a PDF. |
 | 1 | **Gemini, paid key** | server | `GEMINI_API_KEY` | Out of credit (HTTP 402) since October. A key that answers 402 is skipped for an hour. |
 | 2 | **Gemini, free key** | server | `GEMINI_API_KEY_FREE` | **The fallback of the first.** The only AI reader answering in production today. |
 | 3 | **Groq** (`openai/gpt-oss-120b`) | server | `GROQ_API_KEY` | Free tier, text only. Off until its key is set (#576, 2026-11-13). |
@@ -81,7 +82,8 @@ them on.
 | **Which of two readings is better** (proven first, then more checks passed, then fewer changes) | `backend/lib/receiptAutoFix.js` → `betterTry` | the desk's retries (and best-of-two, next round) |
 | **When an AI reading replaces the parser's** (only when proven) | the server's `proven`; the phone adopts on it (`geminiReader.adoptGeminiReading`), the re-read applies on it | the phone, the re-read |
 | **How sure we are of a stored reading** | `backend/lib/receiptAutoFix.js` → `readingConfidence` | the desk badge, the app's approval |
-| **The one write path for lines** | `backend/lib/badScanRepair.js` | the desk's Apply, the re-read, the quantity check |
+| **The one write path for lines** | `backend/lib/badScanRepair.js` | the desk's Apply, the re-read, the quantity check, the server re-parse (mode `reparse`) |
+| **Is this line printed on the paper?** | `backend/lib/receiptAutoFix.js` → `linesOnPaper` | the badge's skus_on_paper / prices_on_paper, the drop's line checks (`dropVerifier`); a desk-confirmed line (`desk_confirmed_at`, 0090) is printed |
 | **One AI read = one unit of the day's budget** | `backend/server.js` → `reserveAiRead` | all six call sites |
 
 A new rule about readers goes into the module that owns its row. A second copy of any row is a bug.
