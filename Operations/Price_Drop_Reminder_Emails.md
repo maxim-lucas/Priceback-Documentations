@@ -53,18 +53,17 @@ Sent from support@priceback.ca through Zoho (`lib/supportMailer`), Reply-To supp
 
 ## When it runs
 
-**Monday, Wednesday and Friday at 19:00 Toronto, since 2026-12-12** (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend so this gave them chances, but still every 3 days"*, then *"we can do monday, wednesday, friday instead"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:
+**Monday, Wednesday and Friday at 19:00 on each shopper's own clock, in hourly packages, since 2026-12-12** (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend"*, *"we can do monday, wednesday, friday instead"*, then for the cap: *"send one per timezone one hour later continue the same timezone if still missing then go for the timezone to the west of canada to respect the timezone timing always and no limit per evening, check zoho limitations so you can do the best without getting blocked"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:
 
 1. `DROP_REMINDER_EMAILS_ENABLED` is not off;
-2. it is a send day in Toronto: `DROP_REMINDER_EMAILS_DAYS`, or one of `DROP_REMINDER_EMAILS_EXTRA_DATES`;
-3. it is from `DROP_REMINDER_EMAILS_HOUR` (19:00) to 22:59 Toronto, any DST (`sendTime`), never later at night;
-4. this process won that Toronto day (`kv_state` `job:dropReminderEmails:sendDay`), so two processes during a deploy never both run.
+2. at least one Canadian time zone is at its send time: a send day **on that zone's clock** (`DROP_REMINDER_EMAILS_DAYS` or `DROP_REMINDER_EMAILS_EXTRA_DATES`), from `DROP_REMINDER_EMAILS_HOUR` (19:00) to 22:59 there (`zonesDue`), never later at night;
+3. this process won that UTC hour (`kv_state` `job:dropReminderEmails:sendSlot`), so two processes during a deploy never both send a package.
 
-**A run that sent nothing gives its day back** (the query threw, no mailbox, every email refused): the slot is rewritten `<day>:failed`, and the next hourly check retries, until 22:59. A run that sent even one email keeps the day, so nobody gets two the same evening. Before 2026-12-12 a failure held the day: the 14:00 run of 2026-12-12 failed, and nothing could run again that day.
+**One package an hour, every zone together.** A shopper's zone is their province's (`shared/trackingTime.timeZoneForProvince`; no province = Toronto). Each hourly run sends at most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) emails, 3 s apart, to the shoppers whose zone is at its send time and who were not emailed yet on their own day (`kv_state` `job:dropReminderEmails:lastSentBySub`, one ISO time per shopper, pruned past 60 days). The order: the eastern zone first (St. John's, Atlantic, Eastern, Central, Mountain, Pacific), so a zone still missing shoppers is finished the next hour before the zone to its west starts; inside a zone, whoever was emailed longest ago first (never emailed = first), then the largest total waiting. No limit per evening: each zone gets one package per hour of its 4-hour window, so up to 400 per zone per send day at 100 a package.
 
-At most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) emails per run, the largest totals waiting first, 3 s apart. The rest wait for the next send day. **Watch it:** 59 shoppers were emailed on 2026-12-12; past 100, the smallest totals would wait every time, so raise the cap (Zoho's daily limit allows it) before the list passes 100.
+**Why 100, not 200 (Zoho, read 2026-12-12 at zoho.com/mail/help/adminconsole/rates-and-limits.html, "Last updated: November 2, 2026"):** outside sending is *"50-500 emails/hour"*, a *"Dynamic limit based on sender reputation, recipient engagement, and contact quality"*, on a *rolling hour*; bulk sending is *"Not supported"*; going over means the mailbox *"cannot send new messages for up to 1 hour"*, which would also block support replies from support@. 59 in one run went through on 2026-12-12; 200 an hour is not guaranteed. A refusal that says the mailbox hit its limit (`isMailboxLimit`: "sending limit", "quota exceeded", "unusual sending", "outgoing blocked", …) stops the package (`stopped: mailbox_limit`); the rest go in the next hour. Raise the cap only after a few send days with no `mailbox_limit` stop, or move bulk mail off the support mailbox.
 
-`job:dropReminderEmails:lastRun` still records the last real send (the desk shows it); it no longer decides anything.
+A run that sent nothing it had to send (query failed, no mailbox, every email refused) gives its hour back (`<hour>:failed`), so a check later in that hour (a boot) may retry; the next hour is a new package anyway.
 
 ## Settings (Admin › Config, category *notifications*; no deploy)
 
@@ -72,17 +71,19 @@ At most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) emails per run, the largest tot
 |---|---|---|
 | `DROP_REMINDER_EMAILS_ENABLED` | `true` | Kill switch for the schedule. A manual run still works. |
 | `DROP_REMINDER_EMAILS_SEND` | **`false`** | **HOLD.** While false, every run (scheduled or manual) only prepares the list and the recap and sends nothing. Turn it on only after approving the list. |
-| `DROP_REMINDER_EMAILS_DAYS` | `["mon","wed","fri"]` | Send days, Toronto. Weekday names; none valid falls back to Monday, Wednesday, Friday. |
-| `DROP_REMINDER_EMAILS_HOUR` | `19` | Send hour, Toronto (0 to 23). Retries until 3 hours after it. |
-| `DROP_REMINDER_EMAILS_EXTRA_DATES` | `[]` | One-off send days (`"YYYY-MM-DD"`, Toronto), e.g. before a holiday. A past date does nothing; leave it or empty it. 2026-12-12 was the first. |
+| `DROP_REMINDER_EMAILS_DAYS` | `["mon","wed","fri"]` | Send days, on each shopper's own clock. Weekday names; none valid falls back to Monday, Wednesday, Friday. |
+| `DROP_REMINDER_EMAILS_HOUR` | `19` | Send hour on each shopper's own clock (0 to 23). A zone's packages go until 3 hours after it there. |
+| `DROP_REMINDER_EMAILS_EXTRA_DATES` | `[]` | One-off send days (`"YYYY-MM-DD"`, on each shopper's own clock), e.g. before a holiday. A past date does nothing; leave it or empty it. 2026-12-12 was the first. |
 | `DROP_REMINDER_EMAILS_INTERVAL_DAYS` | `3` | **Not read since 2026-12-12** (it was the days between runs). |
 | `DROP_REMINDER_EMAILS_INACTIVE_DAYS` | `3` | "Not opened for more than N days". |
-| `DROP_REMINDER_EMAILS_MAX_PER_RUN` | `100` | Cap per run (Zoho's sending limit). |
+| `DROP_REMINDER_EMAILS_MAX_PER_RUN` | `100` | The size of one hourly package, all zones together (Zoho: 50-500 an hour, reputation-based). |
 | `DROP_REMINDER_RECAP_TO` | `maxim.lucas@viacesi.fr` | Where the owner's recap goes after every real send run. Blank or not an address = no recap. |
 
 Remember `app_config` outranks `defaults.js`: once a row exists, changing the code default does nothing. Change the row.
 
 ## The owner's recap after each run (2026-11-15)
+
+Since 2026-12-12 (hourly packages): one recap per package that had someone to email, or a failure or a stop. "Nobody to email" (nobody waiting in any zone) goes once a Toronto day, never once an hour.
 
 After every **real send run** (scheduled or forced; never a preview, a test or a skipped run) the job emails one recap to `DROP_REMINDER_RECAP_TO`, over the same transport the run used (Resend on the server).
 
