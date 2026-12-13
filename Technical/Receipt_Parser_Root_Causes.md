@@ -3214,3 +3214,52 @@ waiting on 2026-12-13.
 |---|---|---|
 | `r_1797029727766_8egnk` | Costco app screenshot, `401377 MULTIPLE 5.00-` lost; lines 226.07 for SUBTOTAL 221.07 | Reviewed by a person before the fix, still stored at 226.07 (LIL CRITTERS 17.99). The server re-parse never touches a reviewed receipt: open, Maxim's call |
 | `r_1797193430802_2xpnc` | Costco app screenshot, proven, held for its date stamp only | None needed: the screenshot rule approves it |
+
+## RC-80 · The Costco app's page behind a screenshot's receipt was read into its rows: two lines lost, the flat reading won, and both named coupons were lost (fixed, Priceback PR "receipt-reading-confidence", 2026-12-13)
+
+**Printed shape.** The Costco app shows a receipt as a white panel over its *Commandes et achats* / *Orders and
+Purchases* page. At the screen's edges, beside the panel, that page's own text shows through: `Vo` and `tra` (of *Vos
+transactions*) on the left at x ≈ 50–100, `e 7` on the right at x ≈ 1100–1150, while the receipt's numbers start at
+x ≈ 285 and its amounts end at x ≈ 1048 (1200 px screenshot).
+
+**What goes wrong.** The geometry rows took those fragments as part of the receipt: `647229 MOELLEUX BLA 8,49 N e 7` was
+no item row any more, and `Vo 46,99` / `6126124 HUGG 2T3T FI` / `tra 2` no longer met as one row. The geometry reading
+lost those two lines (12 lines, both named coupons applied: MAYO MAG 7.99, BATISTE 14.99). The flat reading had all 14
+lines but no named coupon (it sees `402104 MAYO MAG` and `2,50-` on separate lines). Neither read a printed total (the
+screen stops at TOTAL PARTIEL), so `chooseBetterParse` fell through to its last tie-break, the line count, and kept the
+flat reading: 166.78 for a printed TOTAL PARTIEL 160,28. The second capture also lost CAROTTES (159.79, confidence 0.3).
+A screenshot that loses its savings is exactly what Maxim asked to fix (*"the screenshot is almost always losing all the
+savings TPD until a fix automaticaly action is done, i want this fixed"*).
+
+**Proof.** Instrumented the chooser on c1850: geometry 12 lines (MOELLEUX and HUGG missing), flat 14, both scored 0
+against an unread total, flat chosen on its count. With only the backdrop words removed from the input (parser
+untouched), the geometry reading has all 14 lines and is chosen: 160.28 to the cent on both captures.
+
+**Fix.** `costcoReceiptParser.dropAppBackdropWords(annotation, rawText)`, applied once at the top of the Costco warehouse
+parse, so every reading (rows, the rework passes, the printed total for the checks) uses the same words. Only on a Costco
+app screenshot (`shared/costcoAppScreenshot.isCostcoAppScreenshot`: the app's screen, its tab bar and item rows), and
+only beside the receipt's rows (from its first amount to its last, ± one glyph height): a word is the page, not the
+receipt, when it lies wholly right of every amount by more than a glyph height, or carries no digit and lies wholly left
+of every number by more than a glyph height. A multi-buy count (`2 @ 5,79`), a tax flag, the status bar and the tab bar
+are kept; a word without a box is kept; nothing dropped returns the annotation untouched. Costco-only (the shared
+geometry is not changed). Corpus: 3 of the 25 app screenshots carry such a word (the two Candiac captures and
+`Screenshot_20260525-004615`, whose `F` / `pp` are dropped and whose reading is byte-identical); golden: all 212 entries
+on `main` identical. Tests: `__tests__/costcoParserPenAndCouponShape.test.js` (RC-80 block), mutation-checked.
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797177931831_v7a1w` (Candiac #556, French app screenshots, 6 captures) | c1850 166.78 and c1851 159.79 for TOTAL PARTIEL 160,28; MAYO MAG 2,50- and BATISTE 4,00- lost | Reviewed by a person at 160.28 before the fix (stored right). Covered by this fix: both captures now read 160.28 with both coupons |
+
+**Open cases found on the same captures (documented, not fixed: each needs its own change and Maxim's go):**
+- `r_1797136355552_79hko` (Ajax #159, the app's large text): every figure is right (98.79 / 6.34 / 105.13), but each name
+  wraps over two rows around its item number. `SALMON 33.03` / `27852 FILET N` reads SALMON *without its item number
+  27852*, and `PODS` (TIDE's second half) joins the next line as `PODS BROCCOLI`. The geometry rows carry no row heights
+  once joined, so deciding which item a bare name half belongs to (the nearer number row) needs word geometry in the
+  Costco parser. A line without an item number keeps the screenshot from the full approval tier (`skus_present`).
+- `r_1797029727766_8egnk`: `8004041 KS B100 29.99 B` is named `Item #8004041`. The shared engine's `isSuspiciousName`
+  wants one word of three letters or more; `KS B100`, `KS B12`, `KS C500` have none. Item number and amount are right.
+  The function is shared by every store (and frozen for Costco), so a Costco rescue belongs in the Costco name post-step,
+  not in the shared check.
+- `r_1797180415700_f8fle` c1855: the same photo as c1854 at 2000 px reads 356.21 (15 lines) where the 1200 px copy reads
+  447.53 to the cent. Not yet traced. Production is right: the server re-parse takes the newest capture that proves
+  (c1857).

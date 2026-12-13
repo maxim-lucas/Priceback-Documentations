@@ -28,10 +28,12 @@
   should be logic" (a fill that is not sure still asks for a review); a desk save confirms its lines only when it is
   balanced; the Lévis receipt is fixed by the deployed app, not by hand.
 - **Root causes:** RC-78 (pen dash before an amount, a multi-buy "@" read as "2", installed builds keep their parser, a
-  desk fix not counted, two copies of the line rule) and RC-79 (Costco coupon numbers 39xxxx → 40xxxx), in
-  `Technical/Receipt_Parser_Root_Causes.md`.
-- **Shipped (Priceback PR "receipt-reading-confidence"):** the parser fixes (golden: 4 of 230 fixtures moved, each the
-  receipt being fixed); `backend/lib/receiptServerParse.js` + the bundled app parser (`RECEIPT_SERVER_REPARSE`, on);
+  desk fix not counted, two copies of the line rule), RC-79 (Costco coupon numbers 39xxxx → 40xxxx) and RC-80 (the
+  app's page behind a screenshot's receipt read into its rows, both named coupons lost on Candiac v7a1w), in
+  `Technical/Receipt_Parser_Root_Causes.md`, with three open cases found on the same captures (79hko wrapped names,
+  8egnk "KS B100", f8fle c1855 at 2000 px).
+- **Shipped (Priceback PR "receipt-reading-confidence"):** the parser fixes (golden: all 212 entries on `main`
+  identical; the 18 new production captures pinned with ground truth read off their photos); `backend/lib/receiptServerParse.js` + the bundled app parser (`RECEIPT_SERVER_REPARSE`, on);
   `badScanRepair` mode `reparse`; migration 0090 `receipt_items.desk_confirmed_at` (applied to dev and prod with its
   ledger row); `linesOnPaper`, the one line rule (the drop verifier's copy folded in); the screenshot approval rule; the
   learned tier's rules; versioned judgements (`auto_review.rules`).
