@@ -75,6 +75,20 @@
   learned tier's rules; versioned judgements (`auto_review.rules`).
 - **Status:** done once deployed and verified on f8fle and 2xpnc (runbook log).
 
+### 2026-12-12 — Reminder emails in hourly packages per time zone; catalogue gaps: online and receipt prices
+
+- **Asked (Maxim):** a solution for the 100-email cap ("send one per timezone one hour later continue the same timezone if
+  still missing then go for the timezone to the west … no limit per evening, check zoho limitations … raise the cap too
+  for 200" if allowed); the root cause of missing catalogue items (2728500, Lolë bag, LEGO) and of "n more products match
+  but we have no price or stock" never changing; prices everywhere in Canada.
+- **Done:** `SEARCH_ONLINE_PRICES` switched on in prod (15,236 costco.ca-only products were hidden). Reminder email: one
+  package an hour, all zones together, each shopper at 19:00 on their own clock, east first, longest-unemailed first;
+  cap kept at 100 (Zoho: 50-500/hour, reputation-based, over = support@ blocked up to 1 h); a mailbox-limit refusal
+  stops the package. Receipt price fallback (`SEARCH_RECEIPT_PRICES`, `paid=1`, app next build). Root causes:
+  `Technical/Product-Catalog-Harvest.md` last section.
+- **Open:** social-post-only products (558) shown or not; raising the cap after clean send days.
+- **Status:** PR open (Priceback, docs).
+
 ### 2026-12-12 — Savings harvest: a saving back in stock no longer wakes a full run
 
 - **Asked (Maxim):** *"brainstorm and use the best strategy"* (what should wake a full savings run).

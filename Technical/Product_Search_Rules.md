@@ -283,6 +283,37 @@ Cost: one indexed read of `product_regular_prices` per search list built with th
 Tests: `backend/tests/onlinePrices.test.js`, `backend/tests/warehousePricesRoute.test.js` (online prices),
 `__tests__/productInfo.test.js`, `__tests__/warehousePricesBrowse.test.js`.
 
+**Switched on in production 2026-12-12 03:52 UTC** (Maxim: "Turn it on now"). Before that, 15,236 Costco products had
+only a costco.ca price, all hidden and counted in "n more products match, but we have no price or stock for them yet",
+which is why that line never changed for the same search.
+
+## 9. Receipt prices: a product only a shopper's receipt knows (Maxim, 2026-12-12)
+
+> Approved: *show "Last paid at a Costco in <province>, <date>" when there is no official price, never as the shelf
+> price, never used for drops.*
+
+**Why.** Costco publishes no in-warehouse catalogue. Same-Day (Instacart) lists about 9,100 products per warehouse and
+costco.ca sells online items; seasonal toys, apparel, bags and assortments sold only in the warehouse are on neither
+(LOLE BAG 2925874, "LEGO CITY/FRIENDS" 2709700). Such a product exists only because a shopper scanned it, and was hidden
+forever. On 2026-12-12: 2,969 Costco products had no official price; 470 had a receipt in the last 180 days, 558 only a
+social post, 1,909 nothing at all.
+
+**The rule** (`backend/lib/receiptPrices.js`, `priceHistoryRepo.receiptPrices`; switch `SEARCH_RECEIPT_PRICES`, on):
+1. Only when the client asks (`paid=1`, the app from its next build) **and** the switch is on; a search only; never the
+   public site (a shopper's receipt is the shopper's data, Maxim 2026-11-30).
+2. Only a row with nothing else to say, after the online price (`shared/productInfo.hasShopperInfo`).
+3. Only a receipt (`receipt_ocr`), its receipt not deleted, in the last 180 days; never a social post or an unverified
+   tag. The place's province first, then anywhere in Canada; the newest; the shelf price the receipt printed
+   (`regular_unit_price`), else what was paid.
+4. `receiptPrice`, `receiptPriceSeen` (purchase day), `receiptPriceProvince`; `price` stays null, so the row sorts with
+   group d and price filters leave it out. Display only: no sweep, drop, vote or Potential card reads it.
+5. Said **Last paid at a Costco in Québec (shopper's receipt) · 2026-11-28** / **Dernier prix payé chez Costco (Québec,
+   reçu d'un membre) · 2026-11-28** (`warehousePrices.receiptPriceIn`, `.receiptPrice` when the province is unknown).
+
+Open (owner's call): the 558 products known only from a social post (deal sites) stay hidden.
+Tests: `backend/tests/receiptPrices.test.js`, `receiptPricesDb.test.js`, `warehousePricesRoute.test.js` (receipt
+prices), `__tests__/productInfo.test.js`, `__tests__/warehousePricesBrowse.test.js`.
+
 ## Tests
 
 `__tests__/productSearch.test.js` (corpus, forms, elision, numbers, rank), `__tests__/priceHistoryShared.test.js`,

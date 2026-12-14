@@ -411,3 +411,39 @@ price; 1,159 have no price at all and 163 only a Costco warehouse price (never s
 
 Tests: `backend/tests/catalogDiscoverPass.test.js`.
 
+
+## Why a warehouse's catalogue is not complete: the root cause (2026-12-12)
+
+Maxim, 2026-12-12: *"2728500, lole bag for women in black, lego toys we have just 5 items … i need every warehouse
+having his full catalogue entirely"* and *"x more products match but we have no price or stock for them yet … this
+message never change for the same product … the prices should always be available for all the items everywhere in
+canada"*. Measured on production that day:
+
+| Source | What it gives | Products |
+| --- | --- | --- |
+| Same-Day (`sameday_costco_catalog` + the province fills) | shelf price by province / warehouse, **stock at every warehouse** | 8,955 priced; ~9,100 listed per warehouse (median, last 3 days) |
+| costco.ca (`costco_ca_catalog`) | online price, national (`website` kind), no stock | 15,236 |
+| Business Centre Same-Day | shelf price + stock, Business Centres | 6,182 |
+| Shoppers' receipts, price tags, flyers, deal-site posts | a price seen once, at one place | the rest |
+
+26,401 Costco products in all; 23,432 with some regular price; 10,862 with a stock reading.
+
+**Root causes, in order of size:**
+1. **`SEARCH_ONLINE_PRICES` was off** in production: every product priced only by costco.ca (15,236) was hidden and
+   counted in the "n more products match" line, which therefore never changed. Switched on 2026-12-12
+   (`Product_Search_Rules.md` §8).
+2. **Costco publishes no in-warehouse catalogue.** A warehouse's price and stock come from Same-Day only, and Same-Day
+   lists what Instacart delivers. Warehouse-only items (seasonal toys and assortments, apparel, bags, many Kirkland
+   Signature in-store items) are on neither Same-Day nor costco.ca. LEGO: 45 products known, 33 priced, 13 with a stock
+   reading (the Same-Day ones, read at 107 warehouses); the in-warehouse assortments ("LEGO CITY/FRIENDS" 2709700,
+   "LEGO CREATOR/MINECRAFT" 2708695) are known only from deal-site posts. Lolë: the backpacks are costco.ca items; "LOLE
+   BAG" 2925874 exists only from one receipt (Québec, $16.99, 2026-11-28).
+3. **A product known only from a shopper was never shown** (the list is official-only). Fixed for receipts:
+   `Product_Search_Rules.md` §9 (470 products).
+4. **Item 2728500 is in no table**: no Same-Day listing, no costco.ca page, no receipt, tag, flyer or post. Nothing we
+   read has ever named it.
+
+**What can and cannot close the gap.** No public Costco source lists a warehouse's full shelf. The only routes to an
+in-warehouse-only item are the shoppers (receipts, the price-tag scan: the open D2 "Not listed here? Scan the tag"
+prompt), Costco's printed savings book and flyer (already harvested), and deal-site posts (open: shown or not is the
+owner's call). Stock at a warehouse exists only for Same-Day items; that one is a hard limit of the source.
