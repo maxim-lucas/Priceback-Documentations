@@ -776,3 +776,22 @@ copy of `main`): the test buyer's balance goes below zero, so the push is the lo
 - The push for a drop approved without charge is the ordinary drop push. It does not say the item may be out of
   stock. A new push text needs `en` and `fr` copy.
 - No mutation run was made on the new tests.
+
+## Last day, sending hours, automatic approval levels (Maxim, 2026-12-14)
+
+1. **A drop found on the last day is never charged.** The last day is, on the owner's province day, the saving's own last
+   day or the last open day of the price-match window (purchase + N − 1). One definition, `backend/lib/lastDayDrop.js`,
+   read by the sender (`priceDropNotifier._deliver`), the desk's price (`priceDropTier.chargeCreditsFor`) and the automatic
+   approval (`dropApprovalPlan`: approved whatever the balance, outside the first-drop top-up). The window's last day counts
+   only for a receipt an admin reviewed or the app approved (`receiptCleared`): the purchase date is the shopper's word
+   until then. A later, deeper drop is billed the increment over what was billed (the telescoping rule), so a free
+   last-day drop is not billed afterwards.
+2. **A drop leaves while the warehouse is open**, until it closes (`DROP_PUSH_HOURS`, `lib/sendWindow.isInDropWindow` /
+   `nextDropSendAt`). Default Mon-Fri 09:00-20:30, Sat-Sun 09:00-19:00 (costco.ca for BC, AB, SK, MB, ON); a province row
+   overrides; Quebec follows the default until its hours are confirmed. Onboarding reminders keep 09:00-21:00.
+3. **Automatic approval by band.** `SAVING_DROP_AUTO_APPROVE` stays the master switch for 100%; `_90` (90-99%) and `_80`
+   (80-89%) add their band, each off by default (`dropConfidence.autoApprovableAt`). Never a drop with a hold reason, never
+   on a receipt the app approved at lower confidence, never below 80%.
+4. **No automatic approval on a receipt waiting for a review**, at any confidence: the receipt must be admin-reviewed or
+   app-approved (`dropVerifier.autoApprove`, `receiptCleared`).
+
