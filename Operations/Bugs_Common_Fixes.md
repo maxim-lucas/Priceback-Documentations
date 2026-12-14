@@ -15575,3 +15575,21 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   connection after the client's two retries; `warehousePricesRoute` slept a fixed 80 ms for a background rebuild that
   took longer. A test that waits for background work waits for the RESULT, bounded on the real clock (that test froze
   `Date.now`), never a fixed sleep: with the simulated build at 300 ms the old test failed with CI's exact message.
+- **Fourth run (49214003046, `e07bf0ae`):** Mobile, Security and coverage green; Backend 2 failures, 5 cancelled
+  (6083 of 6093 passed). The CI run caused neither: **another Claude session on the same PC ran price-drop DB tests
+  against the same dev database at the same minutes.** Its local
+  `priceDropMorningHoldDb` (5 runs, 05:10:03–05:10:55 UTC) drains the GLOBAL queue, and took CI's approved rows:
+  `priceDropQueueDb` "drops leave oldest-first" got 0 of 2 at 05:10:47, "the shallower row is closed…" 0 of 1 at
+  05:11:16. Its 7 DB files run in parallel at 05:33 and 05:35 filled the session pooler (15 clients): `sybilVerificationDb`
+  hit `EMAXCONNSESSION`, and five subtests were cancelled. Both files pass alone locally, and again with 150 ms added to
+  every query. #919 had already been merged by hand at 04:44 (tree identical to `e07bf0ae`); the green gate was then run
+  on `main` (49222927793, with #920–#922).
+- **Detect next time (3):** before reading a DB failure as a bug, ask Supabase who else was connected:
+  `query_logs` on the dev project, `source = 'supavisor_logs'`, `event_message = 'ClientHandler: Connection
+  authenticated'`, grouped by 5 minutes and `log_attributes['peer_ip']` (the runner is an Azure IP; `curl
+  api.ipify.org` names this PC). `app_config.updated_at` on a switch the test writes, at a time CI did not write it,
+  shows the same. The other session is found in its transcript (`~/.claude*/projects/<repo>/*.jsonl`, tool calls by
+  timestamp).
+- **Prevent (3):** while `test.yml` runs, no session runs DB tests against dev, and no session dispatches another run
+  (a newer run evicts the queued one). A session that dispatches it tells the others (`ListAgents` → `SendMessage`).
+  A global drain in a test can never be isolated by its own data: only one user of the dev database at a time can.
