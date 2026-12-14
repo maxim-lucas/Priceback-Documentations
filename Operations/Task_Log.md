@@ -16,6 +16,24 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-14 — Receipts: the Sherbrooke receipt in review (RC-82), the total under the Executive reward
+
+- **Asked (Maxim):** *"can you try to find the root cause for the misparsed receipt in the queue ?"*, then *"ok do the
+  fix, then the parser should fix it itself, but also there is a few problem with the buffalo cord (same product should
+  always having the same SKU that is complete or found in the database product list), the mott's clamato juice is
+  missing the TPD … i think there is more problems thatn what you found"*, then *"yes fix and merge"*.
+- **Done:** RC-82 (`Technical/Receipt_Parser_Root_Causes.md`). `r_1797198709294_vj7mi` (Sherbrooke #1367, $662.61
+  stored as $483.48): the TOTAL's amount was dropped with the reward's tender row and every reading was judged against
+  $158. Every candidate reading is now judged against the totals block the paper closes on its own, with its tax; a
+  fold mark, a pen stroke and a thumb (coupon number, item number) are repaired; 41 lines, 614.92 + 47.69 = 662.61. A
+  number cut at the photo's edge is completed from a same-named sibling on the receipt or the one catalogue item that
+  printed this text (BUFFALO CORD 241 / 36241 → 2036241, 006 → 1716006, 345530 → 1345530). CLAMATO's TPD was RC-79
+  (#919). The server re-parse now saves with the catalogue check and takes 2-digit numbers, so the receipt fixes itself
+  after the deploy. Golden: 6 of 232 moved, each closer to its paper.
+- **Open:** `53 PANTALON` / `57 VOL-AU-VENT` (no product matches); the high-res capture c1885 (608.44); tv798 c266 and
+  f8fle c1855 still short of their papers.
+- **Status:** done (Priceback #924).
+
 ### 2026-12-14 — Duracell drop on the saving's last day: desk tools, last day free, sending hours, auto-approval levels
 
 - **Asked (Maxim):** a Duracell drop was approved on the saving's last day with +60 extra credit, after the warehouse

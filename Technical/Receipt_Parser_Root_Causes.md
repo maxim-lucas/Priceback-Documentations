@@ -3337,3 +3337,90 @@ SELECT a.id AS short_id, a.n, b.id AS long_id, b.n FROM lc a JOIN lc b
 | Receipt | Case | Repair |
 |---|---|---|
 | `r_1797209170285_killv` (1 item, $12.99) / `r_1797207671866_e9hgy` (24 items, $420.50), warehouse 75, 2026-12-13 | Each badged a possible copy of the other; `not_a_copy` failed both; the desk doubted the printed date | None by hand. Covered by #919: no longer copies; the sweep re-judges both under 2026-12-13b |
+
+## RC-82 · Sherbrooke #1367: the TOTAL's amount was dropped with the Executive reward's tender row, every reading was judged against $158, and the worst one won (fixed, Priceback #924, 2026-12-14)
+
+**Printed shape.** Costco Sherbrooke #1367, 2026-12-10, one long French paper photographed whole (1200 × 5853, iOS
+app 4.2.0 build 78): 44 lines, `SOUS-TOTAL 614.92`, `TAXE 47.69`, `**** TOTAL 662.61`, paid `Remise Exécutif 158,07`
+(the Executive reward) and 504,54 by Mastercard. The `**** TOTAL` label is printed small in its black box; its amount
+sits half a row lower, nearer `Remise Exécutif` (yMid 4959.5 against the label's 4929 and the reward's 4972). The same
+paper also carries a fold mark through the price column (`1167759 PLATEAU CREV 23,99 FI`), a pen stroke on a fee amount
+(`* ECOFRAIS L0,72 FP`), and a shopper's thumb over the left edge near the bottom: `49 SPANAKOPITA` (965949),
+`911 / 965949` (coupon 0000401911), `241` and `36241 BUFFALO CORD` (2036241), `006 BIO FT BANAN` (1716006),
+`345530 BIO GRAINES` (1345530), `53 PANTALON C&O` and `57 VOL-AU-VENT`.
+
+**What goes wrong.**
+1. `shared/ocrCleanup` clusters the words into rows. The 662.61 joins the `Remise Exécutif` row, a tender, and is dropped
+   with it. The rows keep a label-only `**** TOTAL`.
+2. `extractPrintedTotal`'s next-line borrow (RC-57 family) takes the next bare amount under that label: 158.07, the reward.
+3. `chooseBetterParse` and the second pass (`reworkAgainstSelfChecks`) score every candidate reading as
+   `|lines + tax − 158.07|`. The reading that LOST the most lines scores best: 34 lines, 483.48, stored and sent to review
+   (reconciles: fail, subtotal_on_paper: fail).
+4. Separately, the damage above cost four more amounts in the readings that kept their lines: PLATEAU CREV's 23,99 (no
+   tax-flag rule knew `FI`), the second ECOFRAIS (`L0,72` matched no fee row), one SPANAKOPITA and its 4,00 coupon (the
+   cut `911` blocked the self-weld split), and the coupons all landed on the one row that carried 965949.
+
+**Proof.** The receipt's own Vision response (`ocr_captures` 1884, standard read) replayed through v4.2.0's parser gives
+the stored 34 lines exactly. Moving only the 662.61 word onto its label's row: the best reading becomes 578.22 (39
+lines). With the four damage repairs as well, 41 lines, **614.92 + 47.69 = 662.61 to the cent**. The flat text alone
+closes its totals block (614.92 + 47.69 = 662.61), which is what the fix anchors on.
+
+**Fix** (`src/services/costcoReceiptParser.js`, shared Costco path; Maxim's go: *"ok do the fix, then the parser should
+fix it itself"*):
+- **One anchor.** `checksAnchor`: when the paper closes its final totals block on its own (`paperClosedTotals`: SUBTOTAL,
+  TAX and TOTAL each read from the paper by `shared/receiptPrintedFigures`, and SUBTOTAL + TAX = TOTAL to the cent), from
+  the rows or else from the flat text, that block is the anchor `{ total, tax }`. Otherwise exactly as before
+  (`printedTotalForChecks`, each reading's own tax). Closing to the cent cannot be faked by a scrambled order, and a
+  borrowed payment amount never closes.
+- **Judged by the lines.** `judgedWithAnchorTax`: each reading is scored with the paper's tax in place of its own guess
+  (t7iig c260's geometry reading took the subtotal as its tax). A scoring copy only; the reading is never changed.
+- **A totals figure is not a line.** `readsTotalsFigureAsLine` / `anchorScore`: a reading that prices a line at the
+  paper's SUBTOTAL or TOTAL beside other lines is refused (8y5tt c44, a cut photo: `24 1018199561TQ0001 DEUX` at
+  541.95, the printed SUBTOTAL).
+- **Damage repaired before extraction**, each on one row shape: `TAX_FLAG_WITH_FOLD_MARK` (a tax letter followed by
+  `I`, `l` or `|` after an amount keeps the letter), `dropLetterGluedToFeeAmount` (a fee row of `FEE_LABEL`'s vocabulary
+  with one letter glued to its amount), `dropCutCouponNumberTail` (a 3–6 digit token inside a minus row, not the first
+  word, that a coupon number printed in full on the paper ENDS with, and that opens no row), `completeCutItemNumbers` (a
+  2–6 digit item number takes the ONE longer number on the paper that ends with it, on a row with exactly the same name).
+- **Catalogue completion** (`backend/lib/receiptCatalogMatch`, `productCatalogRepo.completeLookup`): a 3–6 digit number
+  no catalogue lists, with no alias and no one-edit correction, is completed on one of two pieces of evidence, else kept
+  as read: **sibling**, a same-named line of the receipt carries a longer number whose leading digits + the digits read
+  name a product of the store whose name fits (241 / 36241 + `2036242 BUFFALO CORD` → 2036241 `BUFFALO CORDUROY PANT`);
+  **suffix**, exactly one catalogue item ending with the digits read was printed with this very text on receipts (006 →
+  1716006 `BIO FT BANAN`, 345530 → 1345530 `BIO GRAINES`). A catalogue-name fit alone never completes a suffix (about 30
+  to 40 numbers share three last digits). The line keeps `sku_read`; `catalogMatch.evidence` says `sibling` or `suffix`.
+- **The server re-parse fixes the stored receipt** (`lib/receiptServerParse`, PR #919): its repair now saves with the
+  catalogue check (`catalogCheck: mode === "reparse"`, as a scan's upload does), and takes the scan's 2-digit item
+  numbers (`validateSpec`: the reparse mode refused `53` and `57`, which refused the WHOLE reading). The bundle
+  (`backend/lib/appReceiptParser.bundle.js`) is rebuilt from the new parser.
+- `scripts/lib/receiptPiiScrub.js` keeps 40xxxx coupon numbers (it used the old 3xxxxx list: the export masked
+  `0000401911` to `9999999999`, so the fixture no longer read as the phone read it). It now reads the parser's own
+  `PADDED_COUPON_NUMBER_SOURCE`.
+
+**Corpus.** Golden: 6 of 232 fixtures moved, each closer to its paper; 226 identical. tv798 c265 686.24 → **750.79,
+exact** (was RC-12 parser_gap, now `ok`); tv798 c266 735.84 → 753.83 (paper 750.79, still a gap); f8fle c1855 356.21 →
+446.81 (paper 447.53, still a gap, now accepted by the quality check and flagged by the reading confidence); 8y5tt
+c44 / c45 (cut photos) read 8 and 7 lines instead of 0 and 1, and c44 no longer takes its SUBTOTAL as a line;
+PXL_20260702 gains FINE-FILT's item number 435259. New fixtures: vj7mi c1884 (`ok`, 614.92) and c1885 (the same photo at
+high resolution, 608.44: the SALADE LONG / BOUCHEE PITA rows weld; open).
+
+**Not fixed, on purpose.** `53 PANTALON C&O` and `57 VOL-AU-VENT`: no product of the store ends with those digits and
+names that item, so they stay as read. The cleanup still drops the TOTAL's amount with the tender row; the anchor makes
+that harmless whenever the paper's totals block closes, and changing the cleanup's row rule would move every receipt's
+rows.
+
+**Find the pattern.**
+```sql
+-- A waiting Costco receipt whose stored total is a payment amount, not the lines + tax.
+SELECT r.id, r.total, r.tax,
+       (SELECT sum(i.line_total) FROM priceback.receipt_items i WHERE i.receipt_id = r.id AND i.deleted_at IS NULL) AS lines
+  FROM priceback.receipts r
+ WHERE r.deleted_at IS NULL AND r.store_code = 'costco' AND r.admin_reviewed_at IS NULL
+   AND r.raw_ocr ~* '(Remise\s+Ex[ée]cuti|CC\s+REWARD)'
+   AND r.auto_review->>'level' = 'low';
+```
+On 2026-12-14, three live receipts carried a reward tender; vj7mi was the only one that failed.
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797198709294_vj7mi` (Sherbrooke #1367, 2026-12-10, $662.61) | Stored 34 lines, $483.48; truncated item numbers 241 / 36241 / 006 / 345530 / 49; CLAMATO's 2,50 TPD lost (its coupon 0000405978 is a 40xxxx number: RC-79, fixed by #919); 4 more amounts lost to the damage above | None by hand. Covered by #924: the server re-parse applies capture 1886 (41 lines, 614.92 + 47.69 = 662.61) after the deploy, and the catalogue check completes the cut numbers |
