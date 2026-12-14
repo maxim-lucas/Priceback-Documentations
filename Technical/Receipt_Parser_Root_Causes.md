@@ -3093,3 +3093,247 @@ committed capture unchanged; `__tests__/costcoCouponXSlash.test.js`. The proposa
 coupon-reference reader, read an
 `X` (and `x`, `×`) standing alone between a `0000nnnnnn` coupon number and an item number as the slash, only when the item
 number matches an item row above it. Prove on the corpus that no other line moves.
+
+## RC-78 · Lévis #1186: a pen dash before two amounts and a multi-buy "@" read as "2" scrambled a readable receipt; the installed builds kept the old parser (fixed, Priceback PR "receipt-reading-confidence", 2026-12-13)
+
+**Receipt.** `r_1797180415700_f8fle`, Lévis #1186, bought 2026-11-29 09:41, scanned 2026-12-13 in four captures
+(c1854–c1857; c1855 is an abandoned first scan). The photo is blurry but readable. Printed: SOUS-TOTAL 447.53, TAXE 47.82,
+TOTAL 495.35. Stored: 21 lines, total 528.86, quantities missing (Maxim: *"missing items, bigger total, missing
+quantities"*).
+
+**Printed shapes.**
+
+```
+1335978 MOLSON ULTRA  - 35.49 FP      ← the shopper's pen: a dash before the amount
+* ECOFRAIS            _ 0.72 FP      ← and an underscore
+4 @ 9.99                              ← read "4 2 9.99" (c1856) and "4 29.99" (c1857)
+1072225 PAINS QUINOA    39.96
+```
+
+**What goes wrong.**
+1. A Costco register prints a negative with a TRAILING minus only (`15.64-`). The geometry reader took the leading pen
+   dash for part of the row and lost the second MOLSON ULTRA and the second `*ECOFRAIS` (−$36.21). The geometry reading
+   no longer closed, so the scrambled flat reading won.
+2. `splitMultiBuyMarker` knew the multi-buy marker as `@` or `8`, never a `2`. PAINS QUINOA lost its item number and its
+   quantity 4.
+3. **Installed builds keep their parser.** The parser runs on the phone and there is no OTA on the current EAS plan, so a
+   parser fix reached only the next build's scans. This receipt, and every waiting one, would have stayed wrong.
+
+**Proof.** The production captures (prod-captures `r_1797180415700_f8fle__c1854…c1857`) replay the stored reading. With
+the two fixes, c1854, c1856 and c1857 parse to 22 lines, 447.53 + 47.82 = 495.35 to the cent: both MOLSON ULTRA (one at
+19.85 after its 15.64 coupon), both deposit fees, PAINS QUINOA 4 × 9.99. c1855, the abandoned first scan, is unchanged
+(15 lines, 356.21).
+
+**Fix (Maxim: "optimize the reader … we need a better and stable parser").**
+- `dropPenDashBeforeAmount` (Costco preprocess): a `-` `_` `~` `–` `—` standing right before an amount that carries no
+  trailing minus is ink. A dash inside a word (`SOUS-TOTAL`), a trailing minus and a dash before anything that is not an
+  amount stay as printed.
+- `splitMultiBuyMarker`: the `@` read as a `2`, standing alone or glued to the unit, under the same guard
+  N × unit = the row's amount (4 × 9.99 = 39.96, never 4 × 29.99).
+- Golden: 4 of 230 fixtures moved, each the receipt being fixed (8egnk c1750, f8fle c1854/c1856/c1857); 226 identical.
+  Ground-rules corpus and every committed capture: unchanged. `__tests__/costcoParserPenAndCouponShape.test.js`.
+- **The server reads waiting receipts again with the newest parser** (`backend/lib/receiptServerParse.js`, Admin ·
+  `RECEIPT_SERVER_REPARSE`, on). `scripts/buildServerParser.js` bundles the app's own `parseReceiptText` into
+  `backend/lib/appReceiptParser.bundle.js` (`__tests__/serverParserBundle.test.js` proves the bundle is current and
+  parses the fixtures exactly as the app does). After an upload, and in the hourly approval sweep for receipts waiting
+  with a failed check (once per parser build, `auto_review.reparsedWith`), the server parses the scan's kept Vision
+  response again. It applies the reading only when the stored reading does not prove and the new one does (lines + tax =
+  total, figure rules, the printed SUBTOTAL or TOTAL). It goes through `badScanRepair` mode `reparse`: no admin marks; a
+  drop the sweep only staged (pending, or superseded by the sweep itself) goes with its line; a drop a person reviewed,
+  told or claimed refuses the receipt whole. The reader becomes `parser`. Never on a PDF, a refund, a receipt a person
+  reviewed or one its shopper corrected.
+
+**A fix on the desk did not raise the confidence** (Maxim: *"the auto-fix or the manual fix just did find it and added
+it, it should update the confidence"*). A line typed on the desk is not in the stored OCR text, so `skus_on_paper` /
+`prices_on_paper` and the drop's line checks kept failing it. Fix: `receipt_items.desk_confirmed_at` (migration 0090),
+stamped on every live line when an admin saves a BALANCED reading (lines + tax = total; Maxim chose "only balanced
+saves"). A "Save anyway", a re-read and a quantity or price repair confirm nothing. `receiptAutoFix.linesOnPaper` counts a
+confirmed line as printed.
+
+**Two more copies folded into one rule.**
+- `services/savings/dropVerifier` judged the drop's line with its own copy of the paper rule, by the paid price only: a
+  coupon's line read "price not printed" on a proven receipt. It now calls `linesOnPaper`, the rule behind the badge.
+- `grouping_kept` judged the STORED reading against itself: a receipt that prints one item on two lines at one price
+  (31juf SIFTO, f72bi BAGUETTINES) failed its own badge. The stored reading is the grouping; a proposal that splits a
+  grouped line is still refused.
+
+**After the fix (read-only simulation on production, 2026-12-13).** The server re-parse takes c1857: 22 lines,
+495.35, 18 of 19 checks. The one left is `items_sold`: the photo stops at the payment block and no count is printed on
+it. The learned tier approves it (the desk's history accepts an unread count).
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797180415700_f8fle` | Lévis #1186, pen dashes + `4 @ 9.99` read `4 2 9.99`; stored 21 lines / 528.86 for 495.35 | Maxim's desk "Save anyway" for PAINS QUINOA 1 → 4 only (kept in review on purpose); then the deployed app's server re-parse (see the runbook log) |
+
+**Open (not repaired here).** Other production receipts the corpus search found with a pen dash before an amount:
+`xg7nw`, `ye9ir`, `8csiu`. Also `9fytt` (half its items missing, another cause) and `v7a1w` (a three-part Costco app
+screenshot, reviewed).
+
+## RC-79 · Costco's coupon numbers moved from 39xxxx to 40xxxx: the coupon rules dropped them, and screenshots lost their savings (fixed, Priceback PR "receipt-reading-confidence", 2026-12-13)
+
+**Printed shape.** Since about 2026-11-14 Costco's instant-savings coupons carry 6-digit numbers `40xxxx` where they used
+to be `39xxxx`. The paper prints them zero-padded (`0000401386 / 1335978 15.64-`), the Costco app bare
+(`401377 MULTIPLE 5.00-`, `400762/2092969`). In December the 40xxxx numbers are most of the coupons on production
+receipts.
+
+**What goes wrong.** Every coupon rule was written for the old numbering (`3\d{5}` or `39\d{4}`): the padded coupon
+number welded before an item row (`dropCouponNumberBeforeSku`), the slashless reference (RC-2), the slashless MULTIPLE
+row, the interleaved neighbour's coupon, and the coupon-reference rows of `shared/ocrCleanup`. A 40xxxx coupon was not a
+coupon: the saving was lost and the line kept its regular price. On a Costco app screenshot (no geometry to fall back
+on) the shopper's savings were lost until a fix.
+
+**Case.** `r_1797029727766_8egnk` (Costco app screenshot): `401377 MULTIPLE 5.00-` dropped, LIL CRITTERS kept 17.99
+instead of 12.99, lines 226.07 for a printed SUBTOTAL 221.07. After the fix: 221.07, LIL CRITTERS 12.99 (orig 17.99).
+
+**Fix.** One coupon-number shape, `shared/ocrCleanup` `COUPON_NUMBER_SOURCE` = `(?:3\d|4[0-4])\d{4}` (and
+`PADDED_COUPON_NUMBER_SOURCE`), used by every coupon rule. Two places keep `39\d{4}` on purpose: `nextIsReference` and
+the self-weld strip, where a 40–44xxxx number is just as likely an item number. Golden: see RC-78 (the same 4 fixtures).
+
+**Screenshots and PDFs: approved at high confidence when they prove** (Maxim: *"these type of screenshots and PDF always
+approved with accuracy to be high confidence app approved"*). In 30 days 21 Costco app screenshots were scanned and none
+was app-approved: a screenshot has no date stamp and no items-sold count. `receiptAutoApproval.isApprovableScreenshot`
+(full tier) approves a Costco app screenshot when its lines add up to the printed SUBTOTAL (reconciles, ground_rules and
+subtotal_on_paper pass), its TOTAL and TAX are the screen's or are not on it, no blocking check failed, it is not a copy,
+and every database fill is sure. A PDF already had its rule (`isApprovablePdf`). Case: `r_1797193430802_2xpnc` (lines
+43.95 = SUBTOTAL, + 2.08 = TOTAL 46.03), held only for its date stamp; approved by the new rule.
+
+**The learned tier, wider but logical** (Maxim: *"all of them but it should be logic"*), `receiptApprovalLearning`:
+- `date_on_paper:unverified` is accepted by rule, without history: the shopper confirms the date in the app.
+- A total printed elsewhere on the paper (`total_on_paper` unverified, printed more times than the lines carry it:
+  `shared/receiptChecks` `printedTimes` / `lineTimes`) anchors the lines; the unread total and tax are then accepted with
+  it.
+- A database fill holds the receipt only when it is not sure (`databaseFillsVerdict`): an item number guessed from the
+  name is sure only when that product's catalogue name is the printed name.
+- Still required: lines + tax = total, the figure rules, and a printed anchor.
+
+**Judgements are versioned.** `auto_review.rules` (`RULES_VERSION`, 2026-12-13). The sweep judges once more every receipt
+held under older rules, so receipts already waiting (2xpnc) are approved without anyone touching them. 8 receipts were
+waiting on 2026-12-13.
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797029727766_8egnk` | Costco app screenshot, `401377 MULTIPLE 5.00-` lost; lines 226.07 for SUBTOTAL 221.07 | Reviewed by a person before the fix, still stored at 226.07 (LIL CRITTERS 17.99). The server re-parse never touches a reviewed receipt: open, Maxim's call |
+| `r_1797193430802_2xpnc` | Costco app screenshot, proven, held for its date stamp only | None needed: the screenshot rule approves it |
+
+## RC-80 · The Costco app's page behind a screenshot's receipt was read into its rows: two lines lost, the flat reading won, and both named coupons were lost (fixed, Priceback PR "receipt-reading-confidence", 2026-12-13)
+
+**Printed shape.** The Costco app shows a receipt as a white panel over its *Commandes et achats* / *Orders and
+Purchases* page. At the screen's edges, beside the panel, that page's own text shows through: `Vo` and `tra` (of *Vos
+transactions*) on the left at x ≈ 50–100, `e 7` on the right at x ≈ 1100–1150, while the receipt's numbers start at
+x ≈ 285 and its amounts end at x ≈ 1048 (1200 px screenshot).
+
+**What goes wrong.** The geometry rows took those fragments as part of the receipt: `647229 MOELLEUX BLA 8,49 N e 7` was
+no item row any more, and `Vo 46,99` / `6126124 HUGG 2T3T FI` / `tra 2` no longer met as one row. The geometry reading
+lost those two lines (12 lines, both named coupons applied: MAYO MAG 7.99, BATISTE 14.99). The flat reading had all 14
+lines but no named coupon (it sees `402104 MAYO MAG` and `2,50-` on separate lines). Neither read a printed total (the
+screen stops at TOTAL PARTIEL), so `chooseBetterParse` fell through to its last tie-break, the line count, and kept the
+flat reading: 166.78 for a printed TOTAL PARTIEL 160,28. The second capture also lost CAROTTES (159.79, confidence 0.3).
+A screenshot that loses its savings is exactly what Maxim asked to fix (*"the screenshot is almost always losing all the
+savings TPD until a fix automaticaly action is done, i want this fixed"*).
+
+**Proof.** Instrumented the chooser on c1850: geometry 12 lines (MOELLEUX and HUGG missing), flat 14, both scored 0
+against an unread total, flat chosen on its count. With only the backdrop words removed from the input (parser
+untouched), the geometry reading has all 14 lines and is chosen: 160.28 to the cent on both captures.
+
+**Fix.** `costcoReceiptParser.dropAppBackdropWords(annotation, rawText)`, applied once at the top of the Costco warehouse
+parse, so every reading (rows, the rework passes, the printed total for the checks) uses the same words. Only on a Costco
+app screenshot (`shared/costcoAppScreenshot.isCostcoAppScreenshot`: the app's screen, its tab bar and item rows), and
+only beside the receipt's rows (from its first amount to its last, ± one glyph height): a word is the page, not the
+receipt, when it lies wholly right of every amount by more than a glyph height, or carries no digit and lies wholly left
+of every number by more than a glyph height. A multi-buy count (`2 @ 5,79`), a tax flag, the status bar and the tab bar
+are kept; a word without a box is kept; nothing dropped returns the annotation untouched. Costco-only (the shared
+geometry is not changed). Corpus: 3 of the 25 app screenshots carry such a word (the two Candiac captures and
+`Screenshot_20260525-004615`, whose `F` / `pp` are dropped and whose reading is byte-identical); golden: all 212 entries
+on `main` identical. Tests: `__tests__/costcoParserPenAndCouponShape.test.js` (RC-80 block), mutation-checked.
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797177931831_v7a1w` (Candiac #556, French app screenshots, 6 captures) | c1850 166.78 and c1851 159.79 for TOTAL PARTIEL 160,28; MAYO MAG 2,50- and BATISTE 4,00- lost | Reviewed by a person at 160.28 before the fix (stored right). Covered by this fix: both captures now read 160.28 with both coupons |
+
+**Open cases found on the same captures (documented, not fixed: each needs its own change and Maxim's go):**
+- `r_1797136355552_79hko` (Ajax #159, the app's large text): every figure is right (98.79 / 6.34 / 105.13), but each name
+  wraps over two rows around its item number. `SALMON 33.03` / `27852 FILET N` reads SALMON *without its item number
+  27852*, and `PODS` (TIDE's second half) joins the next line as `PODS BROCCOLI`. The geometry rows carry no row heights
+  once joined, so deciding which item a bare name half belongs to (the nearer number row) needs word geometry in the
+  Costco parser. A line without an item number keeps the screenshot from the full approval tier (`skus_present`).
+- `r_1797029727766_8egnk`: `8004041 KS B100 29.99 B` is named `Item #8004041`. The shared engine's `isSuspiciousName`
+  wants one word of three letters or more; `KS B100`, `KS B12`, `KS C500` have none. Item number and amount are right.
+  The function is shared by every store (and frozen for Costco), so a Costco rescue belongs in the Costco name post-step,
+  not in the shared check.
+- `r_1797180415700_f8fle` c1855: the same photo as c1854 at 2000 px reads 356.21 (15 lines) where the 1200 px copy reads
+  447.53 to the cent. Not yet traced. Production is right: the server re-parse takes the newest capture that proves
+  (c1857).
+
+## RC-81 · Two trips the same day were called copies: the copy rule measured a 1-item receipt against itself, and the desk doubted a printed date (fixed, Priceback #919, 2026-12-13)
+
+**Printed shape.** Two real register receipts of one shopper, warehouse 75, 2026-12-13: a 24-item trip (register 16:23,
+`Items Sold: 24`, SUBTOTAL 413.16, TAX 7.34, TOTAL 420.50) and, three minutes later, a 1-item trip (register 16:26,
+`Items Sold: 1`, PUMPKIN SEED 16.99 with a 4.00- coupon, TOTAL 12.99). The same PUMPKIN SEED at 12.99 is on both. Both
+parsed right: 18 of 19 checks each, every figure on the paper.
+
+**What goes wrong.** Not the parser: the copy rule. `backend/lib/duplicateReceipt.comparePapers` (2026-11-11) measures
+the lines two receipts share, in order, on the SHORTER receipt, because the shorter one may be a crop of the longer
+(the 2026-11-11 screenshot: 9 of 12 lines, no totals). For 1 or 2 lines it asks only that every line be shared and the
+date be the same. The 1-item receipt shares its 1 line with the 24-item one on the same day, so each named the other
+as a possible copy, `not_a_copy` failed both readings and the app approved neither. Nothing asked whether the shorter
+receipt could be a crop at all: this one prints its own count, subtotal and total. The desk then showed the "Purchase
+date check" (`receiptDateFit`, computed for every receipt with a possible copy and every Costco app screenshot), which
+questions a date the register printed, or one the shopper confirmed in the app before tracking.
+
+**Proof.** Both receipts' stored text, totals and lines (fixture
+`backend/tests/fixtures/receipt-copies/two-trips-warehouse-75.json`) run through `shared/receiptChecks`: `items_sold`,
+`reconciles` and `total_on_paper` pass on both. `comparePapers` gives `{ sharedLines: 1, ofLines: 1 }` on the shorter
+yardstick and `null` measured on the longer one (1 of 20 lines). On prod, the query below found this pair only.
+
+**Fix.** `duplicateReceipt.readsWhole`: a reading is whole when its paper proves it holds every line, with the one set
+of checks (`shared/receiptChecks`): the printed items-sold count equals its units (`items_sold`) or its lines make the
+printed SUBTOTAL (`subtotal_on_paper`; a Costco app screenshot prints no count); neither of those two fails; the ground
+rules pass; and the amounts are the printed SUBTOTAL's, or lines + tax close on the printed TOTAL. `comparePapers`:
+when BOTH readings are whole and the shorter has 1 or 2 lines (the rule with no order evidence, the date alone), the
+share is measured on the LONGER receipt. 3 lines or more shared in order stay a copy whatever the footer says: the order
+is the evidence, and the text comes from the phone, so a crop sent with a made-up count and total cannot clear itself
+(raised by the commit's security review). `copiesForReceipts` reads the papers (text, totals, every live line) only for
+the pairs its first pass found; a failed read keeps every pair.
+
+Every 1-item case (Maxim: *"but if the receipt has only 1 item? you have to evaluate not rules without potential
+bugs"*), each pinned in `backend/tests/receiptCopies.test.js`:
+
+| Case | Verdict |
+|---|---|
+| Two trips, both whole, one item in common (this case) | Two papers |
+| One 1-item paper uploaded twice | A copy |
+| A 1-line crop of a longer receipt (no totals, no count: never whole) | A copy, as before |
+| One read right, a second read of the SAME paper with a garbage line or two (not whole) | A copy. The first draft asked only the shorter receipt to be whole and missed this one (the drop charged twice); both must be |
+| A 1-item Costco app screenshot whose line makes the printed SUBTOTAL | Whole (no count needed) |
+| A stored TOTAL misread, but the count and the printed SUBTOTAL prove the line | Whole: the lines are proven |
+| A quantity or price misread (the count or the SUBTOTAL fails) | Not whole |
+| Two whole 1-item trips: the same item, the same price, the same day | A copy. Nothing on the lines tells them apart; a person sees the two register times and keeps both |
+| The same item on another day | Never a copy on 1 line, whole or not |
+
+Seven mutations of the rule (one whole enough, the relaxation on 3+ lines, count only, no contradiction guard, no ground
+rules, amounts unproven, lookup failure uncaught) each turn a test red.
+
+`receiptDateFit.dateInDoubt`: the date check is computed only when a copy of the paper carries ANOTHER date and this
+receipt's own date is not the one its paper prints (`date_on_paper` passes): the case it was built for (one screenshot
+uploaded twice with two dates, 2026-12-03). A screenshot alone, or copies on the same day, no longer show it.
+`receiptAutoApproval.RULES_VERSION` 2026-12-13b judges waiting receipts again, so the two receipts are re-judged after
+the deploy.
+
+**Find the pattern.**
+```sql
+WITH lc AS (SELECT r.id, r.user_sub, r.warehouse_id, r.purchase_date,
+                   (SELECT count(*) FROM priceback.receipt_items i
+                     WHERE i.receipt_id = r.id AND i.deleted_at IS NULL AND i.ignored = false) AS n
+              FROM priceback.receipts r WHERE r.deleted_at IS NULL)
+SELECT a.id AS short_id, a.n, b.id AS long_id, b.n FROM lc a JOIN lc b
+    ON a.user_sub = b.user_sub AND a.id <> b.id AND a.purchase_date = b.purchase_date
+   AND a.warehouse_id IS NOT DISTINCT FROM b.warehouse_id AND a.n BETWEEN 1 AND 2 AND b.n > a.n
+ WHERE NOT EXISTS (SELECT 1 FROM priceback.receipt_items x WHERE x.receipt_id = a.id AND x.deleted_at IS NULL
+                     AND x.ignored = false AND NOT EXISTS (SELECT 1 FROM priceback.receipt_items y
+                       WHERE y.receipt_id = b.id AND y.deleted_at IS NULL AND y.ignored = false
+                         AND y.product_id = x.product_id AND round(y.line_total * 100) = round(x.line_total * 100)));
+```
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797209170285_killv` (1 item, $12.99) / `r_1797207671866_e9hgy` (24 items, $420.50), warehouse 75, 2026-12-13 | Each badged a possible copy of the other; `not_a_copy` failed both; the desk doubted the printed date | None by hand. Covered by #919: no longer copies; the sweep re-judges both under 2026-12-13b |
