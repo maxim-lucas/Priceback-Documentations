@@ -15494,3 +15494,34 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   scripts/buildServerParser.js` rebuilds it) and pins the bundle's parse to the app's; any parser change ships with a
   rebuilt bundle, and the sweep reads every waiting receipt again once per new build. `RULES_VERSION` is bumped whenever
   an approval rule can approve more.
+
+## 414. Two trips the same day were called copies of each other: a 1-item receipt and a 24-item receipt shared one line (2026-12-13)
+
+- **Date:** 2026-12-13 · **PR:** Priceback #919 ("receipt-reading-confidence") · **Area:** backend
+- **Symptom:** the admin desk badged `r_1797209170285_killv` (1 item, $12.99, register 16:26) and
+  `r_1797207671866_e9hgy` (24 items, $420.50, register 16:23, the same shopper, warehouse 75, 2026-12-13) as possible
+  copies of each other. Both read right (18 of 19 checks), `not_a_copy` failed both, so neither was app-approved, and the
+  desk showed a "Purchase date check" doubting a date the register printed. Maxim: *"this should never have been flagged
+  as a potential copy also because both of them have high confidence"*; *"the message … doubting the date … having a high
+  confidence or after a user confirmation for a best window fit, this is meaningless"*.
+- **Root cause:** (1) `duplicateReceipt.comparePapers` measures the shared lines on the SHORTER receipt (it may be a crop,
+  the 2026-11-11 case), and for 1 or 2 lines it only asks for the same date: PUMPKIN SEED 12.99 on both = "1 of 1 line".
+  Nothing asked whether the shorter receipt could be a crop at all. (2) `server.js` computed the date fit for every
+  receipt with a possible copy (any date) and for every Costco app screenshot, whose date the shopper had already
+  confirmed in the app.
+- **Fix:** `duplicateReceipt.readsWhole`: the printed items-sold count or the printed SUBTOTAL proves the lines, neither
+  fails, the ground rules pass, and the amounts are the SUBTOTAL's or close on the printed TOTAL (`shared/receiptChecks`).
+  When BOTH readings are whole and the shorter has 1 or 2 lines, the share is measured on the LONGER one (1 of 20 lines:
+  two papers). Only both: one read right and a misread of the same paper is still a copy. 3+ lines in order stay a copy
+  whatever the footer says. Every 1-item case is in RC-81's table. `receiptDateFit.dateInDoubt`: the date check only
+  when a copy carries ANOTHER date and this receipt's paper does not print its own. `RULES_VERSION` 2026-12-13b
+  re-judges waiting receipts.
+- **Files:** `backend/lib/duplicateReceipt.js` (`readsWhole`, `comparePapers`, `copiesForReceipts`),
+  `backend/lib/receiptDateFit.js` (`dateInDoubt`), `backend/server.js` (GET `/api/admin/receipts/:id`),
+  `backend/lib/receiptAutoApproval.js` (`RULES_VERSION`).
+- **Detect next time:** pairs a short receipt shares with a longer one the same day:
+  the "1 or 2 lines, same date, same warehouse" query in RC-81 (`Technical/Receipt_Parser_Root_Causes.md`); on prod
+  2026-12-13 it found this pair only.
+- **Prevent:** `backend/tests/receiptCopies.test.js` (the two receipts as a fixture, every 1-item case, seven mutations
+  each caught) and `receiptCopiesDb.test.js` (the same pair on the database; the 1-item one with
+  its count lost is still a copy); `receiptDateFit.test.js` pins `dateInDoubt`.

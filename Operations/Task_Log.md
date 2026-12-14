@@ -16,6 +16,23 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-13 — Receipts: two trips the same day are not copies; the date check only when two dates disagree
+
+- **Asked (Maxim):** *"fix also in the parser this case … one receipt have 1 item vs 24 items, the only common things
+  between them is the warehouse, the date, and 1 item. this should never have been flagged as a potential copy also
+  because both of them have high confidence"*; *"the message on the receipts lately doubting the date … having a high
+  confidence or after a user confirmation for a best window fit, this is meaningless"*; *"but if the receipt has only 1
+  item ? you have to evaluate not rules without potential bugs"*; *"fix everything and run the pr including all these in
+  the github actions not localy … then merge"*. Context given: screenshots are usually partial (no total, item numbers,
+  subtotal).
+- **Decided:** a receipt is a copy on 1-2 shared lines only when one of the two readings is not proven whole; two whole
+  readings are measured on the longer one. 3+ lines in order stay a copy (security review). Two whole 1-item trips with
+  the same item the same day stay a copy for a person (nothing tells them apart). The date check is shown only when a copy
+  carries another date and the paper does not print this receipt's date.
+- **Shipped (Priceback #919, on the same branch):** `duplicateReceipt.readsWhole` / `comparePapers` / `copiesForReceipts`,
+  `receiptDateFit.dateInDoubt`, `RULES_VERSION` 2026-12-13b. RC-81, Bugs_Common_Fixes #414. CI: `test.yml` on the branch.
+- **Status:** see #919.
+
 ### 2026-12-13 — Receipts: a fix raises the confidence, the server re-reads with the newest parser, screenshots approved
 
 - **Asked (Maxim):** confidence stays low after a manual or automatic fix; a blurry but readable receipt parsed scrambled

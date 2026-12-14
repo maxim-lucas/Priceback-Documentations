@@ -3263,3 +3263,77 @@ on `main` identical. Tests: `__tests__/costcoParserPenAndCouponShape.test.js` (R
 - `r_1797180415700_f8fle` c1855: the same photo as c1854 at 2000 px reads 356.21 (15 lines) where the 1200 px copy reads
   447.53 to the cent. Not yet traced. Production is right: the server re-parse takes the newest capture that proves
   (c1857).
+
+## RC-81 · Two trips the same day were called copies: the copy rule measured a 1-item receipt against itself, and the desk doubted a printed date (fixed, Priceback #919, 2026-12-13)
+
+**Printed shape.** Two real register receipts of one shopper, warehouse 75, 2026-12-13: a 24-item trip (register 16:23,
+`Items Sold: 24`, SUBTOTAL 413.16, TAX 7.34, TOTAL 420.50) and, three minutes later, a 1-item trip (register 16:26,
+`Items Sold: 1`, PUMPKIN SEED 16.99 with a 4.00- coupon, TOTAL 12.99). The same PUMPKIN SEED at 12.99 is on both. Both
+parsed right: 18 of 19 checks each, every figure on the paper.
+
+**What goes wrong.** Not the parser: the copy rule. `backend/lib/duplicateReceipt.comparePapers` (2026-11-11) measures
+the lines two receipts share, in order, on the SHORTER receipt, because the shorter one may be a crop of the longer
+(the 2026-11-11 screenshot: 9 of 12 lines, no totals). For 1 or 2 lines it asks only that every line be shared and the
+date be the same. The 1-item receipt shares its 1 line with the 24-item one on the same day, so each named the other
+as a possible copy, `not_a_copy` failed both readings and the app approved neither. Nothing asked whether the shorter
+receipt could be a crop at all: this one prints its own count, subtotal and total. The desk then showed the "Purchase
+date check" (`receiptDateFit`, computed for every receipt with a possible copy and every Costco app screenshot), which
+questions a date the register printed, or one the shopper confirmed in the app before tracking.
+
+**Proof.** Both receipts' stored text, totals and lines (fixture
+`backend/tests/fixtures/receipt-copies/two-trips-warehouse-75.json`) run through `shared/receiptChecks`: `items_sold`,
+`reconciles` and `total_on_paper` pass on both. `comparePapers` gives `{ sharedLines: 1, ofLines: 1 }` on the shorter
+yardstick and `null` measured on the longer one (1 of 20 lines). On prod, the query below found this pair only.
+
+**Fix.** `duplicateReceipt.readsWhole`: a reading is whole when its paper proves it holds every line, with the one set
+of checks (`shared/receiptChecks`): the printed items-sold count equals its units (`items_sold`) or its lines make the
+printed SUBTOTAL (`subtotal_on_paper`; a Costco app screenshot prints no count); neither of those two fails; the ground
+rules pass; and the amounts are the printed SUBTOTAL's, or lines + tax close on the printed TOTAL. `comparePapers`:
+when BOTH readings are whole and the shorter has 1 or 2 lines (the rule with no order evidence, the date alone), the
+share is measured on the LONGER receipt. 3 lines or more shared in order stay a copy whatever the footer says: the order
+is the evidence, and the text comes from the phone, so a crop sent with a made-up count and total cannot clear itself
+(raised by the commit's security review). `copiesForReceipts` reads the papers (text, totals, every live line) only for
+the pairs its first pass found; a failed read keeps every pair.
+
+Every 1-item case (Maxim: *"but if the receipt has only 1 item? you have to evaluate not rules without potential
+bugs"*), each pinned in `backend/tests/receiptCopies.test.js`:
+
+| Case | Verdict |
+|---|---|
+| Two trips, both whole, one item in common (this case) | Two papers |
+| One 1-item paper uploaded twice | A copy |
+| A 1-line crop of a longer receipt (no totals, no count: never whole) | A copy, as before |
+| One read right, a second read of the SAME paper with a garbage line or two (not whole) | A copy. The first draft asked only the shorter receipt to be whole and missed this one (the drop charged twice); both must be |
+| A 1-item Costco app screenshot whose line makes the printed SUBTOTAL | Whole (no count needed) |
+| A stored TOTAL misread, but the count and the printed SUBTOTAL prove the line | Whole: the lines are proven |
+| A quantity or price misread (the count or the SUBTOTAL fails) | Not whole |
+| Two whole 1-item trips: the same item, the same price, the same day | A copy. Nothing on the lines tells them apart; a person sees the two register times and keeps both |
+| The same item on another day | Never a copy on 1 line, whole or not |
+
+Seven mutations of the rule (one whole enough, the relaxation on 3+ lines, count only, no contradiction guard, no ground
+rules, amounts unproven, lookup failure uncaught) each turn a test red.
+
+`receiptDateFit.dateInDoubt`: the date check is computed only when a copy of the paper carries ANOTHER date and this
+receipt's own date is not the one its paper prints (`date_on_paper` passes): the case it was built for (one screenshot
+uploaded twice with two dates, 2026-12-03). A screenshot alone, or copies on the same day, no longer show it.
+`receiptAutoApproval.RULES_VERSION` 2026-12-13b judges waiting receipts again, so the two receipts are re-judged after
+the deploy.
+
+**Find the pattern.**
+```sql
+WITH lc AS (SELECT r.id, r.user_sub, r.warehouse_id, r.purchase_date,
+                   (SELECT count(*) FROM priceback.receipt_items i
+                     WHERE i.receipt_id = r.id AND i.deleted_at IS NULL AND i.ignored = false) AS n
+              FROM priceback.receipts r WHERE r.deleted_at IS NULL)
+SELECT a.id AS short_id, a.n, b.id AS long_id, b.n FROM lc a JOIN lc b
+    ON a.user_sub = b.user_sub AND a.id <> b.id AND a.purchase_date = b.purchase_date
+   AND a.warehouse_id IS NOT DISTINCT FROM b.warehouse_id AND a.n BETWEEN 1 AND 2 AND b.n > a.n
+ WHERE NOT EXISTS (SELECT 1 FROM priceback.receipt_items x WHERE x.receipt_id = a.id AND x.deleted_at IS NULL
+                     AND x.ignored = false AND NOT EXISTS (SELECT 1 FROM priceback.receipt_items y
+                       WHERE y.receipt_id = b.id AND y.deleted_at IS NULL AND y.ignored = false
+                         AND y.product_id = x.product_id AND round(y.line_total * 100) = round(x.line_total * 100)));
+```
+
+| Receipt | Case | Repair |
+|---|---|---|
+| `r_1797209170285_killv` (1 item, $12.99) / `r_1797207671866_e9hgy` (24 items, $420.50), warehouse 75, 2026-12-13 | Each badged a possible copy of the other; `not_a_copy` failed both; the desk doubted the printed date | None by hand. Covered by #919: no longer copies; the sweep re-judges both under 2026-12-13b |
