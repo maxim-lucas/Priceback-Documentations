@@ -15465,3 +15465,131 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   has an alias test. After a change to a shared query, run the DB suites of its callers on dev
   (`--env-file=.env --env-file=test.env`, under the run lock), and read `skipped`: a green run that skipped them proves
   nothing.
+
+## 413. A parser fix never reached the receipts already scanned, and a fix on the desk did not raise the confidence (2026-12-13)
+
+- **Date:** 2026-12-13 · **PR:** Priceback "receipt-reading-confidence" · **Area:** both
+- **Symptom:** a readable Lévis receipt stored scrambled (21 lines, 528.86 for 495.35) stayed that way after the parser
+  was fixed; a receipt the admin fixed by hand or with *Fix automatically* still showed "not printed on the receipt" and
+  a low price-drop confidence; Costco app screenshots lost their TPD savings and were never app-approved.
+- **Root cause:** (1) the parser runs on the phone and an installed build keeps its parser forever (no OTA), so a fix
+  only reached the next build's NEW scans; (2) a line typed on the desk is not in the stored OCR text, and two copies of
+  the "is this line printed?" rule (the badge's and the drop verifier's) judged it against that text; (3) every coupon
+  rule assumed 39xxxx numbers, and Costco moved to 40xxxx (RC-79). RC-78 / RC-79 in
+  `Technical/Receipt_Parser_Root_Causes.md`.
+- **Fix:** the server re-reads a waiting receipt from its kept Vision response with the app's own parser, bundled
+  (`backend/lib/receiptServerParse.js`, `appReceiptParser.bundle.js`, `RECEIPT_SERVER_REPARSE`), and applies it only when
+  it proves on the paper; an admin's balanced save stamps `receipt_items.desk_confirmed_at` (0090) and the ONE line rule
+  (`receiptAutoFix.linesOnPaper`) counts a confirmed line as printed; one coupon-number shape
+  (`shared/ocrCleanup` `COUPON_NUMBER_SOURCE`).
+- **Files:** `backend/lib/receiptServerParse.js`, `scripts/buildServerParser.js`, `backend/lib/badScanRepair.js` (mode
+  `reparse`), `backend/lib/receiptAutoFix.js` (`linesOnPaper`, `readingConfidence`), `backend/services/savings/dropVerifier.js`,
+  `backend/lib/receiptAutoApproval.js` (`isApprovableScreenshot`, `RULES_VERSION`, the sweep),
+  `backend/lib/receiptApprovalLearning.js`, `src/services/costcoReceiptParser.js`, `shared/ocrCleanup.js`.
+- **Detect next time:** Railway log `[server-parse]` (applied / not_proven / has_history per receipt); a waiting receipt's
+  `auto_review.reparsedWith` names the parser build that read it again, `auto_review.rules` the approval rules that judged
+  it. `SELECT id, auto_review->>'reparsedWith', auto_review->>'rules' FROM priceback.receipts WHERE admin_reviewed_at IS
+  NULL AND auto_review->>'level' = 'low'`.
+- **Prevent:** `__tests__/serverParserBundle.test.js` fails when the bundle is older than the parser (`node
+  scripts/buildServerParser.js` rebuilds it) and pins the bundle's parse to the app's; any parser change ships with a
+  rebuilt bundle, and the sweep reads every waiting receipt again once per new build. `RULES_VERSION` is bumped whenever
+  an approval rule can approve more.
+
+## 414. Two trips the same day were called copies of each other: a 1-item receipt and a 24-item receipt shared one line (2026-12-13)
+
+- **Date:** 2026-12-13 · **PR:** Priceback #919 ("receipt-reading-confidence") · **Area:** backend
+- **Symptom:** the admin desk badged `r_1797209170285_killv` (1 item, $12.99, register 16:26) and
+  `r_1797207671866_e9hgy` (24 items, $420.50, register 16:23, the same shopper, warehouse 75, 2026-12-13) as possible
+  copies of each other. Both read right (18 of 19 checks), `not_a_copy` failed both, so neither was app-approved, and the
+  desk showed a "Purchase date check" doubting a date the register printed. Maxim: *"this should never have been flagged
+  as a potential copy also because both of them have high confidence"*; *"the message … doubting the date … having a high
+  confidence or after a user confirmation for a best window fit, this is meaningless"*.
+- **Root cause:** (1) `duplicateReceipt.comparePapers` measures the shared lines on the SHORTER receipt (it may be a crop,
+  the 2026-11-11 case), and for 1 or 2 lines it only asks for the same date: PUMPKIN SEED 12.99 on both = "1 of 1 line".
+  Nothing asked whether the shorter receipt could be a crop at all. (2) `server.js` computed the date fit for every
+  receipt with a possible copy (any date) and for every Costco app screenshot, whose date the shopper had already
+  confirmed in the app.
+- **Fix:** `duplicateReceipt.readsWhole`: the printed items-sold count or the printed SUBTOTAL proves the lines, neither
+  fails, the ground rules pass, and the amounts are the SUBTOTAL's or close on the printed TOTAL (`shared/receiptChecks`).
+  When BOTH readings are whole and the shorter has 1 or 2 lines, the share is measured on the LONGER one (1 of 20 lines:
+  two papers). Only both: one read right and a misread of the same paper is still a copy. 3+ lines in order stay a copy
+  whatever the footer says. Every 1-item case is in RC-81's table. `receiptDateFit.dateInDoubt`: the date check only
+  when a copy carries ANOTHER date and this receipt's paper does not print its own. `RULES_VERSION` 2026-12-13b
+  re-judges waiting receipts.
+- **Files:** `backend/lib/duplicateReceipt.js` (`readsWhole`, `comparePapers`, `copiesForReceipts`),
+  `backend/lib/receiptDateFit.js` (`dateInDoubt`), `backend/server.js` (GET `/api/admin/receipts/:id`),
+  `backend/lib/receiptAutoApproval.js` (`RULES_VERSION`).
+- **Detect next time:** pairs a short receipt shares with a longer one the same day:
+  the "1 or 2 lines, same date, same warehouse" query in RC-81 (`Technical/Receipt_Parser_Root_Causes.md`); on prod
+  2026-12-13 it found this pair only.
+- **Prevent:** `backend/tests/receiptCopies.test.js` (the two receipts as a fixture, every 1-item case, seven mutations
+  each caught) and `receiptCopiesDb.test.js` (the same pair on the database; the 1-item one with
+  its count lost is still a copy); `receiptDateFit.test.js` pins `dateInDoubt`.
+
+## 415. The first CI run in three weeks was red three ways: a Windows-built bundle read "stale", and two gates `main` had broken unseen (2026-12-13)
+
+- **Date:** 2026-12-13 · **PR:** Priceback #919 · **Area:** CI
+- **Symptom:** `test.yml` on the PR branch (run 49191352422): Mobile failed `serverParserBundle` ("is built from the
+  current sources", all 45 sources listed) and the coverage threshold of `costcoReceiptParser.js` (functions 99.51 % <
+  100 %); Security failed with "leaks found: 6" and no file named.
+- **Root cause:** (1) `scripts/buildServerParser.js` hashed each source's raw bytes. Git checks sources out with CRLF on
+  Windows (`core.autocrlf true`) and LF on Linux, so a bundle built on Windows never matches in CI: the byte-hash trap
+  again. (2) No CI run since 2026-11-22: RC-73 (39459707, 12-07) added `cancelVoidedUnits`' fallback without a test that
+  reaches it, and the ads / Meta / promo work (11-20 … 12-02) added an AdSense publisher ID and test placeholders that
+  gitleaks' `generic-api-key` flags. Both sat red on `main` with nobody looking.
+- **Fix:** `sha256()` folds CRLF to LF before hashing and `inputsOf()` reads a CRLF checkout of the bundle (rebuilt: code
+  byte-identical, header only); three tests reach the void fallback (no parser change); `.gitleaks.toml` allowlists
+  `^ca-pub-\d{16}$` and the counting-run placeholder shape by VALUE, bounded.
+- **Files:** `scripts/buildServerParser.js`, `backend/lib/appReceiptParser.bundle.js`, `__tests__/serverParserBundle.test.js`,
+  `__tests__/rc73PayStationReceipts.test.js`, `.gitleaks.toml`, `__tests__/gitleaksAllowlist.test.js`.
+- **Detect next time:** gitleaks prints no file without a report: run it locally with
+  `--report-format json --report-path <file> --redact` to see RuleID / File / Line. The coverage artifact's `lcov.info`
+  names an uncalled function (`FNDA:0,<name>` and its `FN:` line).
+- **Prevent:** any hash of a source file normalizes line endings (`serverParserBundle.test.js` pins it); the allowlist
+  test pins both directions, and random values planted in the flagged files still trip. A long gap without CI lets
+  gates rot: read a dispatch's every job, not only the one you changed.
+- **Second run (49196750184, 2026-12-13), the gates behind those:** Backend 7 failures and functions 90.12 % < 91 %;
+  Mobile every test passed (16792) but the job exited 1. Fixed in `ac8815ac`, each reproduced first; the DB ones ran
+  locally against dev on the branch AND on `main`'s code, which is how "already broken" was told from "this PR":
+  | Failure | Cause | Fix |
+  | --- | --- | --- |
+  | `receiptAutoApproval` RULES_VERSION | this PR bumped it to `2026-12-13b`; the test pins a plain day | `2026-12-13` (never deployed) |
+  | `migrationJournalLedger` | 0090 applied on prod, not listed | its prod ledger row, read back |
+  | backend functions 90.12 % | the generated parser bundle measured (~509 phone functions counted twice) | excluded like `shared/**`; 94.95 % without it, floors unchanged |
+  | `priceDropSingleSender` keyword scan | the bundle carries the phone's `priceCheckUrl` (a browser link) | exempt only while the bundle makes no network call, asserted |
+  | `dataCleanupRegistry` | `main`: ten tables of 0078–0086 never classified | `onboarding_pushes` cascade, nine kept with reasons |
+  | `costcoPriceUpload` | `main`: #913 P5, an unchanged price writes nothing | a second identical import writes 0 regulars |
+  | `dropSweepResilienceDb` B4 | `main`: #902, an undated saving is told only while confirmed in 14 days | B4 pins both sides (a running printed end stays sticky; undated stale is not told), mutation-checked |
+  | `subscriberAccessDb` | `main`: `logSubscriberAccess` is fire-and-forget; the test read once, lost the race from CI | bounded wait for the row; a 1.5 s slower write fails the old test, passes the new |
+  | Jest exit 1, all passing | `main`: `heroPager` / `homeHeroToClaim` left trees mounted; their timers fired after teardown | every tree unmounted; in band exit 0 |
+  | `homeHeroToClaim` late claim (local only) | `RECENT` was a UTC day: the shopper's today every evening west of UTC | local calendar; green at local, UTC, Vancouver, Auckland |
+- **Detect next time (2):** a Jest job that exits 1 with "N passed" is a test that left work running: grep its log for
+  `torn down. From <file>` and run that file IN BAND (`--runInBand`), reading the exit code. A DB test that fails on
+  the branch: run the same file on `main` in a temporary worktree against dev before blaming the change. A test that
+  reads a row a route writes without awaiting must wait for it, bounded.
+- **The rule this case adds:** when a PR changes a rule, it runs (or updates) the DB tests that pin the old one. #902,
+  #913 and RC-73 each changed a rule while CI was off, and the tests that still pinned the old behaviour sat red on
+  `main` until the next dispatch found them all at once.
+- **Third run (49205034086):** Mobile and Security green, coverage passing; the backend ran on a slow link (81
+  `connect stalled` lines, 75 min instead of 33, no other run on the dev database). `adminPriceLookupDb` lost its first
+  connection after the client's two retries; `warehousePricesRoute` slept a fixed 80 ms for a background rebuild that
+  took longer. A test that waits for background work waits for the RESULT, bounded on the real clock (that test froze
+  `Date.now`), never a fixed sleep: with the simulated build at 300 ms the old test failed with CI's exact message.
+- **Fourth run (49214003046, `e07bf0ae`):** Mobile, Security and coverage green; Backend 2 failures, 5 cancelled
+  (6083 of 6093 passed). The CI run caused neither: **another Claude session on the same PC ran price-drop DB tests
+  against the same dev database at the same minutes.** Its local
+  `priceDropMorningHoldDb` (5 runs, 05:10:03–05:10:55 UTC) drains the GLOBAL queue, and took CI's approved rows:
+  `priceDropQueueDb` "drops leave oldest-first" got 0 of 2 at 05:10:47, "the shallower row is closed…" 0 of 1 at
+  05:11:16. Its 7 DB files run in parallel at 05:33 and 05:35 filled the session pooler (15 clients): `sybilVerificationDb`
+  hit `EMAXCONNSESSION`, and five subtests were cancelled. Both files pass alone locally, and again with 150 ms added to
+  every query. #919 had already been merged by hand at 04:44 (tree identical to `e07bf0ae`); the green gate was then run
+  on `main` (49222927793, with #920–#922).
+- **Detect next time (3):** before reading a DB failure as a bug, ask Supabase who else was connected:
+  `query_logs` on the dev project, `source = 'supavisor_logs'`, `event_message = 'ClientHandler: Connection
+  authenticated'`, grouped by 5 minutes and `log_attributes['peer_ip']` (the runner is an Azure IP; `curl
+  api.ipify.org` names this PC). `app_config.updated_at` on a switch the test writes, at a time CI did not write it,
+  shows the same. The other session is found in its transcript (`~/.claude*/projects/<repo>/*.jsonl`, tool calls by
+  timestamp).
+- **Prevent (3):** while `test.yml` runs, no session runs DB tests against dev, and no session dispatches another run
+  (a newer run evicts the queued one). A session that dispatches it tells the others (`ListAgents` → `SendMessage`).
+  A global drain in a test can never be isolated by its own data: only one user of the dev database at a time can.

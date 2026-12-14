@@ -35,6 +35,46 @@
 - **Open:** Quebec warehouse hours; the startup preload of Deals and Warehouse prices (asked the same day).
 - **Status:** done, merged and deployed (backend `5ce2f1b1`, admin web deployed).
 
+### 2026-12-13 — Receipts: two trips the same day are not copies; the date check only when two dates disagree
+
+- **Asked (Maxim):** *"fix also in the parser this case … one receipt have 1 item vs 24 items, the only common things
+  between them is the warehouse, the date, and 1 item. this should never have been flagged as a potential copy also
+  because both of them have high confidence"*; *"the message on the receipts lately doubting the date … having a high
+  confidence or after a user confirmation for a best window fit, this is meaningless"*; *"but if the receipt has only 1
+  item ? you have to evaluate not rules without potential bugs"*; *"fix everything and run the pr including all these in
+  the github actions not localy … then merge"*. Context given: screenshots are usually partial (no total, item numbers,
+  subtotal).
+- **Decided:** a receipt is a copy on 1-2 shared lines only when one of the two readings is not proven whole; two whole
+  readings are measured on the longer one. 3+ lines in order stay a copy (security review). Two whole 1-item trips with
+  the same item the same day stay a copy for a person (nothing tells them apart). The date check is shown only when a copy
+  carries another date and the paper does not print this receipt's date.
+- **Shipped (Priceback #919, on the same branch):** `duplicateReceipt.readsWhole` / `comparePapers` / `copiesForReceipts`,
+  `receiptDateFit.dateInDoubt`, `RULES_VERSION` 2026-12-13b. RC-81, Bugs_Common_Fixes #414. CI: `test.yml` on the branch.
+- **Status:** see #919.
+
+### 2026-12-13 — Receipts: a fix raises the confidence, the server re-reads with the newest parser, screenshots approved
+
+- **Asked (Maxim):** confidence stays low after a manual or automatic fix; a blurry but readable receipt parsed scrambled
+  (missing items, bigger total, missing quantities); find the root causes of the last days' receipt problems, make the
+  parser more stable and autonomous, approve more receipts when nothing is really wrong; *"after the fix i want the new
+  version to reparse the actual receipt in the review"*; *"the app should fix the receipt after the deploy … not you"*;
+  Costco app screenshots and PDFs approved at high confidence (2xpnc); *"make sure there is no regression to all the
+  existing code for the parsers"*.
+- **Decided (Maxim, asked):** approvals: no date stamp, total printed elsewhere and database fills, all three, "but it
+  should be logic" (a fill that is not sure still asks for a review); a desk save confirms its lines only when it is
+  balanced; the Lévis receipt is fixed by the deployed app, not by hand.
+- **Root causes:** RC-78 (pen dash before an amount, a multi-buy "@" read as "2", installed builds keep their parser, a
+  desk fix not counted, two copies of the line rule), RC-79 (Costco coupon numbers 39xxxx → 40xxxx) and RC-80 (the
+  app's page behind a screenshot's receipt read into its rows, both named coupons lost on Candiac v7a1w), in
+  `Technical/Receipt_Parser_Root_Causes.md`, with three open cases found on the same captures (79hko wrapped names,
+  8egnk "KS B100", f8fle c1855 at 2000 px).
+- **Shipped (Priceback PR "receipt-reading-confidence"):** the parser fixes (golden: all 212 entries on `main`
+  identical; the 18 new production captures pinned with ground truth read off their photos); `backend/lib/receiptServerParse.js` + the bundled app parser (`RECEIPT_SERVER_REPARSE`, on);
+  `badScanRepair` mode `reparse`; migration 0090 `receipt_items.desk_confirmed_at` (applied to dev and prod with its
+  ledger row); `linesOnPaper`, the one line rule (the drop verifier's copy folded in); the screenshot approval rule; the
+  learned tier's rules; versioned judgements (`auto_review.rules`).
+- **Status:** done once deployed and verified on f8fle and 2xpnc (runbook log).
+
 ### 2026-12-12 — Savings harvest: a saving back in stock no longer wakes a full run
 
 - **Asked (Maxim):** *"brainstorm and use the best strategy"* (what should wake a full savings run).
