@@ -15570,3 +15570,8 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **The rule this case adds:** when a PR changes a rule, it runs (or updates) the DB tests that pin the old one. #902,
   #913 and RC-73 each changed a rule while CI was off, and the tests that still pinned the old behaviour sat red on
   `main` until the next dispatch found them all at once.
+- **Third run (49205034086):** Mobile and Security green, coverage passing; the backend ran on a slow link (81
+  `connect stalled` lines, 75 min instead of 33, no other run on the dev database). `adminPriceLookupDb` lost its first
+  connection after the client's two retries; `warehousePricesRoute` slept a fixed 80 ms for a background rebuild that
+  took longer. A test that waits for background work waits for the RESULT, bounded on the real clock (that test froze
+  `Date.now`), never a fixed sleep: with the simulated build at 300 ms the old test failed with CI's exact message.
