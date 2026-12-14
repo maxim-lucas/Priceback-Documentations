@@ -15548,3 +15548,25 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Prevent:** any hash of a source file normalizes line endings (`serverParserBundle.test.js` pins it); the allowlist
   test pins both directions, and random values planted in the flagged files still trip. A long gap without CI lets
   gates rot: read a dispatch's every job, not only the one you changed.
+- **Second run (49196750184, 2026-12-13), the gates behind those:** Backend 7 failures and functions 90.12 % < 91 %;
+  Mobile every test passed (16792) but the job exited 1. Fixed in `ac8815ac`, each reproduced first; the DB ones ran
+  locally against dev on the branch AND on `main`'s code, which is how "already broken" was told from "this PR":
+  | Failure | Cause | Fix |
+  | --- | --- | --- |
+  | `receiptAutoApproval` RULES_VERSION | this PR bumped it to `2026-12-13b`; the test pins a plain day | `2026-12-13` (never deployed) |
+  | `migrationJournalLedger` | 0090 applied on prod, not listed | its prod ledger row, read back |
+  | backend functions 90.12 % | the generated parser bundle measured (~509 phone functions counted twice) | excluded like `shared/**`; 94.95 % without it, floors unchanged |
+  | `priceDropSingleSender` keyword scan | the bundle carries the phone's `priceCheckUrl` (a browser link) | exempt only while the bundle makes no network call, asserted |
+  | `dataCleanupRegistry` | `main`: ten tables of 0078–0086 never classified | `onboarding_pushes` cascade, nine kept with reasons |
+  | `costcoPriceUpload` | `main`: #913 P5, an unchanged price writes nothing | a second identical import writes 0 regulars |
+  | `dropSweepResilienceDb` B4 | `main`: #902, an undated saving is told only while confirmed in 14 days | B4 pins both sides (a running printed end stays sticky; undated stale is not told), mutation-checked |
+  | `subscriberAccessDb` | `main`: `logSubscriberAccess` is fire-and-forget; the test read once, lost the race from CI | bounded wait for the row; a 1.5 s slower write fails the old test, passes the new |
+  | Jest exit 1, all passing | `main`: `heroPager` / `homeHeroToClaim` left trees mounted; their timers fired after teardown | every tree unmounted; in band exit 0 |
+  | `homeHeroToClaim` late claim (local only) | `RECENT` was a UTC day: the shopper's today every evening west of UTC | local calendar; green at local, UTC, Vancouver, Auckland |
+- **Detect next time (2):** a Jest job that exits 1 with "N passed" is a test that left work running: grep its log for
+  `torn down. From <file>` and run that file IN BAND (`--runInBand`), reading the exit code. A DB test that fails on
+  the branch: run the same file on `main` in a temporary worktree against dev before blaming the change. A test that
+  reads a row a route writes without awaiting must wait for it, bounded.
+- **The rule this case adds:** when a PR changes a rule, it runs (or updates) the DB tests that pin the old one. #902,
+  #913 and RC-73 each changed a rule while CI was off, and the tests that still pinned the old behaviour sat red on
+  `main` until the next dispatch found them all at once.
