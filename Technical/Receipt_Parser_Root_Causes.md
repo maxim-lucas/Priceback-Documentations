@@ -3338,7 +3338,7 @@ SELECT a.id AS short_id, a.n, b.id AS long_id, b.n FROM lc a JOIN lc b
 |---|---|---|
 | `r_1797209170285_killv` (1 item, $12.99) / `r_1797207671866_e9hgy` (24 items, $420.50), warehouse 75, 2026-12-13 | Each badged a possible copy of the other; `not_a_copy` failed both; the desk doubted the printed date | None by hand. Covered by #919: no longer copies; the sweep re-judges both under 2026-12-13b |
 
-## RC-82 · Sherbrooke #1367: the TOTAL's amount was dropped with the Executive reward's tender row, every reading was judged against $158, and the worst one won (fixed, Priceback PR "receipt-total-under-reward", 2026-12-14)
+## RC-82 · Sherbrooke #1367: the TOTAL's amount was dropped with the Executive reward's tender row, every reading was judged against $158, and the worst one won (fixed, Priceback #924, 2026-12-14)
 
 **Printed shape.** Costco Sherbrooke #1367, 2026-12-10, one long French paper photographed whole (1200 × 5853, iOS
 app 4.2.0 build 78): 44 lines, `SOUS-TOTAL 614.92`, `TAXE 47.69`, `**** TOTAL 662.61`, paid `Remise Exécutif 158,07`
@@ -3423,4 +3423,4 @@ On 2026-12-14, three live receipts carried a reward tender; vj7mi was the only o
 
 | Receipt | Case | Repair |
 |---|---|---|
-| `r_1797198709294_vj7mi` (Sherbrooke #1367, 2026-12-10, $662.61) | Stored 34 lines, $483.48; truncated item numbers 241 / 36241 / 006 / 345530 / 49; CLAMATO's 2,50 TPD lost (its coupon 0000405978 is a 40xxxx number: RC-79, fixed by #919); 4 more amounts lost to the damage above | None by hand. Covered by this PR: the server re-parse applies capture 1886 (41 lines, 614.92 + 47.69 = 662.61) after the deploy, and the catalogue check completes the cut numbers |
+| `r_1797198709294_vj7mi` (Sherbrooke #1367, 2026-12-10, $662.61) | Stored 34 lines, $483.48; truncated item numbers 241 / 36241 / 006 / 345530 / 49; CLAMATO's 2,50 TPD lost (its coupon 0000405978 is a 40xxxx number: RC-79, fixed by #919); 4 more amounts lost to the damage above | None by hand. Covered by #924: the server re-parse applies capture 1886 (41 lines, 614.92 + 47.69 = 662.61) after the deploy, and the catalogue check completes the cut numbers |

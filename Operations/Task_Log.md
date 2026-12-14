@@ -32,7 +32,7 @@
   after the deploy. Golden: 6 of 232 moved, each closer to its paper.
 - **Open:** `53 PANTALON` / `57 VOL-AU-VENT` (no product matches); the high-res capture c1885 (608.44); tv798 c266 and
   f8fle c1855 still short of their papers.
-- **Status:** done (Priceback PR "receipt-total-under-reward").
+- **Status:** done (Priceback #924).
 
 ### 2026-12-14 — Duracell drop on the saving's last day: desk tools, last day free, sending hours, auto-approval levels
 
