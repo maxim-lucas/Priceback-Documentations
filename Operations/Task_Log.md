@@ -16,6 +16,25 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-14 — Duracell drop on the saving's last day: desk tools, last day free, sending hours, auto-approval levels
+
+- **Asked (Maxim):** a Duracell drop was approved on the saving's last day with +60 extra credit, after the warehouse
+  had closed. *"i want you to rollback the credit … without having it in the ledger, and i dont want the price drop to
+  reach the user anymore, it should be notified as a missed drop … without mentioning the product"* (as a **tool in the
+  admin web**); *"we should not charge the client for it [on the last day] because 90% or more wont get it"*; drops sent
+  *"during the working hours of the warehouse"*; auto-approval by confidence level for *"the 2 lower levels too"*
+  (the queue's bands); and *"the auto approval for any confidence level should never send a price drop if the receipt
+  requires a review and not flagged reviewed or approved"*. Answers: last day = the saving's **and** the window's.
+- **Done:** Priceback #920 (+ admin #33, #34): **Erase grant** (newest ledger row, admin grant only, copy kept in
+  `credit_ledger_reversals`, migration 0091 on dev + prod) and **Withdraw** on approved/sent drops (refund, off the line,
+  told as a missed drop, count and total only). Priceback #921 + `5ce2f1b1` (+ admin #35): `lib/lastDayDrop` (never
+  charged, approved whatever the balance; the window's last day only on a receipt an admin reviewed or the app approved,
+  from a security review), `DROP_PUSH_HOURS` (warehouse opening to closing, default Mon-Fri 09:00-20:30, Sat-Sun
+  09:00-19:00, per-province override; Quebec's hours not confirmed), switches `SAVING_DROP_AUTO_APPROVE_90` / `_80`
+  (off), and the automation never approves a drop on a receipt neither reviewed nor app-approved.
+- **Open:** Quebec warehouse hours; the startup preload of Deals and Warehouse prices (asked the same day).
+- **Status:** done, merged and deployed (backend `5ce2f1b1`, admin web deployed).
+
 ### 2026-12-12 — Savings harvest: a saving back in stock no longer wakes a full run
 
 - **Asked (Maxim):** *"brainstorm and use the best strategy"* (what should wake a full savings run).
