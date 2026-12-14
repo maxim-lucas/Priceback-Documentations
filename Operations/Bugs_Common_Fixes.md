@@ -15525,3 +15525,26 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Prevent:** `backend/tests/receiptCopies.test.js` (the two receipts as a fixture, every 1-item case, seven mutations
   each caught) and `receiptCopiesDb.test.js` (the same pair on the database; the 1-item one with
   its count lost is still a copy); `receiptDateFit.test.js` pins `dateInDoubt`.
+
+## 415. The first CI run in three weeks was red three ways: a Windows-built bundle read "stale", and two gates `main` had broken unseen (2026-12-13)
+
+- **Date:** 2026-12-13 · **PR:** Priceback #919 · **Area:** CI
+- **Symptom:** `test.yml` on the PR branch (run 49191352422): Mobile failed `serverParserBundle` ("is built from the
+  current sources", all 45 sources listed) and the coverage threshold of `costcoReceiptParser.js` (functions 99.51 % <
+  100 %); Security failed with "leaks found: 6" and no file named.
+- **Root cause:** (1) `scripts/buildServerParser.js` hashed each source's raw bytes. Git checks sources out with CRLF on
+  Windows (`core.autocrlf true`) and LF on Linux, so a bundle built on Windows never matches in CI: the byte-hash trap
+  again. (2) No CI run since 2026-11-22: RC-73 (39459707, 12-07) added `cancelVoidedUnits`' fallback without a test that
+  reaches it, and the ads / Meta / promo work (11-20 … 12-02) added an AdSense publisher ID and test placeholders that
+  gitleaks' `generic-api-key` flags. Both sat red on `main` with nobody looking.
+- **Fix:** `sha256()` folds CRLF to LF before hashing and `inputsOf()` reads a CRLF checkout of the bundle (rebuilt: code
+  byte-identical, header only); three tests reach the void fallback (no parser change); `.gitleaks.toml` allowlists
+  `^ca-pub-\d{16}$` and the counting-run placeholder shape by VALUE, bounded.
+- **Files:** `scripts/buildServerParser.js`, `backend/lib/appReceiptParser.bundle.js`, `__tests__/serverParserBundle.test.js`,
+  `__tests__/rc73PayStationReceipts.test.js`, `.gitleaks.toml`, `__tests__/gitleaksAllowlist.test.js`.
+- **Detect next time:** gitleaks prints no file without a report: run it locally with
+  `--report-format json --report-path <file> --redact` to see RuleID / File / Line. The coverage artifact's `lcov.info`
+  names an uncalled function (`FNDA:0,<name>` and its `FN:` line).
+- **Prevent:** any hash of a source file normalizes line endings (`serverParserBundle.test.js` pins it); the allowlist
+  test pins both directions, and random values planted in the flagged files still trip. A long gap without CI lets
+  gates rot: read a dispatch's every job, not only the one you changed.
