@@ -3424,3 +3424,66 @@ On 2026-12-14, three live receipts carried a reward tender; vj7mi was the only o
 | Receipt | Case | Repair |
 |---|---|---|
 | `r_1797198709294_vj7mi` (Sherbrooke #1367, 2026-12-10, $662.61) | Stored 34 lines, $483.48; truncated item numbers 241 / 36241 / 006 / 345530 / 49; CLAMATO's 2,50 TPD lost (its coupon 0000405978 is a 40xxxx number: RC-79, fixed by #919); 4 more amounts lost to the damage above | None by hand. Covered by #924: the server re-parse applies capture 1886 (41 lines, 614.92 + 47.69 = 662.61) after the deploy, and the catalogue check completes the cut numbers |
+
+## RC-83 · "RONA" inside "CORONA CERO" and "PRONAMEL": Costco screenshots filed as Rona and refused (fixed, Priceback #926, 2026-12-15)
+
+**Printed shape.** A Costco app receipt screenshot whose top lost the word COSTCO (only "LEVIS #1186", the items).
+Lines such as `3663109 CORONA CERO` (a beer) or `5592654 PRONAMEL` (a toothpaste).
+
+**What goes wrong.** `detectStore` strategy 5, `getStoreByKeyword` (`src/constants/stores.js`), tested
+`text.toUpperCase().includes(keyword)`. "RONA" is a substring of both words: the receipt was Rona, a store not supported
+yet, and the app refused it.
+
+**Proof.** Prod captures 1409/1410/1415/1416 (one shopper) and 1823/1824/1963/1964 (another), 2026-11-26 … 12-14: all
+Costco app screenshots, all "rona" with the old bundle, all Costco (claimed by `isCostcoAppScreenshot`) with the fix.
+
+**Fix.** A keyword matches as a whole word only (no letter or digit on either side). `storeKeywordWholeWord.test.js`.
+
+## RC-84 · The Costco app's French online-order screen was not an online order (fixed, Priceback #926, 2026-12-15)
+
+**Printed shape.** The app in French: `Remis le 01/12/2026`, `Commande passée, novembre 28`, `Expédié, novembre 29`,
+`Livré, décembre 01`, `Article 3064552`, `999,99 $`, `Quantité 1`.
+
+**What goes wrong.** `ONLINE_ORDER_MARKER` (`shared/costcoAppScreenshot.js`) knew the English shipping lines only, and
+`\b` cannot close a word that ends in "é". The reader's amount pattern knew `$999.99` only. No store → "store not
+supported" (capture 1976, Maxim's own Roborock order, 2026-12-14).
+
+**Fix.** `ONLINE_ORDER_MARKER_FR`; amounts `999,99 $` and `1 299,99 $` (`costcoAppOnlineOrder.js`); "Tracking #…" and the
+French status lines end a name. Fixture `receipts-costco-app-online/french-order-roborock.txt` (tracking and postal code
+replaced). Also fixed the English captures 1748/1749, whose name carried "Tracking #…".
+
+## RC-85 · A Costco receipt without "COSTCO" whose header names the warehouse was no store (fixed, Priceback #926, 2026-12-15)
+
+**Printed shape.** The photo starts under the logo: `WHOLESALE` / `Quebec #503`, `Cosrto STC WHOLESALE` / `Terrebonne #525`,
+`GATINEAU #542`, then Costco items and coupon rows (`0000394413/1717599`).
+
+**What goes wrong.** `claimsCostcoWithoutWord` (RC-7x, gwltb) needed the register stamp's warehouse; these photos cut the
+footer. The receipt was no store → refused. Four shoppers' scans were never saved.
+
+**Fix.** `headerKnownCostcoWarehouse`: a header `<city> #<n>` whose number is a known warehouse AND whose printed name
+contains that warehouse's city. Identity (stamp OR header) and a Costco-only line are both still required; the coupon row
+joins the Costco-only lines. Corpus: 15 nameless Costco captures now Costco; c42/c43 (Boisbriand #546) re-pinned (their
+photo stops before the totals: tax unread, quality `totals_unread`, correct).
+
+## RC-86 · costco.ca "Order Details" invoice PDF: 0 lines, the Discount lost (fixed, Priceback #926, 2026-12-15)
+
+**Printed shape.** The costco.ca order page saved as PDF: `Item Quantity Status Total Price`, `<name> 1 Delivered $ 999.99`,
+`Item # 3064552 ( H )`, `Discount $ 300.00`, the four tax rows, `Order Total $ 790.99`.
+
+**What goes wrong.** The generic online pass read no line (the name, the item number and the price are three rows) and
+took $1,090.99 as the total. `r_1797370197972_xq69r` was stored with 1 line at $699.99, no item number, no original price
+(the AI reader's figures). The only costco.ca invoice among 172 prod PDFs; the other 121 Costco PDFs are warehouse
+receipts and are untouched.
+
+**Fix** (Costco parser, Maxim's go): `src/services/costcoCaOrderInvoice.js`, called from `costcoReceiptParser` step 3 for
+a PDF only (needs PDF words, the exact `Order Details` row, the table header and an `Order Total` row). Item number,
+paid = total − Discount (originalPrice = total), tax code, tax = GST+HST+PST+QST, Order Total (G4 fallback), order date;
+Cancelled/Returned lines skipped. Now: 1 line `3064552` $699.99 (was $999.99), tax 91, total 790.99, reconciles.
+Open: the order number reads null (minor).
+
+| Receipt | Store | RC | Status |
+| --- | --- | --- | --- |
+| `r_1797370197972_xq69r` | costco.ca | RC-86 | covered by #926 (stored reading to re-parse) |
+| capture 1976 (not saved) | Costco app FR | RC-84 | covered by #926 |
+| captures 1409/1410/1415/1416, 1823/1824/1963/1964 | Costco app | RC-83 | covered by #926 |
+
