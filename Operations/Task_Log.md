@@ -16,6 +16,17 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-15 — Receipts: good scans refused, Rona misfiles, invoice PDF, admin viewer blanks
+
+- **Asked (Maxim):** the costco.ca PDF misread, his French app screenshot refused (*"if the screenshot is good and clear
+  we can save it not refuse it"*), shoppers discouraged by refusals (import them, no notice), Costco read as Rona, admin
+  scans never refused (*reason + fix + save*), every refusal on the desk's Rejected list, OCR quota (keep as is, hard cap
+  5K), and *"few receipts are not showing on the admin viewer (app and web) … pdf or img"*.
+- **Done:** RC-83 … RC-86 parser fixes and the viewer (Priceback #926, Priceback-Admin #36). Bugs #416.
+- **Next:** every refusal reported and listed on the desk's Rejected list; import the 36 (+4 nameless) shoppers'
+  Costco receipts with no notice; admin scan never refused (reason, fix store/date/warehouse, Save anyway; app build).
+- **Status:** in progress.
+
 ### 2026-12-14 — Catalogue: junk products cleaned up automatically; products no catalogue lists looked up by name
 
 - **Asked (Maxim):** *"junk products not on any receipt should always be cleaned up automaticaly, even if a receipt

@@ -15593,3 +15593,23 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Prevent (3):** while `test.yml` runs, no session runs DB tests against dev, and no session dispatches another run
   (a newer run evicts the queued one). A session that dispatches it tells the others (`ListAgents` → `SendMessage`).
   A global drain in a test can never be isolated by its own data: only one user of the dev database at a time can.
+
+## 416. Good Costco scans refused, some filed as Rona, and blank receipts on the admin viewer (2026-12-15)
+
+- **Date:** 2026-12-15 · **PR:** Priceback #926, Priceback-Admin #36 · **Area:** receipt scan, admin desk
+- **Symptom:** Maxim's French Costco app screenshot refused as "store not supported"; his costco.ca invoice PDF read
+  0 lines / $1,090.99; Costco screenshots filed as Rona; 60 shoppers in 90 days never saved a receipt, 36 of whom had
+  a readable Costco receipt. On the desk, PDFs and some receipts showed blank.
+- **Root cause:** RC-83 … RC-86 (substring keyword, French screen unknown, header warehouse unused, no costco.ca invoice
+  reader). Viewer: the web desk CSP `frame-src` allowed Google only, so every R2 PDF iframe was blocked; a PDF receipt's
+  capture is a PDF and was drawn as a picture; 21 receipts have no stored file (3 with a capture), 1 is HEIC.
+- **Fix:** the four parser fixes; route `GET /api/admin/receipts/:id` adds `ocrCaptures[].contentType` and falls back to
+  the capture image (`imageFromCapture`); web desk CSP allows `https://*.r2.cloudflarestorage.com`, PDF captures framed,
+  no-file receipts open on their capture, HEIC says so with a download link.
+- **Detect next time:** replay every unlinked receipt capture with the server bundle (no store / refused vs a Costco
+  reading). For a blank viewer, `curl -sI https://admin.priceback.ca | grep -i content-security` and the stored key's
+  extension.
+- **Prevent:** keywords are whole words (`storeKeywordWholeWord.test.js`); `receiptFileKind.test.ts`; the route test in
+  `adminReceiptsReviewDb.test.js`. Still open: refusals other than poor quality and unsupported store are not reported to
+  the server, so the desk's Rejected list cannot show them (next PR).
+
