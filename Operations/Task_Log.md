@@ -16,6 +16,25 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-14 — Catalogue: junk products cleaned up automatically; products no catalogue lists looked up by name
+
+- **Asked (Maxim):** *"junk products not on any receipt should always be cleaned up automaticaly, even if a receipt
+  reparse it needs to clean its own mess anyway"* and *"any products not found in the database should be looked at as
+  a price lookup in another langage or so and if there is no trace do the search online or document it somewhere and
+  the catalogue harvest should fix these missing products"*.
+- **Done:** one rule, `backend/repos/junkProductsRepo.js` (`junkWhere`): a product is junk when nothing refers to it
+  (every foreign key to products, pinned to the database's own list by a test, plus price-checker scans and phone
+  watches) and it has no barcode and no locked name. Three callers: a receipt repair / re-parse prunes what its old
+  lines left (any number, not just synthetic `ln:` ones); the weekly catalogue fix pass sweeps the rest (24 h minimum
+  age, refuses above 500); the admin cleanup scan's "Products carrying nothing" uses the same rule. Every pruned row is
+  copied whole to `product_prunes` (migration 0092, applied to prod 2026-12-15 with ledger row `6fd36cef4aca`). The fix
+  pass also lists bought products no catalogue lists (`details.fix.missing`), each looked up by name in EN + FR;
+  a name match is listed, never merged (rule 4: the item number alone decides the product).
+- **Measured (prod, 2026-12-15):** 0 products junk under the new rule; the OLD cleanup rule matched 20,957 real
+  catalogue products (no price point or receipt line yet). The watch check was 17 s per scan as a per-product JSON
+  test; it is one hashed set now (0.3 s on dev).
+- **Status:** done — app PR #925.
+
 ### 2026-12-14 — Receipts: the Sherbrooke receipt in review (RC-82), the total under the Executive reward
 
 - **Asked (Maxim):** *"can you try to find the root cause for the misparsed receipt in the queue ?"*, then *"ok do the
