@@ -42,8 +42,8 @@
 - **Follow-up (2026-12-16 day), plan items that need no decision:** #939 (Security R3-9), #940 (E4: "Lowest price in
   n days" on the price history page), #941 (2.4: "No paper receipt?" card on the Scan screen, the Costco app's
   digital receipt as a screenshot), #942 E5 (the store's review prompt after a claim of $1+ from the second claimed
-  receipt, once a year, native `expo-store-review`: next store build) and #943 §9 M1 (each paywall door names itself,
-  `Paywall.<door>`). All four are
+  receipt, once a year, native `expo-store-review`: next store build) #943 §9 M1 (each paywall door names itself,
+  `Paywall.<door>`) and #944 doc 17 B (a "Share PriceBack" card after a claim, stacked on #942). All four are
   merged in the night window, one at a time (each merge redeploys the API).
   Measured: paywall baseline 0 purchases from 25 shoppers in 60 minutes; empty searches that match no product ~21 %.
 
