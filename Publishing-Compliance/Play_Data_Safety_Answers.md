@@ -2,6 +2,11 @@
 
 Last updated: 2026-07-24 · App version 2.8.1 · Package `com.priceback`
 
+> ⚠️ **Stale rows found 2026-12-16** (plan 19 §12 D12, `Marketing-Plan/19-ads-engagement-conversion-plan-2026-12-16.md`):
+> **Photos** (receipt photos are now retained 90 days by age, also after account deletion: not "processed then
+> discarded") and **App activity** (searches are stored with their words since 2026-12-03: add **In-app search
+> history**, collected, not shared, Analytics). Fix the live form with D12, then this sheet.
+
 This is a fill-in-the-blanks sheet for the two Play Console screens that most
 often draw review remarks: **App content → Data safety** and **App content →
 Content rating (IARC)**. Answers are derived from the real data model

@@ -335,6 +335,7 @@ linked to identity, **not** used for tracking:
 | User Content | Photos or Videos, Emails or Text Messages, Other User Content | App Functionality |
 | Location | Coarse Location | App Functionality |
 | Usage Data | Product Interaction | App Functionality, Analytics |
+| Search History | Search History (⚠️ missing until 2026-12-16: searches are stored since 2026-12-03; plan 19 D12) | Analytics |
 | Diagnostics | Crash Data, Performance Data | App Functionality (**not** linked) |
 
 Answer **No** to tracking and to third-party advertising. Privacy Policy URL:

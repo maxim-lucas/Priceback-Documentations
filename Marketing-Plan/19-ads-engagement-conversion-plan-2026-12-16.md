@@ -62,8 +62,9 @@
     are merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`, one at a time.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
-- **Found 2026-12-16 (D12, a blocker for BOTH stores' next submission):** the website privacy policy § 4 still
-  describes the "Share Costco prices" switch removed on 2026-11-20. Recommendation and draft text in §12; nothing
+- **Found 2026-12-16 (D12, a blocker for BOTH stores' next submission):** four declarations no longer match the app
+  (§12 D12 table): the policy's § 4 sharing switch (removed 2026-11-20), searches declared nowhere, the
+  delete-account page's photo promise (photos are kept 90 days by age), the 90-day analytics window (no prune). Recommendation and draft text in §12; nothing
   published. The app's own Privacy fallback text was also false; fixed in Priceback #945.
 - **Next for Maxim:** decisions D1-D12 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
@@ -414,7 +415,10 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
       immediate server-side delete when it is switched off, and list crowdsourced sharing as opt-in under Privacy by
       default. The switch was removed from Me on 2026-11-20 (Task_Log), `getPrefs` forces `shareCostcoPrices: true`,
       and every Costco scan contributes. A policy that does not describe the app is a reason to refuse (Apple 5.1.1(i),
-      Play User Data policy) and a Law 25 problem. Applies to both stores' next submission, ads or not.
+      Play User Data policy) and a Law 25 problem. Applies to both stores' next submission, ads or not. Same day,
+      three more (D12 table): searches stored but declared nowhere (policy, Data safety, App Store label, manifest);
+      the delete-account page promises photos are purged at deactivation while they are kept 90 days by age; the
+      policy's 90-day analytics window has no prune behind it (first rows reach 90 days on 2027-03-03).
 - [ ] `app-ads.txt`: **verified 2026-12-16**, `https://priceback.ca/app-ads.txt` HTTP 200 text/plain, no redirect;
       `www` redirects there (Google follows it). AdMob → Apps → app-ads.txt must read "Found".
 - [ ] EAS production env `ADS_ENABLED=true` (iOS safe since #915); build log `adsSdk=linked`; merged manifest has
@@ -468,9 +472,21 @@ and A7 (`skAdNetworkItems` from Google's current list).
 | D9 | iOS ads | Not before Android ads earn $100 a month; iOS stays ad-free and ATT-free |
 | D10 | Paid installs | Stop rule §4: not above $2 per install until a cohort reaches 8 % paid by day 35 |
 | D11 | Annual plan selected by default at the money moment (1.5) | Yes |
-| D12 | **Privacy policy § 4 vs the app (found 2026-12-16, §10).** (A) Make the policy say what the app does: contributions are part of the service, not a setting; deleted with the account (true: `DELETE /api/me/account` → `crowdRepo.revokeForDevice`, scoped to this owner) or on request; drop "Crowdsourced sharing" from the opt-in list. (B) Bring the switch back (an app build; `DELETE /api/me/observations` still exists for it, kept for this reason) | **A now** (a website change, live in seconds once approved; draft below), and ask counsel whether Law 25 wants a separate consent for anonymised contributions: if yes, B in the next build. Nothing published until Maxim approves |
+| D12 | **Privacy declarations vs the app (found 2026-12-16, §10; the four rows of the D12 table below).** Row 1, policy § 4: (A) Make the policy say what the app does: contributions are part of the service, not a setting; deleted with the account (true: `DELETE /api/me/account` → `crowdRepo.revokeForDevice`, scoped to this owner) or on request; drop "Crowdsourced sharing" from the opt-in list. (B) Bring the switch back (an app build; `DELETE /api/me/observations` still exists for it, kept for this reason) | **A now** (a website change, live in seconds once approved; draft below), and ask counsel whether Law 25 wants a separate consent for anonymised contributions: if yes, B in the next build. Nothing published until Maxim approves |
 
-**D12 draft (A), § 4, for Maxim to approve before the website changes (EN; FR in the same meaning):**
+**D12, every place a declaration no longer matches the app (checked against `main` and the live pages, 2026-12-16):**
+
+| # | Declared | What the app does | Where it must change | Options (recommendation first) |
+|---|---|---|---|---|
+| 1 | Policy § 4: price contributions are opt-in, "Share Costco prices" switch, delete on switch-off; § 1 "opt-in for crowdsourced price sharing"; § 5 "until you toggle … off"; Privacy by default lists it as opt-in | The switch was removed 2026-11-20; `getPrefs` forces sharing on; account deletion revokes the owner's observations (`crowdRepo.revokeForDevice`) | Policy EN + FR (§ 1, § 4, § 5, Privacy by default) | A: the policy says what the app does (draft below); counsel on Law 25. B: the switch back (app build) |
+| 2 | Policy § 1 "App activity — screen views, scans completed, claims filed, language changes"; Play Data safety has no **In-app search history**; App Store label and `ios.privacyManifests` have no **Search History** | Since 2026-12-03 every search on Deals / Warehouse prices is stored with its words and the account (`app_usage_events` kind `search`, `backend/lib/usageEvents.js`) | Policy § 1 ("searches in the app"); Play Console Data safety: In-app search history, collected, not shared, Analytics; ASC App Privacy: Search History, linked, Analytics; `app.json` `NSPrivacyCollectedDataTypeSearchHistory` (next build) | Declare them (recommended: the searches are what found the coverage gap, §2.3). Or stop storing the words |
+| 3 | **delete-account page**: "receipt or price-tag photos held for processing (removed by our daily cleanup once the account is deactivated)", "photos purged within our daily cleanup cycle"; Play answers sheet: receipt images "not retained by us"; policy § 5 says nothing of photos | Since audit #6 (H3) photos are kept **by age**: receipt photos and OCR captures 90 days from upload, through receipt AND account deletion (`pruneReceiptImages`, `RETENTION_RECEIPT_IMAGES_DAYS` / `RETENTION_OCR_CAPTURES_DAYS`, whose own description says to state the window in the policy) | delete-account page EN + FR, policy § 5, Play Data safety Photos (retained, not ephemeral) | A: the pages say "photos are deleted 90 days after upload, also after an account is deleted" (true today). B: delete a deleted account's photos at once (code; reverses H3's choice). Play reads the deletion page: **A before the next Android submission** |
+| 4 | Policy § 5: "Analytics events — 90 days on our servers" | Nothing prunes `app_usage_events`; the first rows (2026-12-03) turn 90 days old on **2027-03-03** | A prune job (code) or the policy's number | Decide the window before 2027-03-03: 90 days (a prune in `runDbRetentionJobs`, built when asked) or a longer stated window (the funnel and cohort analysis use these rows) |
+
+Rows 1-3 are text on priceback.ca and in the store consoles; nothing is published or changed without Maxim. Row 2's
+manifest line and row 4's prune are code, built on his answer.
+
+**D12 row 1 draft (A), § 4, for Maxim to approve before the website changes (EN; FR in the same meaning):**
 > **4 Crowdsourced price contributions.** When you scan a Costco receipt, PriceBack adds anonymised price
 > observations to its pricing database: (warehouse ID, SKU, unit price, date, hashed device ID). They are how
 > PriceBack knows warehouse prices, which Costco does not publish, and they are part of the service rather than a
