@@ -1,0 +1,436 @@
+# Ads, engagement and paid conversion: audit and plan (2026-12-16)
+
+## Where I am / next step
+
+> Updated by each working session. The hourly continuation job resumes from here.
+
+- **Branches:** app `feat/ads-conversion-audit-2026-12-16` (worktree `D:\Workspace\Repository\Priceback\pb-ads`),
+  docs `docs/ads-conversion-plan-2026-12-16` (worktree `D:\Workspace\Repository\Priceback\docs-wt-ads`).
+- **Phase 0, context:** done. **Phase 1, measure:** done (§2, queries in §13). **Phase 2, store and ad rules:** done
+  (§6.1, §10). **Phase 3, code audit:** done (§6.2). **Phase 4, this plan:** written.
+- **Phase 5, code fixes:** done on the app branch (§11): C1 inline adaptive banners sized to their slot (A1 + the new
+  A10), C2 per-slot server tuning that can only make ads fewer (`ADS_PLACEMENTS`), C3 new-account grace
+  (`ADS_GRACE_DAYS`), C4 iOS ATT asked at launch with one Continue (rule 0b). Every one is inert today: no production
+  binary links the ads SDK and `ADS_ENABLED` is off.
+- **Merged:** Priceback **#934** (`dbbb35a2`, 2026-12-16): C1-C4, full mobile suite 559 suites / 16,962 tests green,
+  `adRewardsDb` 9/9 on dev. Backend additive (two `app_config` keys read from code defaults, no migration).
+- **Next:** phase 6 Android emulator check (local build, test ad units only), phase 7 RECAP + Task_Log. Then the
+  roadmap, in order (continuation prompt).
+
+---
+
+**Asked (Maxim, 2026-12-16):** the AdMob account is approved. Audit the app so the next submission with ads is not
+refused, plan for both stores to be approved on the first submission, optimize from the usage data, and find the
+best ad locations, the best engagement and above all the best paid conversion and receipt-scan rate. Today about
+27 % of shoppers scan a receipt and fewer than 2 % pay, while paid installs will cost about $2 each. Target: a full
+plan to reach at least 25 % paid conversion, for future and existing users.
+
+## 1. The answer on one page
+
+1. **The numbers Maxim quoted are right.** 1,095 real accounts: 28.2 % scanned a receipt, 1.92 % paid (21 payers:
+   13 subscriptions, 8 credit packs). December is much weaker: 488 sign-ups, 17.4 % scanned, **0.41 % paid**.
+2. **Almost every payer came the same way: a scanned receipt, then a price drop, then the lock.** 20 of 21 payers
+   had a drop, 18 of 21 had gone below zero. Payers among shoppers who got a drop: 11 %. Among locked shoppers:
+   14.3 %. Among drops of $40 or more: 50 %. Under $5: 0 %. **No one has ever paid without first being shown money.**
+3. **The December slump is Quebec plus the prices-first positioning, not a broken app.** Quebec sign-ups before
+   December scanned at 41 % and paid at 2.7 %; Quebec's December sign-ups (377, mostly from the new "check prices"
+   message) scanned at 17.5 % and **none paid**. Ontario stays at 31-41 % scanning and 4-6 % paying. These new
+   shoppers came to check prices. They do that: 73 % open Prices, 50 % search. Nothing in the app sells them
+   anything for it.
+4. **The engagement is real and it leaks in two places.** 435 shoppers a week, about 96 a day. **42 % of searches find
+   nothing** (65 % on the On sale side, people looking for a PS5 that is not on sale). And **60 % of shoppers who open
+   the Scan screen leave without scanning** (197 opened it, 79 scanned) — most have no receipt at hand.
+5. **25 % of all sign-ups paying is not reachable by tuning today's model.** Today's chain is 28 % scan × 59 % get a
+   drop × 11 % pay = 1.8 %. Even a top-decile result on every step gives about 8 %. 25 % needs a second reason to pay
+   that does not depend on a receipt (price alerts, watchlist, every warehouse's price, history), and a moment where
+   every new shopper meets it. §5 gives the path in three stages: 2 % → 5 % (30 days) → 10-12 % (90 days) → 20-25 %
+   (needs the stage-3 decision on what stays free).
+6. **Ads cannot pay for a $2 install, and badly placed they cost more than they earn.** Expected ad revenue is about
+   $0.15-0.40 per sign-up per year. One extra payer is worth more than 100 ad users. So ads go on browse screens
+   only, never where a shopper is about to scan, claim or pay, and never in a new shopper's first three days (§6).
+7. **Paid installs at $2 lose money until conversion is about 10 %** (§4). The stop rule: no paid campaign above
+   $2 per install until a cohort shows at least 8 % paid by day 35, measured.
+
+## 2. Measured baseline (prod, read-only, 2026-12-16)
+
+Real accounts only: live, not flagged, not asking for deletion, not admins, not partners, and not the Dashboard's
+family-and-friends list (`DASHBOARD_EXCLUSIONS`: listed emails, Egypt, five postal codes). Queries: §13.
+
+### 2.1 The funnel (Q1, Q3)
+
+| Step | Accounts | Rate |
+|---|---|---|
+| Signed up | 1,095 | 100 % |
+| Scanned at least one receipt | 309 | 28.2 % |
+| Scanned two or more | 163 | 14.9 % |
+| Got a price drop (charged) | 181 | 16.5 % (58.6 % of scanners) |
+| Balance went below zero (drop locked) | 126 | 11.5 % |
+| **Paid** (a subscription or a credit pack) | **21** | **1.92 %** |
+| Subscriptions in force today | 13 | |
+
+| Who pays | Rate |
+|---|---|
+| Shoppers who scanned | 6.5 % (20 of 309) |
+| Shoppers who got a drop | 11.0 % (20 of 181) |
+| Shoppers whose balance went below zero | 14.3 % (18 of 126) |
+| Got a drop, never below zero (the 75 welcome credits covered it) | 3.6 % (2 of 55) |
+| Median days from sign-up to paying | 16 |
+| Average drops found per recipient | $13.35 (median $9.53) |
+
+Pay rate by the money found (Q6): under $5: **0 %** (0 of 38) · $5-15: 13.2 % · $15-40: 9.1 % · $40 and more:
+**50 %** (4 of 8). By the debt reached: -50 to -150 credits pays best (18.8 %).
+
+### 2.2 By cohort, platform, province (Q1, Q2, Q6)
+
+| Cohort | Sign-ups | Scanned | Paid |
+|---|---|---|---|
+| Before November | 296 | 37.5 % | 3.38 % |
+| November | 311 | 36.3 % | 2.89 % |
+| December (to 12-16) | 488 | **17.4 %** | **0.41 %** |
+
+| Province, cohort | Sign-ups | Scanned | Paid |
+|---|---|---|---|
+| Quebec, before December | 368 | 41.0 % | 2.72 % |
+| **Quebec, December** | **377** | **17.5 %** | **0 %** |
+| Ontario, before December | 153 | 41.2 % | 5.88 % |
+| Ontario, December | 51 | 31.4 % | 3.92 % |
+
+iOS 689 accounts (29.8 % scanned, 2.32 % paid); Android 350 (26.3 %, 1.43 %). Quebec is 68 % of all accounts.
+
+### 2.3 Engagement and retention (Q4, Q5, Q7)
+
+- Screen views since the counter started (2026-12-04, builds 4.0.5+): Home 3,102 views by 501 shoppers; Prices
+  (route `Deals`) 2,266 / 311; a product's price history 1,729 / 232; Receipts 993 / 300; Scan 795 / 276; Profile 672;
+  All prices 665 / 84; receipt detail 352; To claim 203 / 47; Paywall 37 / 23 (counted since 12-14).
+- Last 7 days: **435 shoppers**, about **96 a day**.
+- Sign-ups of 12-04 to 12-14 (404): 23 % opened the app again the next day, 43 % within a week, 12 % on day 7
+  exactly, 20 % on three or more days. That is ordinary for a shopping app; retention is not the bottleneck.
+- New shoppers since 12-04 (453): 73 % opened Prices, 73 % opened a price list or history, 50 % searched, 47 % opened
+  Scan, **17 % scanned** (+5 % whose only scans were refused), 4 % saw the paywall.
+- Searches, last 14 days: 3,642 by 230 shoppers. **41.6 % found nothing**: All prices 23.9 %, On sale **65.4 %**
+  (171 of 197 searchers hit an empty On sale list at least once). Top empty searches: "ps5" (53, 23 shoppers),
+  "playstation" (20), Le Creuset, Coors, turkey, Lego, Owala. The On sale side already offers "see the regular price"
+  on All prices (`pricesTab.onSaleEmptyState`); it offers nothing to keep the shopper's interest.
+- Push permission granted: 712 of 1,095 (65 %).
+- Paywall since 12-14: 23 shoppers saw it, **0 bought** afterwards. 8 payments since 12-01, all from older cohorts
+  except 2.
+
+### 2.4 Money in (Q8)
+
+Lifetime: 14 subscribers (monthly and annual, 20 initial purchases incl. re-subscriptions), 10 credit packs (2 × $3,
+4 × $5, 4 × $10). About **$350-400 gross since launch**, or **$0.33-0.37 per sign-up**.
+
+## 3. Reconciling "27 % scan" with "prices first"
+
+`positioning-prices-first` (Maxim, 2026-12-12): PriceBack is marketed as the app to check warehouse prices and daily
+savings, not as a receipt scanner, and a falling first-scan rate was expected. The numbers confirm it: the drop is the
+December Quebec cohort, and those shoppers do browse.
+
+The conflict is real, though, because **revenue today comes only from scans**. A shopper who never scans never gets a
+drop, and no one has paid without a drop. So:
+
+- **Keep prices first** as the acquisition message and the main screen.
+- **Stop using "scan rate of all sign-ups" as the target.** Track three numbers instead: weekly price browsers
+  (engagement), scans among shoppers who bought something at Costco in the last 30 days (the people for whom a scan is
+  worth it), and paid conversion at day 35.
+- **Give price browsers their own reason to pay** (§5 stage 2). That is what makes prices-first pay. Until it exists,
+  prices-first acquisition brings engaged shoppers who cannot pay.
+
+## 4. Unit economics at $2 per install
+
+| Item | Value | Basis |
+|---|---|---|
+| Cost per install | $2.00 | Maxim |
+| Install → account | about 75 % (not measured: the stores' console counts) | assumption, to measure |
+| Cost per account | **about $2.65** | |
+| Net per subscriber, first year | monthly: about $17 (4 months at $4.99, 15 % store fee); annual: $42.49 | store small-business fee 15 % |
+| Net per pack buyer | about $5.60 | average pack $6.60 |
+| Blended net per payer, year 1 (today's mix) | **about $20-25** | |
+| Ads, net per account per year | **$0.15-0.40** | §6.4 |
+| **Revenue per account today** | **about $0.45** (1.92 % × $23 + ads) | |
+| **Break-even paid conversion** | **about 11 %** at today's mix; **about 7 %** if 60 % of payers take the annual plan | |
+
+**Stop rule (proposal):** no paid campaign above $2 per install until a cohort reaches 8 % paid by day 35, and pause any
+channel whose day-35 revenue per install is below 50 % of its cost after 300 installs.
+
+## 5. The path to 25 % paid
+
+Today's chain: 28 % scan × 59 % get a drop × 11 % pay = **1.8 %**. Best-in-class on each step of the same chain
+(50 % × 75 % × 22 %) gives **about 8 %**. So the plan has three stages. Each stage keeps Maxim's rule from the trial
+screen (2026-12-03): **let a new shopper try the app before asking for money or a decision.**
+
+### Stage 1 — the money moment (weeks 1-4) → target 4-5 % of new sign-ups, 25 % of drop recipients
+
+Psychology: loss aversion and the endowment effect. Money the app has found is felt as the shopper's own, and losing it
+hurts more than paying. Today that moment is weak: 86 % of locked shoppers never pay, and none under $5 do.
+
+| # | Change | Why | Measure |
+|---|---|---|---|
+| 1.1 | The lock screen shows the return on paying, in the store price: "$23.40 waiting · unlock with $3 → you get $20.40 back", the smallest pack that covers it first, Unlimited second. The design is in place (Paywall "V2 · Your money first"); the ratio line is new | Anchoring on the gain, not the price. A pack that covers the debt is a small, obvious yes | pay rate of locked shoppers, 14 % → 25 % |
+| 1.2 | **Real deadline reminders**: 7 and 2 days before a locked drop's claim window closes, "$23.40 expires Friday" (push + email, inside the existing drop reminder schedule) | Scarcity that is true. The 30-day window is real; today nothing says it is closing | locked payers within 7 days of the reminder |
+| 1.3 | **Do not lock drops under $5.** Charge them as today (or not at all) but never hide them: 0 of 38 shoppers paid to see one. Show the item and let the shopper claim, so the first experience of PriceBack is money in hand | A lock on $2 trains the shopper that the app nags; a $9+ first lock pays 13 %. Business rule → decision D3 | scans after the first drop, second-drop rate |
+| 1.4 | The first locked drop of a shopper's life: let them claim **one** item now and lock the rest (Conversion_Analysis 2026-10-29, lever 1) | The first claimed refund is the proof that turns a sceptic into a payer (reciprocity) | locked → paid |
+| 1.5 | Annual first: on the money-moment paywall, Unlimited yearly selected by default with the saving written as a price (`storePrices.annualSavings`, already compliant) | Annual payers are worth 2.5× a monthly one and do not churn in month 2 | annual share of new subs |
+| 1.6 | **Win back the 126 locked and 55 drop-recipient accounts** with one email + push: their own total, the deadline, the pack that covers it | Existing users: the fastest money in the plan | paid among the 181 |
+
+### Stage 2 — a reason to pay for price browsers (weeks 3-10) → target 8-12 % of new sign-ups
+
+The December shoppers came for prices. Give Unlimited the features a price browser wants, and let free shoppers taste
+them:
+
+| # | Change | Why |
+|---|---|---|
+| 2.1 | **"Tell me when it goes on sale"** on every product page and on the empty On sale search ("ps5": 53 searches, 23 shoppers in 14 days). A push the day a saving starts at the shopper's warehouse. Free: a small number of watches (decision D5); Unlimited: no limit. `Roadmap/Deals_Watchlist.md` is the spec to finish | The Hook model: trigger (the push) → action (open) → variable reward (a saving) → investment (more watches). It is also the most natural paid feature for this audience |
+| 2.2 | **Every warehouse's price and stock** (compare nearby warehouses) and **full price history** marked as Unlimited after the welcome period | Already built for everyone; today nothing tells the shopper it has value |
+| 2.3 | **From browsing to scanning**: on a product page the shopper has bought before ("Bought before" already knows), "Costco refunds the difference if the price drops within 30 days. Scan this receipt and we watch it for you" | Ties the scan to the shopper's own intent at the moment they look at a price they paid |
+| 2.4 | **No receipt at hand → the Costco app's digital receipt.** On the Scan screen, a second path: "No paper receipt? Costco app → Account → Warehouse purchases → screenshot", screenshots are read and approved since #919 | 60 % of shoppers who open Scan leave without scanning. Every Costco member has two years of receipts in the Costco app |
+| 2.5 | **Goal-gradient on scanning**: "Scan your receipts from the last 30 days: 1 of 3 done, about $X is usually found" | Progress makes the next step feel smaller (Zeigarnik, goal-gradient) |
+
+### Stage 3 — a welcome period, then a choice (weeks 8-14) → target 20-25 % of new sign-ups
+
+Every new account gets **14 days with every Unlimited feature**, without being asked anything and without a card
+(server-granted, not a store offer). On day 10-12 the app shows what it did for them ("PriceBack watched 6 products,
+found $18.40 on 2 receipts, told you about 3 savings") and asks them to keep it. After day 14, free shoppers keep the
+basics: this week's savings at their warehouse, credits for drops, ads.
+
+- Why it fits the screen-H lesson: nothing is asked at sign-up; the question comes after the shopper has seen the
+  value, with their own numbers.
+- Why it can reach 20-25 %: it turns every sign-up into a shopper who has used the paid features, which is what hard
+  paywall apps get (RevenueCat 2026: hard paywall 10.7 % median at day 35, top quartile about twice that) without the
+  hard wall at the door.
+- **Store wording:** this is not a store free trial. The app never calls it a "free trial" or "free week" of the
+  subscription (3.1.2(c), rejection #1). Name: "Welcome period", "Période de bienvenue".
+- What stays free and for how long is decision D6.
+
+### Existing users (1,095 accounts)
+
+| Group | Size | Move |
+|---|---|---|
+| Locked, with money waiting | 126 | 1.2 + 1.6 now |
+| Got drops free (never locked) | 55 | 1.6 with their total found so far; Unlimited framed against it |
+| Price browsers who never scanned (Quebec December) | about 300 | 2.1 + 2.4 when built; the welcome period offered to them once, as to a new shopper |
+| Dormant (no visit in 30 days) | measure | one email with this week's savings at their warehouse; no paywall |
+
+### Targets (proposals, decision D1)
+
+| Measure | Today | 30 days | 90 days | Stretch |
+|---|---|---|---|---|
+| Paid by day 35, new sign-ups | 0.4 % (Dec), 1.9 % (all) | 4-5 % | 10-12 % | **20-25 %** with stage 3 |
+| Paid, of shoppers who got a drop | 11 % | 20 % | 25 % | 30 % |
+| Weekly price browsers | 435 | +15 % | +40 % | |
+| Searches that find nothing | 41.6 % | 30 % | 20 % | |
+| Scan screen opened → scanned | 40 % | 50 % | 60 % | |
+
+## 6. Ads
+
+### 6.1 The rules that decide placement (sources: §12)
+
+- **AdMob:** ads must not cover content or **shift it** when they load (accidental clicks); never next to buttons or
+  navigation; banners never float or move over content; one request per 60 seconds per slot at most; ads in
+  scrolling content use the **inline adaptive** size; rewarded ads only after an explicit opt-in, with the reward
+  stated before each ad, never cash, and refusing must not block the app.
+- **Google Play Ads policy:** no ad that appears suddenly where the user is used to tapping; no full-screen ad at
+  launch, at exit or unexpectedly; a full-screen ad must be closable within 15 s; no interstitial after every action.
+- **Apple:** ads only in the main app, appropriate for the age rating, interstitials clearly marked and closable,
+  "Why this ad" reachable without leaving the app (AdMob's AdChoices does it); tracking only after ATT consent,
+  features never gated on it; a pre-permission screen is allowed but must not push ("Continue", never "Allow") and
+  must not offer a way around the system prompt (rejection #2).
+- **Quebec Law 25 (68 % of accounts):** technology that profiles a person must be off by default and the person told
+  how to turn it on. Personalized ads on Android use the advertising ID for profiling; decision D8.
+
+### 6.2 Audit of the ads code as it stands (`main` 27ab4918)
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| A1 | **Feed rows use the anchored adaptive size** (`AdBanner` → `resolveBannerSize`), the format Google defines for a banner fixed to the screen's top or bottom. In a scrolling list Google specifies the inline adaptive size | Medium (fill and policy) | **C1** (this branch) |
+| A2 | **An ad loads after the screen and pushes the rows down.** By design the slot is zero-height until a creative arrives (Maxim: no gaps). With `firstAfter: 3`, the first feed ad sits on the first screen, so the rows under the shopper's thumb move about a second after the list appears. AdMob: ads must not shift content; Play: no ad that appears where the user is used to tapping | **High** (account-level risk) | Decision D2 (first ad below the first screen: `firstAfter ≥ 6`); C2 makes it a server row, no release |
+| A3 | **Up to three ads on Home** (`home` banner, an ad row closing the store list, one closing active receipts), and two feed ads can be on screen at once in a feed (every 4 rows). Home is the first screen of every visit | High (density, first impression) | D2: Home one ad, at the end; feeds every 8 rows; C2 makes it a server row |
+| A4 | **Ads on conversion screens**: the Scan, price-tag and barcode intros, barcode "not found" (beside the retry buttons), the price translator, and the products of a receipt (where drops are claimed) | High for revenue: one lost scan costs about $1.50 in expected revenue (59 % × 11 % × $23 net per payer), an ad view earns about $0.002 | D2: off on those slots; C2 lets the server turn a slot off |
+| A5 | **iOS ATT soft-ask has "Not now"** and asks only when an ad is about to load (server switch on, Pay-as-you-go, not a reviewer). That is rejection #5 (App Review could not find ATT) and the 2.8.18 pattern (rejection #2), both at once | Blocks iOS ads | **C4** (this branch): rule 0b of `Ads_Revenue_Concept.md` §4 |
+| A6 | No grace period: a brand-new shopper sees ads from the first screen. 72 % of December first scans happened within 24 hours of sign-up | Medium (activation) | **C3** (this branch), the number is decision D4 |
+| A7 | `skAdNetworkItems` holds 13 of Google's 50+ ids and `NSPrivacyTrackingDomains` a placeholder list (iOS only) | Medium (attribution only) | Before the iOS ads build, from Google's current list |
+| A8 | Ad refresh is set in the AdMob console per unit | Low | AdMob: 60 s or Google-optimized, never shorter |
+| A9 | One banner unit serves every slot, so AdMob cannot report per placement | Low (measurement) | One unit per slot family: feed, footer, product page, rewarded |
+| A10 | **Every banner was asked for at the full screen width** (an adaptive size with no `width` takes the device's), while every slot sits in a card or list row 40-50 points narrower (Deals row: 12 margin + 14 padding each side; the card's own padding and border). The creative was drawn wider than its box and cut at both edges by `overflow: hidden`. AdMob forbids altering or cropping an ad | **High** (policy: ad modification) | **C1** (this branch): the slot is measured once and the ad asked for at that width |
+
+What is right and stays: the gate fails closed (a subscriber never sees an ad, not for a frame), a failed ad leaves no
+gap, every ad carries the "Ad" label with "Remove ads" above the creative (never beside it), no interstitial, no
+app-open ad, test ids only outside production (`assertAdsConfigIsShippable`), the kill switch is a server row.
+
+### 6.3 Recommended placement (decision D2)
+
+The principle: **ads where the shopper browses, never where they scan, claim or pay, and never in their first days.**
+
+| Screen | Views / 12 days | Slot | Format | Rule |
+|---|---|---|---|---|
+| Prices · On sale | 2,266 | `dealsFeed` | inline adaptive, every third one a 300×250 | first after 6 rows, then every 8, at most 6 |
+| Prices · All prices | 665 | `warehousePricesFeed` + footer | inline adaptive | same |
+| A product's price history | 1,729 | **new** `productPage` | inline adaptive under the chart | one per page, never above the buttons |
+| Home | 3,102 | `home` | inline adaptive at the end of the page | one ad only; the in-list rows off |
+| Receipts list | 993 | `receipts` footer + `receiptListFeed` | inline adaptive | feed rule above |
+| Help, tutorials, credit history | low | footers | inline adaptive | unchanged |
+| Rewarded "earn credits" | | Profile, Plan & credits | rewarded | opt-in only; decision D7 |
+| **Off** | | `scan` (Scan, price tag, barcode, translator), `barcodeEmpty`, `receiptProductsFeed`, `homeStores`, `homeActiveReceipts` | | conversion screens and Home density |
+| **Never** | | paywall, onboarding, sign-in, a receipt's detail, To claim, interstitials, app-open | | |
+
+### 6.4 What ads will earn (estimate)
+
+Pay-as-you-go shoppers make about 1,000 screen views a day. With §6.3 about 40 % of them carry one ad: about 400
+impressions a day. Canadian banner prices at this volume: about $0.50-1.50 per thousand, medium rectangle about
+$1-3. **About $8-25 a month today**, $0.15-0.40 per account per year. A tenfold user base gives $100-250 a month.
+Ads are a supplement and a reason to subscribe ("no ads"), never the business model.
+
+**§6.3 as one row** (Admin · app_config `ADS_PLACEMENTS`, live on the next reconcile, no release; every slot not named
+keeps the app's table, and a value that would show more ads is ignored):
+
+```json
+{"dealsFeed":{"firstAfter":6,"every":8,"max":6},
+ "warehousePricesFeed":{"firstAfter":6,"every":8,"max":6},
+ "receiptListFeed":{"firstAfter":6,"every":8,"max":6},
+ "scan":{"off":true},"barcodeEmpty":{"off":true},"receiptProductsFeed":{"off":true},
+ "homeStores":{"off":true},"homeActiveReceipts":{"off":true}}
+```
+
+The new `productPage` slot is not built: it needs a build (an `<AdBanner slot="productPage">` under the chart).
+
+### 6.5 Order of the rollout
+
+1. Android first (Priceback #915 already makes the build switch Android-only), with §6.3 as server rows from day one.
+2. Two weeks of measurement per slot (fill, eCPM, and the guard metrics: scans per new shopper, paywall views,
+   day-7 return), against the same weeks without ads for new shoppers (the grace period is the natural holdout).
+3. iOS only if Android earns enough to justify the ATT prompt and a review cycle (decision D9). iOS shoppers pay
+   1.6× more often than Android ones; the iOS first run is the most valuable minute in the app.
+
+## 7. Engagement
+
+| # | Change | Expected |
+|---|---|---|
+| E1 | On sale empty search → "Tell me when it goes on sale" (2.1) and the regular price, in one card | 65 % empty On sale searches become a watch |
+| E2 | Weekly "new savings at your warehouse" push, Thursday 9:00 local (savings change weekly), with the count and the best saving in the shopper's departments | A reason to open the app every week; today the push loop serves only shoppers with drops |
+| E3 | Search: name forms and brands that find nothing ("le creu", "playstation 5") get a closest-match line already (server typo fallback); add brand and model synonyms from the empty-search list every week (Admin → How the app is used) | 41.6 % → 20 % empty |
+| E4 | Price history page: "Lowest in 90 days" / "Usually on sale every N weeks" line when the history says so | Turns a lookup into a decision; the most-viewed content page |
+| E5 | A shopper who claimed money: the share card and a store review prompt right after (doc 17) | Spread at the moment of joy |
+
+## 8. Scan rate
+
+Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 2.3, 2.4 and 2.5 above, plus:
+
+- The Scan screen's first line says what a scan gives, in the shopper's money ("Costco shoppers here get back $13 on
+  average"), using the real average from §2.1, refreshed monthly.
+- A refused scan (21 new shoppers had only refused scans since 12-04) keeps the shopper: "We kept your receipt. Our
+  team checks it within a day" — Priceback #927 saves the readable ones; say so in the app.
+
+## 9. Measurement to add
+
+- A `paywall` row in `app_usage_events` with the reason it opened (`drop_locked`, `price_check`, `profile`, …) and
+  an outcome row (`purchase` / `close`), so the paywall's own conversion is measurable by entry point.
+- Store console installs per day (Play, App Store Connect) against new accounts per day, to know install → account.
+- Per-slot AdMob units (A9).
+
+## 10. First-submission checklist for the ads release
+
+### Google Play (Android ads build)
+
+- [ ] Play Console, App content → **Ads: Yes**; **Advertising ID: Yes, Advertising or marketing**; **Data safety**
+      back to the 2026-11-25 answers (`AdMob_Setup_And_Store_Declarations.md` Phase D). Read each one back after
+      saving (`play-console-save-changes-gotcha`). These go **before** the upload, internal track included.
+- [ ] Target audience 18+ (no Families policy, no child-directed treatment); content rating questionnaire answered
+      again with ads.
+- [ ] Store listing EN + FR: no "no ads / sans publicité" left; "Unlimited: no ads" is true and may stay.
+- [ ] Privacy policy § 3a Advertising live: **verified 2026-12-16** (priceback.ca/privacy-policy names AdMob,
+      the advertising ID and the opt-out).
+- [ ] `app-ads.txt`: **verified 2026-12-16**, `https://priceback.ca/app-ads.txt` HTTP 200 text/plain, no redirect;
+      `www` redirects there (Google follows it). AdMob → Apps → app-ads.txt must read "Found".
+- [ ] EAS production env `ADS_ENABLED=true` (iOS safe since #915); build log `adsSdk=linked`; merged manifest has
+      `AD_ID` and our app id; `assertAdsUnlinked` passes.
+- [ ] Device check with a test-ads lab build (never a real unit outside production): Pay-as-you-go account sees ads
+      only on §6.3's slots; a subscriber sees none and no gap; no ad moves a row under the finger.
+- [ ] AdMob: payments + tax done, unit refresh ≥ 60 s, sensitive categories blocked as Maxim chooses, `PG` rating.
+- [ ] Server `ADS_ENABLED=true` only once the build is live; `ads.placements` and `ADS_GRACE_DAYS` set first.
+- [ ] Play reviewer account is complimentary Unlimited, so it sees no ads; nothing in Sign-in details needs to change.
+
+### App Store (only when decision D9 brings iOS ads back)
+
+- [ ] Rule 0b in the binary (C4 below): ATT requested on a fresh install for every account, the reviewer's
+      included, whatever the server switch or the plan; one "Continue" before it, no "Not now".
+- [ ] App Privacy: Device ID, Advertising Data, Product Interaction, Coarse Location used for tracking, Third-Party
+      Advertising; matches `ios.privacyManifests` field by field.
+- [ ] `NSUserTrackingUsageDescription` EN + FR (`InfoPlist.strings`), `skAdNetworkItems` refreshed, tracking domains
+      from the SDK's own `PrivacyInfo.xcprivacy`.
+- [ ] Review notes: the ads paragraph and the exact taps to see the ATT prompt; a screen recording on a physical
+      iPhone in the Attachment.
+- [ ] Every item of `App_Store_Rejections.md` §0 (IAPs attached, access code first, Canadian sandbox, EULA links).
+
+## 11. Code (Priceback #934, merged 2026-12-16 as `dbbb35a2`)
+
+All four are inert today (no production binary links the ads SDK, `ADS_ENABLED` is off) and change nothing at their
+defaults. Tests ship in each commit and were mutation-checked (a rule removed turns its tests red).
+
+| # | Change | Files | Tests |
+|---|---|---|---|
+| C1 | **Inline adaptive, sized to the slot** (A1, A10). Every slot scrolls, so `"inline"` is the default format (capped at 100 points high), the 300×250 stays every third feed ad. `AdBanner` measures its slot once (`onLayout`), takes off what the loaded card and the caller's horizontal margins will use (`loadedChrome`), and only then asks for the ad, at that width. A 300×250 never goes into a slot under 300 points: it takes the inline size there | `src/components/AdBanner.js` (`adSizeFor`, `resolveInlineSize`, `loadedChrome`), `src/constants/adPlacements.js` | `AdBanner.test.js`, `dealsAds.test.js` |
+| C2 | **Server tuning per slot, fewer ads only** (D2). `app_config ADS_PLACEMENTS` → `/api/me ads.placements`: per slot `off`, a later `firstAfter`, a wider `every`, a lower `max`, a rarer `bigEvery`. `tuneRule` moves each field only toward fewer ads, so no row can break the 2026-11-26 rule; a property test drives every combination. Default `{}` = the table | `shared/adPlacementTuning.js` (+ `backend/shared` mirror), `backend/lib/adsAccountView.js`, `backend/config/defaults.js`, `src/services/adsService.js`, every list screen (`placementFor`) | `adPlacementTuning.test.js`, `adsService.test.js`, `backend/tests/adsAccountView.test.js`, `adRewardsDb.test.js` 9/9 on dev |
+| C3 | **New-account grace** (D4). `app_config ADS_GRACE_DAYS` (default 0, at most 60) → `/api/me ads.graceUntil`, sent to a Pay-as-you-go account still inside it. No banner until then; the rewarded offer is untouched | same as C2 | same |
+| C4 | **iOS ATT, rule 0b** (A5). On a binary that carries ATT (iOS with the SDK linked), the question is asked at launch (navigator ready, app active), for every account, the reviewer's included, whatever the server switch and plan. The explainer has one control, **Continue**, then always Apple's prompt: "Allow relevant ads" and "Not now" are deleted (EN + FR), the 30-day deferral is gone, an unanswered explainer times out forward to the prompt, never past it. Copy rewritten neutral (no incentive). Every binary without ATT never touches it | `src/services/adsService.js` (`requestAttAtLaunch`, `scheduleAttAtLaunch`, `attAtLaunchApplies`), `src/components/AdsAttPrimer.js`, `App.js`, `src/services/i18n.js` | `adsService.test.js`, `AdsAttPrimer.test.js` (one control; no forbidden word or incentive in any language) |
+
+Still needed before an iOS ads submission (rule 0b c-e, not code): a screen recording on a physical iPhone in App
+Review Information, App Privacy tracking types declared again, the "No ads, no tracking" reviewer paragraph replaced,
+and A7 (`skAdNetworkItems` from Google's current list).
+
+## 12. Decisions for Maxim (each with my recommendation; nothing below is switched on)
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D1 | Targets of §5 | Adopt: 4-5 % at 30 days, 10-12 % at 90, 20-25 % with stage 3 |
+| D2 | Ad placement §6.3 (replaces "first after 3, then every 4" of 2026-11-26 and the Home rows) | Adopt; it is server rows once C2 is live, so it can be changed in a minute |
+| D3 | Drops under $5 never locked (1.3). Since #930 (2026-12-16) drops under $2 are sent free (`PRICE_DROP_FREE_BELOW = 2`) | Raise `PRICE_DROP_FREE_BELOW` to 5: 0 of 38 shoppers whose drops totalled under $5 ever paid |
+| D4 | No ads in an account's first N days | 3 days (`ADS_GRACE_DAYS = 3`) |
+| D5 | Watches allowed on the free plan (2.1) | 3; unlimited on Unlimited |
+| D6 | Welcome period (stage 3): length, what stays free after | 14 days; free keeps this week's savings at the shopper's warehouse, drops with credits, ads |
+| D7 | Rewarded ads on (Profile, Plan & credits; SSV and `ADMOB_REWARDED_AD_UNITS` first) | Yes, after two weeks of banners |
+| D8 | Quebec Law 25: personalized ads | Non-personalized by default, a "Personalized ads" switch in Profile to turn them on; ask counsel |
+| D9 | iOS ads | Not before Android ads earn $100 a month; iOS stays ad-free and ATT-free |
+| D10 | Paid installs | Stop rule §4: not above $2 per install until a cohort reaches 8 % paid by day 35 |
+| D11 | Annual plan selected by default at the money moment (1.5) | Yes |
+
+## 13. Queries (prod `xjfrlzwonyaorwktnkpj`, schema `priceback`, read-only, 2026-12-16)
+
+Every query starts from the same real-account set:
+
+```sql
+with cfg as (select value::jsonb j from priceback.app_config where key='DASHBOARD_EXCLUSIONS'),
+exe as (select lower(jsonb_array_elements_text(j->'accounts')) e from cfg),
+adm as (select jsonb_array_elements_text(value::jsonb) sub from priceback.app_config where key='ADMIN_USER_SUBS'),
+par as (select user_sub sub from priceback.partners where user_sub is not null),
+acc as (
+ select u.* from priceback.users u
+ where u.status and u.deletion_requested_at is null and not coalesce(u.flagged,false)
+   and u.sub not in (select sub from adm) and u.sub not in (select sub from par)
+   and lower(coalesce(u.email,'')) not in (select e from exe)
+   and coalesce(u.ip_country,'') <> 'EG'
+   and upper(replace(coalesce(u.postal_code,''),' ','')) not in (/* the excluded postal codes */))
+```
+
+The excluded postal codes are the test and partner households of `Technical/Shopper_Profiles_And_Conversion_Filters.md`;
+they are not repeated here.
+
+- **Q1 funnel by cohort:** per account, `exists(receipts)`, `count(receipts)`, first `topup_refs`,
+  `subscription_started_at` unless `subscription_is_sandbox`; grouped by sign-up month.
+- **Q2 platform and province:** the same, grouped by `app_platform` and `provinces.code`.
+- **Q3 drops and locks:** `credit_ledger` joined to `credit_event_types`: first `price_drop_charge`, the sum of
+  drop charges ÷ 15 (dollars), first row with `balance_after < 0`; payers among each group; median days to pay.
+- **Q4 retention:** `app_usage_events` `kind='screen'`, Toronto days, sign-ups 12-04 to 12-14: active on day 0, 1,
+  1-7, 7, and on 3+ days.
+- **Q5 first-weeks path:** sign-ups since 12-04: screens Deals / WarehousePrices / WarehousePriceHistory / Scan /
+  Receipts / Paywall / ManageSubscription, `kind='search'`, `receipts`, `unsaved_scans`.
+- **Q6 province × cohort, drop size, debt:** as Q3, bucketed.
+- **Q7 searches:** `kind='search'`, last 14 days, `results = 0` by screen and by query.
+- **Q8 money:** `topup_refs` by product; `subscription_events` by product and event type.
+
+Sources for §6.1: AdMob program policies (support.google.com/admob/answer/6128543), implementation guidance
+(answer/2936217), banner implementations (answer/6275345), inline adaptive banners
+(developers.google.com/admob/android/banner/inline-adaptive), interstitial guidance (answer/6066980), app open ads
+(answer/9341964), rewarded ads (answer/7313578), native ads (answer/6329638); Google Play Ads policy
+(support.google.com/googleplay/android-developer/answer/9857753); Apple App Review Guidelines 2.5.18, 3.1.2, 5.1.1,
+5.1.2 and User Privacy and Data Use (developer.apple.com/app-store/user-privacy-and-data-use/); RevenueCat State of
+Subscription Apps 2026 (as summarised in `15-growth-and-conversion-plan.md` §2).

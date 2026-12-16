@@ -16,6 +16,26 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-16 — Ads audit before the ads release; engagement, scan rate and a plan to 25 % paid
+
+- **Asked (Maxim, scheduled for 03:00):** *"the admob account has been approved, i want you to start audinting the app
+  to avoid refusal on the next submission when we add ads on the app, it should be optimized based on the stats on the
+  app usage we have … have the plan for both stores to get approved quickly on first submission … Best ads location in
+  the app, Best engagement in the app, And most importantly best conversion rate for paid users and scan receipt …
+  only 27% scan receipts and less than 2% conversion rate … marketing ads … 2$ per install … i want a full plan to
+  reach at least 25% conversion rate for paid users (futur and existing users)"*; work without blocking questions.
+- **Constraints kept:** prices-first positioning (2026-12-12), screen H's lesson (try first, 2026-12-03), ads build
+  switch Android-only (#915), rule 0b for iOS ATT, the placement rule of 2026-11-26 ("3 or 4 elements then ads") is
+  **not** changed in code: the new placement is decision D2, applied as server rows once C2 is live.
+- **Files / areas:** plan `Marketing-Plan/19-ads-engagement-conversion-plan-2026-12-16.md`; app `constants/adPlacements`,
+  `components/AdBanner`, `services/adsService`, `components/AdsAttPrimer`, backend `/api/me` `ads`, `config/defaults`.
+- **Done (code, branch `feat/ads-conversion-audit-2026-12-16`):** C1 inline adaptive banners asked for at their slot's
+  measured width (new finding A10: every banner was requested at full screen width and cropped by its card, an AdMob
+  ad-modification risk); C2 `ADS_PLACEMENTS` per-slot tuning that can only make ads fewer; C3 `ADS_GRACE_DAYS` (default
+  0); C4 iOS ATT asked at launch, one Continue, "Allow relevant ads" / "Not now" deleted. All inert today, all at
+  defaults = today's behaviour. Plan §11 lists files and tests.
+- **Status:** code done, tests green; PRs, the Android emulator check and RECAP next.
+
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
 
 - **Asked (Maxim):** two Costco desk agents disagreed (fresh food never adjusted / a published saving is, a plain lower
