@@ -34,7 +34,11 @@
   ad-modification risk); C2 `ADS_PLACEMENTS` per-slot tuning that can only make ads fewer; C3 `ADS_GRACE_DAYS` (default
   0); C4 iOS ATT asked at launch, one Continue, "Allow relevant ads" / "Not now" deleted. All inert today, all at
   defaults = today's behaviour. Plan §11 lists files and tests.
-- **Status:** code done, tests green; PRs, the Android emulator check and RECAP next.
+- **Status:** done 2026-12-16. Merged: Priceback #934 (C1-C4), #935 (ad-file coverage floors); docs #425 (the plan).
+  Android emulator check passed (local build, ads SDK linked, Google test units only, 0 crashes); a banner itself
+  needs a signed-in free account, on a device (plan "Where I am"). Then, from the roadmap: #936 (P4, Same-Day listings
+  written only on change), #937 (D1, new Same-Day products found nightly), #938 (Security M-2 step 1). Decisions
+  D1-D11 are Maxim's (plan §12).
 
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
 
