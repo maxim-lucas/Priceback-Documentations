@@ -354,7 +354,7 @@ that links the SDK.
 |---|---|---|
 | D1 | Targets of §5 | Adopt: 4-5 % at 30 days, 10-12 % at 90, 20-25 % with stage 3 |
 | D2 | Ad placement §6.3 (replaces "first after 3, then every 4" of 2026-11-26 and the Home rows) | Adopt; it is server rows once C2 is live, so it can be changed in a minute |
-| D3 | Drops under $5 never locked (1.3) | Yes |
+| D3 | Drops under $5 never locked (1.3). Since #930 (2026-12-16) drops under $2 are sent free (`PRICE_DROP_FREE_BELOW = 2`) | Raise `PRICE_DROP_FREE_BELOW` to 5: 0 of 38 shoppers whose drops totalled under $5 ever paid |
 | D4 | No ads in an account's first N days | 3 days (`ADS_GRACE_DAYS = 3`) |
 | D5 | Watches allowed on the free plan (2.1) | 3; unlimited on Unlimited |
 | D6 | Welcome period (stage 3): length, what stays free after | 14 days; free keeps this week's savings at the shopper's warehouse, drops with credits, ads |
