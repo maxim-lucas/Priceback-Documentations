@@ -41,7 +41,10 @@
   D1-D11 are Maxim's (plan §12).
 - **Follow-up (2026-12-16 day), plan items that need no decision:** #939 (Security R3-9), #940 (E4: "Lowest price in
   n days" on the price history page), #941 (2.4: "No paper receipt?" card on the Scan screen, the Costco app's
-  digital receipt as a screenshot). #940 and #941 are merged in the night window (each merge redeploys the API).
+  digital receipt as a screenshot), #942 E5 (the store's review prompt after a claim of $1+ from the second claimed
+  receipt, once a year, native `expo-store-review`: next store build) and #943 §9 M1 (each paywall door names itself,
+  `Paywall.<door>`). All four are
+  merged in the night window, one at a time (each merge redeploys the API).
   Measured: paywall baseline 0 purchases from 25 shoppers in 60 minutes; empty searches that match no product ~21 %.
 
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
