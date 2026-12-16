@@ -12,8 +12,10 @@
   A10), C2 per-slot server tuning that can only make ads fewer (`ADS_PLACEMENTS`), C3 new-account grace
   (`ADS_GRACE_DAYS`), C4 iOS ATT asked at launch with one Continue (rule 0b). Every one is inert today: no production
   binary links the ads SDK and `ADS_ENABLED` is off.
-- **Next:** app PR + merge (backend additive, no migration), docs PR + merge, phase 6 Android emulator check (local
-  build, test ad units only), phase 7 RECAP + Task_Log. Then the roadmap, in order (continuation prompt).
+- **Merged:** Priceback **#934** (`dbbb35a2`, 2026-12-16): C1-C4, full mobile suite 559 suites / 16,962 tests green,
+  `adRewardsDb` 9/9 on dev. Backend additive (two `app_config` keys read from code defaults, no migration).
+- **Next:** phase 6 Android emulator check (local build, test ad units only), phase 7 RECAP + Task_Log. Then the
+  roadmap, in order (continuation prompt).
 
 ---
 
@@ -359,7 +361,7 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
       iPhone in the Attachment.
 - [ ] Every item of `App_Store_Rejections.md` §0 (IAPs attached, access code first, Canadian sandbox, EULA links).
 
-## 11. Code in this branch (Priceback `feat/ads-conversion-audit-2026-12-16`)
+## 11. Code (Priceback #934, merged 2026-12-16 as `dbbb35a2`)
 
 All four are inert today (no production binary links the ads SDK, `ADS_ENABLED` is off) and change nothing at their
 defaults. Tests ship in each commit and were mutation-checked (a rule removed turns its tests red).
