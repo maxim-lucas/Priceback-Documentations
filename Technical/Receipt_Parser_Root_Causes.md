@@ -3481,9 +3481,18 @@ paid = total − Discount (originalPrice = total), tax code, tax = GST+HST+PST+Q
 Cancelled/Returned lines skipped. Now: 1 line `3064552` $699.99 (was $999.99), tax 91, total 790.99, reconciles.
 Open: the order number reads null (minor).
 
+**The drop that was never found (2026-12-16).** The receipt was uploaded at 21:29Z on 2026-12-15, before #926 merged
+(23:48Z), so its stored line kept no original price, and both price points read a regular price of 699.99. Repaired by
+hand the next day (`receipt_items` 16168, `price_points` 831797/831798; backups `backup.roborock_fix_20261216_*`). The
+missing drop had a second cause outside the parser: PriceBack read no costco.ca online saving at all. The coupon reader
+skipped "Online Only" tiles, and the "$450 OFF" under a product's price comes only from Costco's display-price service
+(`gdx-api.costco.com …/display-price`), which nothing read. Fixed in Priceback #930 (see
+`Technical/Savings_Harvest_Schedule.md` §8). The $450 had ended by then (the service showed $999.99 with no discount in
+ON, QC, BC and AB on 2026-12-16), so there is nothing to tell for this line.
+
 | Receipt | Store | RC | Status |
 | --- | --- | --- | --- |
-| `r_1797370197972_xq69r` | costco.ca | RC-86 | covered by #926 (stored reading to re-parse) |
+| `r_1797370197972_xq69r` | costco.ca | RC-86 | covered by #926; stored line repaired by hand 2026-12-16 (original 999.99, paid 699.99, price points' regular 999.99) |
 | capture 1976 (not saved) | Costco app FR | RC-84 | covered by #926 |
 | captures 1409/1410/1415/1416, 1823/1824/1963/1964 | Costco app | RC-83 | covered by #926 |
 

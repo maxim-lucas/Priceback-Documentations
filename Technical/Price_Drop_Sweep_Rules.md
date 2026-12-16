@@ -795,3 +795,39 @@ copy of `main`): the test buyer's balance goes below zero, so the push is the lo
 4. **No automatic approval on a receipt waiting for a review**, at any confidence: the receipt must be admin-reviewed or
    app-approved (`dropVerifier.autoApprove`, `receiptCleared`).
 
+## Online savings, drops under $2, the saving floor (Maxim, 2026-12-16)
+
+**Online purchases are tracked like warehouse ones.** *"the app track price drops everywhere warehouse and online
+purchases, this is why we have a category online purchase on the receipt scan screen"*. costco.ca publishes savings
+for its website only: the coupon book's "Online Only" tiles, and the green "$450 OFF" under a product's price (Costco's
+display-price service). Such a saving is stamped `savings.flags.onlineOnly = true` and:
+
+- applies to an **online purchase** only (`receipts.purchase_type_id` → `online`); a warehouse purchase, or one of no
+  known type, never gets it;
+- is **never a warehouse's price**: deals, warehouse prices, price history, the sweep's official coverage (rule 12) and
+  the "saving running at purchase" check leave it out;
+- stays online only while **every** source that read it says so (the writer's AND merge, as for Executive-only): the
+  same saving read for the warehouse is everyone's.
+
+One definition: `shared/onlineSavings.js`, SQL twin `backend/lib/onlineSavingsSql.js`, pinned by
+`tests/onlineSavingsDb.test.js`.
+
+**A drop under $2 a unit is sent, and never charged.** *"below 2$ savings are sent free without credits or
+subscriptions to users because they wont propably go to claim it … i am willing to use the rule of free below 2$ to
+serve better users it wont cost us anything extra"* (after his Cremini Mushroom's $1.50 saving was never told). A
+per-user claim minimum was considered and left for later.
+
+- **The saving floor:** an official saving (Same-Day, costco.ca, the coupon book) is a drop from
+  `SAVING_DROP_MIN_SAVINGS` ($0.01) per unit; the lower of it and `PRICE_DROP_MIN_SAVINGS` applies to the savings path.
+  Every other price (a receipt, a tag, the phone's refresh) keeps `PRICE_DROP_MIN_SAVINGS` ($1.99): a $0.10 crowd
+  price is noise, a $1.50 Costco saving is not. Missed drops follow the same floor.
+- **Free below $2:** a drop worth less than `PRICE_DROP_FREE_BELOW` ($2.00) per unit costs no credit, for every shopper,
+  subscribed or not. The sender, the desk's price and the automatic approval read the one rule (approved at once, like
+  a last-day drop, needing no balance). A drop that later goes $2+ deeper bills only what its new total warrants beyond
+  the free part (the telescoping charge): the free part stays free.
+- One definition: `backend/lib/smallDrop.js` (`isFree`, `savingFloor`), tested in `tests/smallDrop.test.js`.
+  `PRICE_DROP_FREE_BELOW = 0` restores charging every drop.
+
+**Deeper on discounted lines** (`SAVING_DEEPER_ON_DISCOUNTED_LINES`) was switched **on** in production on 2026-12-16
+(*"Turn it on"*), for the Roborock case: paid $699.99 with $300 off, $450 off later → a $150 drop.
+

@@ -16,6 +16,24 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-16 — Online savings (costco.ca), drops under $2 sent free, best match on top
+
+- **Asked (Maxim):** the Roborock (#3064552) bought on costco.ca: *"should have captured a price drop of 450$ off the
+  regular price of 999.99 but i didnt even get a missed drop notification"*, *"fix the receipt and the parser … find
+  the root cause … for the drop too"*; *"the app track price drops everywhere warehouse and online purchases"*. Costco's
+  display-price service: *"2 with a fallback at 1"* (the whole catalogue nightly + the watched items twice a day). Deeper
+  drop on discounted lines: *"Turn it on"*. Then: a $1.50 Cremini Mushroom (#1076115) saving never told, and *"below 2$
+  savings are sent free without credits or subscriptions … i am willing to use the rule of free below 2$"* (a per-user
+  claim minimum: later). And *"if the best match is out of stock it still needs to be on top, best match always wins"*.
+- **Done:** costco.ca online savings (Online Only coupon tiles + Costco's display-price service), marked
+  `flags.onlineOnly`, offered to online purchases only and never shown as a warehouse price (`shared/onlineSavings`);
+  migration 0094 (two sources); drops under $2 a unit sent and never charged (`lib/smallDrop`, `PRICE_DROP_FREE_BELOW`,
+  `SAVING_DROP_MIN_SAVINGS`); the search order's closeness before stock (`shared/productInfo.closeness`). Data: the
+  Roborock line repaired (original 999.99, RC-86), `SAVING_DEEPER_ON_DISCOUNTED_LINES` on. Priceback #930 (migration 0094 applied to prod before the merge).
+- **Open:** the Roborock's $450 ended before the reader existed (about 2026-12-15): no record, so no missed drop. A
+  per-user claim minimum (Maxim: later).
+- **Status:** done (merged 2026-12-16).
+
 ### 2026-12-15 — Receipts: good scans refused, Rona misfiles, invoice PDF, admin viewer blanks
 
 - **Asked (Maxim):** the costco.ca PDF misread, his French app screenshot refused (*"if the screenshot is good and clear
