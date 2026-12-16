@@ -381,6 +381,11 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
 - [ ] Target audience 18+ (no Families policy, no child-directed treatment); content rating questionnaire answered
       again with ads.
 - [ ] Store listing EN + FR: no "no ads / sans publicité" left; "Unlimited: no ads" is true and may stay.
+- [ ] **Play listing, checked live 2026-12-16 (EN + FR): it still has the "EARN FREE CREDITS / GAGNEZ DES CRÉDITS
+      GRATUITS — watch a short video … earn free credits" block.** No Android build offers rewarded videos (ads are
+      off today, and the first ads build has banners only). Remove the block in Play Console before the ads
+      submission (better now: it describes a feature the app does not have, Play's misleading-claims policy), and put
+      it back only with rewarded ads (D7). The App Store listing never had it (`App_Store_Listing_Copy.md`, docs #429).
 - [ ] Privacy policy § 3a Advertising live: **verified 2026-12-16** (priceback.ca/privacy-policy names AdMob,
       the advertising ID and the opt-out).
 - [ ] `app-ads.txt`: **verified 2026-12-16**, `https://priceback.ca/app-ads.txt` HTTP 200 text/plain, no redirect;
