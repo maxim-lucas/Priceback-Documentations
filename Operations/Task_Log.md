@@ -16,6 +16,18 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
+
+- **Asked (Maxim):** two Costco desk agents disagreed (fresh food never adjusted / a published saving is, a plain lower
+  price is not): *"make sure based on costco canada's policy what is the real policy so we can be sure and advise our
+  shoppers"*; then *"no keep it that way"* (a free drop that deepens bills only the extra) and *"add the FAQ and document
+  this in the roadmap to be rechecked later"*.
+- **Done:** Costco Canada's pages read (fresh food not mentioned; the warehouse adjustment is tied to "valid promotional
+  dates"); FAQ EN/FR on the website (Priceback-Website #43, live) and the app's Help screen (`profile.helpFaq17*`, next
+  build); `Roadmap/Costco_Price_Adjustment_Policy_Recheck.md`, recheck by 2027-03-16.
+- **Open:** should milk, eggs, meat and bakery follow the fresh fruit and vegetable rule (Maxim's call).
+- **Status:** done.
+
 ### 2026-12-16 — Online savings (costco.ca), drops under $2 sent free, best match on top
 
 - **Asked (Maxim):** the Roborock (#3064552) bought on costco.ca: *"should have captured a price drop of 450$ off the

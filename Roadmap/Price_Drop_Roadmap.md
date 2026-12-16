@@ -78,6 +78,12 @@ when the DB leg didn't run (asserts `HAS_DB` in the CI environment).
 
 ## 🟢 Future / nice-to-have
 
+### Recheck Costco Canada's price adjustment policy — next by 2027-03-16 (quarterly)
+
+Fresh food and prices that drop without a saving are not in Costco's written policy; the desks adjust a published
+saving and refuse a fresh shelf price that simply went down. What we know, the shopper FAQ it backs (website + app),
+the open question (milk, eggs, meat, bakery) and the recheck steps: [`Costco_Price_Adjustment_Policy_Recheck.md`](Costco_Price_Adjustment_Policy_Recheck.md).
+
 - **Bind crowd ingest to authenticated / attested devices.** The anon-collapse
   in #87 neutralizes Sybil *consensus*, but `/api/observations/tag` + `/api/watch`
   still accept anonymous writes into the price pool. Binding ingest to an
