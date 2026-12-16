@@ -406,6 +406,12 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
       it back only with rewarded ads (D7). The App Store listing never had it (`App_Store_Listing_Copy.md`, docs #429).
 - [ ] Privacy policy § 3a Advertising live: **verified 2026-12-16** (priceback.ca/privacy-policy names AdMob,
       the advertising ID and the opt-out).
+- [ ] **Blocker found 2026-12-16 (D12): the privacy policy's § 4 describes a switch the app no longer has.** EN and FR
+      say price contributions are "opt-in only", controlled by "Share Costco prices" in the profile, with an
+      immediate server-side delete when it is switched off, and list crowdsourced sharing as opt-in under Privacy by
+      default. The switch was removed from Me on 2026-11-20 (Task_Log), `getPrefs` forces `shareCostcoPrices: true`,
+      and every Costco scan contributes. A policy that does not describe the app is a reason to refuse (Apple 5.1.1(i),
+      Play User Data policy) and a Law 25 problem. Applies to both stores' next submission, ads or not.
 - [ ] `app-ads.txt`: **verified 2026-12-16**, `https://priceback.ca/app-ads.txt` HTTP 200 text/plain, no redirect;
       `www` redirects there (Google follows it). AdMob → Apps → app-ads.txt must read "Found".
 - [ ] EAS production env `ADS_ENABLED=true` (iOS safe since #915); build log `adsSdk=linked`; merged manifest has
@@ -459,6 +465,22 @@ and A7 (`skAdNetworkItems` from Google's current list).
 | D9 | iOS ads | Not before Android ads earn $100 a month; iOS stays ad-free and ATT-free |
 | D10 | Paid installs | Stop rule §4: not above $2 per install until a cohort reaches 8 % paid by day 35 |
 | D11 | Annual plan selected by default at the money moment (1.5) | Yes |
+| D12 | **Privacy policy § 4 vs the app (found 2026-12-16, §10).** (A) Make the policy say what the app does: contributions are part of the service, not a setting; deleted with the account (true: `DELETE /api/me/account` → `crowdRepo.revokeForDevice`, scoped to this owner) or on request; drop "Crowdsourced sharing" from the opt-in list. (B) Bring the switch back (an app build; `DELETE /api/me/observations` still exists for it, kept for this reason) | **A now** (a website change, live in seconds once approved; draft below), and ask counsel whether Law 25 wants a separate consent for anonymised contributions: if yes, B in the next build. Nothing published until Maxim approves |
+
+**D12 draft (A), § 4, for Maxim to approve before the website changes (EN; FR in the same meaning):**
+> **4 Crowdsourced price contributions.** When you scan a Costco receipt, PriceBack adds anonymised price
+> observations to its pricing database: (warehouse ID, SKU, unit price, date, hashed device ID). They are how
+> PriceBack knows warehouse prices, which Costco does not publish, and they are part of the service rather than a
+> separate setting. No receipt photo, no item name beyond the master product name on the receipt, no link back to
+> your identity. They are deleted when you delete your account, at the latest 24 months after the latest
+> observation, or sooner on request (section 6, Your rights & choices).
+
+And in Privacy by default, remove "Crowdsourced sharing" from the list of opt-in features; in the retention schedule,
+"retained until you toggle Share Costco prices off" becomes "retained until you delete your account". FR: § 4
+"Contributions collaboratives de prix", the same three changes. The heading also loses "(opt-in only)" / "(opt-in)".
+Also stale, in the app (fixed by Priceback PR `fix/privacy-fallback-text`): the Privacy fallback modal (shown only when
+the browser cannot open the policy) said receipt photos never leave the phone and that we never collect personal
+information; receipt images are backed up to our storage and the account holds an email and a postal code.
 
 ## 13. Queries (prod `xjfrlzwonyaorwktnkpj`, schema `priceback`, read-only, 2026-12-16)
 
