@@ -130,7 +130,12 @@ V2 paywall look; the signup-choice artboard is approved first, then where it sho
 5.2 days from signup to a first drop, 54% within 7 days. Needs store offers (App Store intro offer,
 Play free-trial offer) before any code. "No refunds" can't be promised (Apple/Google own refunds).
 
-### Best Buy: open to shoppers 🟡
+### Best Buy: open to shoppers ✅ (checked 2026-12-16)
+**Open on prod:** `BESTBUY_SCAN_ENABLED = true` (since 2026-11-18) and `stores.enabled = true` for `bestbuy`. The owed
+items below are done: `/health` reads `priceFeeds.bestbuy: available` from Railway; the drizzle ledger has 0041's row
+(`when` 1793300000000); `REVIEWER_NOTES.md` names Best Buy as active and in its third-party table, and the PDF was
+re-rendered 2026-12-16. Left to the operator: upload that PDF with the next submission. History follows.
+
 **Code finished (Priceback #504, 2026-10-28)**: the parser ships in every build as an **admin-preview** store.
 Prod `BESTBUY_SCAN_ENABLED = false` (checked 2026-11-04). Owed first (`Technical/BestBuy/Price_Feed.md` §"Owed"):
 - 🔴 Reviewer notes: **when the store opens to shoppers**, add Best Buy to the third-party services table and
