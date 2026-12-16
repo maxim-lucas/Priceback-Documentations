@@ -16,6 +16,29 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-16 — A Quebec Business Centre shopper's 24 scans: repaired to the cent, two-page scans merged, review queue emptied
+
+- **Asked (Maxim):** fix one big account's receipt scans: *"balance them to the cent while documenting all problems so
+  we can optimize the parser, some scans are partials and needs to be merged together or separated … fix any receipt in
+  the queue for review, also some drops are in the potential price drops while having the same savings in the price drop
+  queue (example Pepsi and pepsi diet) fix everything"*.
+- **Done (data, prod):**
+  - 24 scans read from their photos: 19 purchases, 9 already correct.
+  - 9 receipts repaired with `repairBadScanReceipt.js` (deployed c3c33cb9).
+  - 5 page-2 scans merged into their page 1 and retired (`rejectReceipt`, no push).
+  - The one other unreviewed receipt (`m5h0c`) repaired.
+  - Review queue: **0**.
+  - Backups: `backup.qcbc_*_20261216`, `backup.m5h0c_*_20261216`.
+  - Ledger + runbook log updated.
+- **Documented, not fixed (needs Maxim):**
+  - RC-87: two-page scans stored as two purchases; proposed: join them at scan.
+  - RC-88: the line misreads; not yet replayed.
+  - Bugs #417: the Pepsi split comes from the limit check on the line quantity; options A/B, recommended A.
+  - 5 credits owed for the retired page-2 scans.
+  - Customer notice drafted, not sent.
+- **Not done:** no parser change and no code change (the Costco parser needs Maxim's go). The repair specs sit on Priceback
+  branch `fix/qcbc-receipts-2026-12-16`, unmerged (a merge = a deploy).
+
 ### 2026-12-16 — Ads audit before the ads release; engagement, scan rate and a plan to 25 % paid
 
 - **Asked (Maxim, scheduled for 03:00):** *"the admob account has been approved, i want you to start audinting the app

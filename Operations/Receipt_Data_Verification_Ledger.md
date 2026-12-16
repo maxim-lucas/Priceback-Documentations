@@ -349,3 +349,48 @@ Photos read from R2; `3eips` also replayed (capture c412) on the shopper's build
 | `r_1793110284881_3eips` | Costco Nepean #540 · 2026-10-26 | photo ✅ (R2) + capture c412 replayed | 2026-10-28 | **Repaired.** 6 lines / 1584.88 → 13 lines / **243.73** (228.03 + 15.70); 6 coupons restored; 2 Shop Card payment "items" and their products removed. Reviewed + skip-optimisation. |
 | `r_1793110195684_mez7p` | Costco Nepean #540 · 2026-10-22 | photo ✅ (R2) | 2026-10-28 | **Unrecoverable** (folded: ~4 of 14 items and the totals hidden). ⏳ To reject + rescan push. |
 | `r_1793156647777_0fs8x` | Costco Gloucester #1362 · 2026-10-27 | photo ✅ (R2) | 2026-10-28 | **Unrecoverable** (payment section only, no items). ⏳ To reject + rescan push. |
+
+### 2026-12-16 — one Quebec Business Centre shopper's 24 scans + the one other receipt in the review queue
+
+Every photo was read from R2. Every live receipt now closes to the cent: Σ lines + TAXE = TOTAL, printed or handwritten.
+- **Repairs:** `backend/scripts/repairBadScanReceipt.js` with the deployed commit c3c33cb9. Specs are in
+  `backend/data/bad-scan-repairs/<id>.json` on branch `fix/qcbc-receipts-2026-12-16` (not merged).
+- **Page-2 retirements:** `lib/receiptRejection.rejectReceipt`, called directly, so no rescan push.
+- **Backups:** `backup.qcbc_{receipts,items,price_points,drop_queue,watch_regs}_20261216`,
+  `backup.qcbc_reviewstamp_20261216` and `backup.m5h0c_{receipt,items,price_points}_20261216`.
+- **Staged drops:** 11 pending rows on the misread lines were removed first (no units told, none reviewed). The next
+  sweep re-stages drops from the corrected lines.
+- **Not touched:** no claim, no notification, `credit_ledger`.
+
+Root causes: `Technical/Receipt_Parser_Root_Causes.md` RC-87 (two-page scans) and RC-88 (line misreads).
+
+| Receipt id | Store / date | Evidence | Verified | Result |
+|---|---|---|---|---|
+| `r_1797453420465_mdcgw` | Terrebonne #525 · stored 2026-12-16 | photo ✅ | 2026-12-16 | **Correct** (1 445,40). Footer out of frame: the date is the scan date and can't be verified. Left as is. |
+| `r_1797456147523_bt4na` | Anjou BCTR #1447 · 2026-12-12 | photo ✅ | 2026-12-16 | **Correct** (797,07). |
+| `r_1797456252968_2tjx4` | Anjou BCTR #1447 · 2026-12-12 | photos ✅ (2 pages) | 2026-12-16 | **Repaired + merged.** 1 003,57 → **2 349,40** (2 253,04 + 96,36), 54 lines (20 fees). 3 coupons. |
+| `r_1797456327549_dh14x` | ″ page 2 | photo ✅ | 2026-12-16 | **Retired** into `2tjx4` (was total 96,36 = the TAXE, warehouse #1446). |
+| `r_1797456381252_mds1k` | Terrebonne #525 · 2026-12-12 | photo ✅ (page 1 only) | 2026-12-16 | **Repaired.** 1 345,23 / tax 0 → **1 320,43** / 40,69 (handwritten total; TPS+TVQ on the FP lines). ANNUL applied, 9 coupons. |
+| `r_1797456436129_vkqjn` | Terrebonne #525 · 2026-12-08 | photo ✅ | 2026-12-16 | **Repaired.** 453,92 → **1 215,72** (CAFE KCUP 20 @ 52,99 less 300,00 restored; PITA 69,90). |
+| `r_1797456500269_siuew` | Terrebonne #525 · 2026-12-05 | photo ✅ | 2026-12-16 | **Correct** (778,82). Stamped reviewed. |
+| `r_1797456551009_kawmk` | Anjou BCTR #1447 · 2026-12-05 | photos ✅ (2 pages) | 2026-12-16 | **Repaired + merged.** 998,56 → **2 007,33** (1 923,86 + 83,47), 53 lines. |
+| `r_1797456594376_uc33l` | ″ page 2 | photo ✅ | 2026-12-16 | **Retired** into `kawmk`. |
+| `r_1797456645664_rq02a` | Anjou BCTR #1447 · 2026-12-03 | photo ✅ | 2026-12-16 | **Correct** (1 234,85, 95 items). Header cut off. Stamped reviewed. |
+| `r_1797456778301_9cngm` | Terrebonne #525 · 2026-11-28 | photos ✅ (2 pages) | 2026-12-16 | **Repaired + merged.** 852,47 → **1 812,07** (1 782,90 + 29,17), 170 items, RABAIS 71,80 ✓. 7 bad crowd copies removed. |
+| `r_1797456823301_2itfm` | ″ page 2 | photo ✅ | 2026-12-16 | **Retired** into `9cngm`. |
+| `r_1797456864089_sojbk` | Anjou BCTR #1447 · 2026-11-28 | photos ✅ (2 pages) | 2026-12-16 | **Repaired + merged.** 987,37 → **1 956,42** (1 831,70 + 124,72). RITZ/A&W fixed, DOVE coupon 72,00 applied. |
+| `r_1797456938691_h51l6` | ″ page 2 | photo ✅ | 2026-12-16 | **Retired** into `sojbk`. |
+| `r_1797456966451_9pym0` | Terrebonne #525 · 2026-11-26 | photo ✅ | 2026-12-16 | **Correct** (697,43). Stamped reviewed. |
+| `r_1797457151460_9mi3z` | Anjou BCTR #1447 · 2026-11-25 | photo ✅ | 2026-12-16 | **Correct** (638,82). |
+| `r_1797457185351_ptrre` | Terrebonne #525 · 2026-11-25 | photo ✅ | 2026-12-16 | **Correct** (225,06). |
+| `r_1797457300279_klpyc` | Anjou BCTR #1447 · 2026-11-25 | photo ✅ | 2026-12-16 | **Repaired.** 8 265,31 → **1 423,98**. SCOTTIES, 2BITE and CRAISINS restored; AUGER BLANC 6,99. |
+| `r_1797457348538_4n1xc` | Anjou BCTR #1447 · 2026-11-21 | photo ✅ | 2026-12-16 | **Correct** (1 006,96). |
+| `r_1797457402181_e0k5h` | Anjou BCTR #1447 · 2026-11-21 | photos ✅ (2 pages) | 2026-12-16 | **Repaired + merged.** 821,91 → **2 132,53** (2 084,74 + 47,79). CRISCO 18 @ 7,99, MANGUE coupon, voids applied. |
+| `r_1797457435851_ymjnk` | ″ page 2 | photo ✅ | 2026-12-16 | **Retired** into `e0k5h` (it had a `21 Nov` junk line). |
+| `r_1797457459531_dzj96` | Terrebonne #525 · 2026-11-21 | photo ✅ | 2026-12-16 | **Correct** (1 832,78). Stamped reviewed. |
+| `r_1797457488570_lhz4r` | Trois-Rivières #518 · 2026-11-19 | photo ✅ | 2026-12-16 | **Repaired.** 488,99 → **492,83**. PEPSI 5 @ 16,09; crowd copy 839627 (Pepsi 0,96) removed. |
+| `r_1797457529109_uwulv` | Terrebonne #525 · 2026-11-17 | photo ✅ | 2026-12-16 | **Correct** (714,35). Line 16787 name `TOSTITOS R 104.86` → `TOSTITOS R`. |
+| `r_1797459159475_m5h0c` *(another shopper)* | Boucherville #532 · 2026-11-28 | photo ✅ | 2026-12-16 | **Repaired.** 205,72 → **185,92** (165,02 + 20,90). AIRPODS 5 138,99 restored, ECOFRAIS 0,55, `TAKE 20,90` removed. |
+
+Owed (Maxim's call): the 5 retired page-2 scans each cost the shopper 1 credit (`credit_ledger` type 3, refs above); not
+refunded. Review queue (unreviewed, purchase + 30 ≥ today, not deleted): **0** after this pass.
