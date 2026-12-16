@@ -408,8 +408,11 @@ acc as (
    and u.sub not in (select sub from adm) and u.sub not in (select sub from par)
    and lower(coalesce(u.email,'')) not in (select e from exe)
    and coalesce(u.ip_country,'') <> 'EG'
-   and upper(replace(coalesce(u.postal_code,''),' ','')) not in ('K1W0P9','J0N1P0','J7R3M9','H7T2Y2','K4A0Y9'))
+   and upper(replace(coalesce(u.postal_code,''),' ','')) not in (/* the excluded postal codes */))
 ```
+
+The excluded postal codes are the test and partner households of `Technical/Shopper_Profiles_And_Conversion_Filters.md`;
+they are not repeated here.
 
 - **Q1 funnel by cohort:** per account, `exists(receipts)`, `count(receipts)`, first `topup_refs`,
   `subscription_started_at` unless `subscription_is_sandbox`; grouped by sign-up month.
