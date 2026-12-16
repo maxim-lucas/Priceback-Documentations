@@ -46,6 +46,32 @@ Maintenant avec Best Buy ! Numérisez vos reçus et PriceBack surveille chaque p
 Never promise a refund on a Black Friday / Cyber Monday / Boxing Day price itself: Best Buy does not price-match those
 (`shared/storePolicyPeriods.js`, the `excludes` periods).
 
+### Ads lines: only once the iOS build shows ads (2026-12-16)
+
+The descriptions below match the live listing (4.2.1, read from the public App Store lookup on 2026-12-16). They
+carry **no ads wording**, because the iOS app links no ads SDK (plan 19, decision D9: iOS stays ad-free). An earlier
+version of this file had an "EARN FREE CREDITS / watch a short video" block and "with no ads" in the SUBSCRIPTIONS
+paragraph; the live listing never had them. Pasting them while iOS shows no ads describes a feature the app does not
+have (Guideline 2.3.1, accurate metadata). Add them back only when an iOS build that shows ads is approved, and the
+video block only when rewarded ads are on (decision D7):
+
+EN, before YOUR DATA, YOUR CONTROL (rewarded ads only):
+```
+EARN FREE CREDITS
+Watch a short video whenever you like and earn free credits to unlock more price drops. It's optional, and subscribers enjoy everything ad-free.
+```
+EN, SUBSCRIPTIONS, first paragraph: "… for unlimited scans and price drops, with no ads:"
+
+FR, avant VOS DONNÉES, VOTRE CONTRÔLE (vidéos récompensées seulement) :
+```
+GAGNEZ DES CRÉDITS GRATUITS
+Regardez une courte vidéo quand vous le voulez et gagnez des crédits gratuits pour débloquer plus de baisses de prix. C'est facultatif, et les abonnés profitent de tout sans publicité.
+```
+FR, ABONNEMENTS, premier paragraphe : « … pour des numérisations et des baisses de prix illimitées, sans publicité : »
+
+The Play listing is edited in Play Console. For the Android ads release, "Unlimited: no ads" may stay; a video
+line only with rewarded ads (plan 19 §10).
+
 ---
 
 ## Description, English (en-CA)
@@ -74,14 +100,11 @@ WATCH YOUR SAVINGS GROW
 • Every refund you claim, and your total saved, in one place.
 • Export a PDF report anytime.
 
-EARN FREE CREDITS
-Watch a short video whenever you like and earn free credits to unlock more price drops. It's optional, and subscribers enjoy everything ad-free.
-
 YOUR DATA, YOUR CONTROL
 Your receipts are backed up to your account, so they survive a reinstall. Download everything or delete your account from Profile at any time. We never sell your data.
 
 SUBSCRIPTIONS
-PriceBack is free to start with pay-as-you-go credits. PriceBack Unlimited is an optional auto-renewable subscription for unlimited scans and price drops, with no ads:
+PriceBack is free to start with pay-as-you-go credits. PriceBack Unlimited is an optional auto-renewable subscription for unlimited scans and price drops:
 • Unlimited Monthly: billed every month.
 • Unlimited Annual: billed every year.
 • Unlimited Monthly (Free Week): a 1-week free trial for eligible new subscribers, then billed every month.
@@ -121,14 +144,11 @@ REGARDEZ VOS ÉCONOMIES GRANDIR
 • Chaque remboursement réclamé et votre total économisé, au même endroit.
 • Exportez un rapport PDF à tout moment.
 
-GAGNEZ DES CRÉDITS GRATUITS
-Regardez une courte vidéo quand vous le voulez et gagnez des crédits gratuits pour débloquer plus de baisses de prix. C'est facultatif, et les abonnés profitent de tout sans publicité.
-
 VOS DONNÉES, VOTRE CONTRÔLE
 Vos reçus sont sauvegardés dans votre compte et survivent à une réinstallation. Téléchargez tout ou supprimez votre compte depuis Profil à tout moment. Nous ne vendons jamais vos données.
 
 ABONNEMENTS
-PriceBack est gratuit pour commencer, avec des crédits à l'utilisation. PriceBack Illimité est un abonnement facultatif à renouvellement automatique pour des numérisations et des baisses de prix illimitées, sans publicité :
+PriceBack est gratuit pour commencer, avec des crédits à l'utilisation. PriceBack Illimité est un abonnement facultatif à renouvellement automatique pour des numérisations et des baisses de prix illimitées :
 • Illimité mensuel : facturé chaque mois.
 • Illimité annuel : facturé chaque année.
 • Illimité mensuel (semaine gratuite) : un essai gratuit d'une semaine pour les nouveaux abonnés admissibles, puis facturé chaque mois.
