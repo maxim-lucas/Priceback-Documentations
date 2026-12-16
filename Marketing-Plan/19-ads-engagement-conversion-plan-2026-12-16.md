@@ -48,11 +48,17 @@
     ours before it, never blocks the claim. Prod 2026-12-16: 117 shoppers ever claimed, 34 on two receipts or more.
     Native module: next store build only. The local Android release build links it (`ExpoStoreReview`, Play's review
     classes in the dex); iOS cannot be built on Windows.
+  - **Doc 17 B** built: Priceback **#944** (stacked on #942, merged after it). After a written claim of $1 or more, a
+    "Share PriceBack" card under the receipt header: the OS share sheet with the amount, the shopper's invite code and
+    `priceback.ca/app?s=share` (the site's `/app` already counts `s` as a source and passes it to Play). The credits
+    are named only to a shopper known to be on Pay-as-you-go; no code on the phone yet opens Invite friends. Views
+    `ClaimShare` / `ClaimShare.share` measure shares per claim. Doc 17 A's image card is not built (it needs an
+    image-capture native module; the text share carries the same message).
   - **§9 M1** built: Priceback **#943**. Each paywall door that the screen before it cannot tell
     apart names itself (`paywallNav.PAYWALL_DOORS`: Home 4, Profile 4, Plan & credits 2, the ad banner 1), and the
     paywall records the view `Paywall.<door>` right after `Paywall` (unchanged, so the dashboard's count is unchanged).
     Measured by §13 Q13 from the next store build.
-  - All four are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so they
+  - All five are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so they
     are merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`, one at a time.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
@@ -358,7 +364,7 @@ The new `productPage` slot is not built: it needs a build (an `<AdBanner slot="p
 | E2 | Weekly "new savings at your warehouse" push, Thursday 9:00 local (savings change weekly), with the count and the best saving in the shopper's departments | A reason to open the app every week; today the push loop serves only shoppers with drops |
 | E3 | Search: name forms and brands that find nothing ("le creu", "playstation 5") get a closest-match line already (server typo fallback); add brand and model synonyms from the empty-search list every week (Admin → How the app is used) | 41.6 % → 20 % empty |
 | E4 | Price history page: "Lowest in 90 days" / "Usually on sale every N weeks" line when the history says so. **Built (#940): "Lowest price in n days"; the "usually on sale" line is not built** | Turns a lookup into a decision; the most-viewed content page |
-| E5 | A shopper who claimed money: the share card and a store review prompt right after (doc 17). **Review prompt built (#942); the share card (doc 17 A) and the referral line (B) are not** | Spread at the moment of joy |
+| E5 | A shopper who claimed money: the share card and a store review prompt right after (doc 17). **Review prompt built (#942), the referral share card (doc 17 B) built (#944); the image card (A) is not** | Spread at the moment of joy |
 
 ## 8. Scan rate
 
