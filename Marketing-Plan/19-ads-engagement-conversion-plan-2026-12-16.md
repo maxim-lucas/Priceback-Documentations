@@ -126,6 +126,13 @@ iOS 689 accounts (29.8 % scanned, 2.32 % paid); Android 350 (26.3 %, 1.43 %). Qu
   (171 of 197 searchers hit an empty On sale list at least once). Top empty searches: "ps5" (53, 23 shoppers),
   "playstation" (20), Le Creuset, Coors, turkey, Lego, Owala. The On sale side already offers "see the regular price"
   on All prices (`pricesTab.onSaleEmptyState`); it offers nothing to keep the shopper's interest.
+  **Re-measured 2026-12-16 08:20 (§13 Q11):** most of the 41.6 % is a product we have that is simply not on sale (On
+  sale) or has no price at the shopper's warehouse (All prices: "squishmallow" 28 products, none with a warehouse
+  price; "playstation" 39, 5). Searches whose words match **no Costco product at all**: All prices **19.2 %**, On sale
+  **23.8 %**, about **21 %** together. That rest is item numbers we do not have, products Costco does not sell here
+  ("écharpe missoni", "tête de moine") and typos. French words are not the cause: "téléviseur" is in 426 names,
+  "bière" 66, "mélangeur" 36. So E3's target is the 21 %, and E1 (a watch on a product not on sale) is the lever for
+  the On sale side.
 - Push permission granted: 712 of 1,095 (65 %).
 - Paywall since 12-14: 23 shoppers saw it, **0 bought** afterwards. 8 payments since 12-01, all from older cohorts
   except 2.
@@ -233,7 +240,7 @@ basics: this week's savings at their warehouse, credits for drops, ads.
 | Paid by day 35, new sign-ups | 0.4 % (Dec), 1.9 % (all) | 4-5 % | 10-12 % | **20-25 %** with stage 3 |
 | Paid, of shoppers who got a drop | 11 % | 20 % | 25 % | 30 % |
 | Weekly price browsers | 435 | +15 % | +40 % | |
-| Searches that find nothing | 41.6 % | 30 % | 20 % | |
+| Searches that find nothing | 41.6 % (of which ~21 % match no product at all, §2.3) | 30 % | 20 % | |
 | Scan screen opened → scanned | 40 % | 50 % | 60 % | |
 
 ## 6. Ads
@@ -337,8 +344,14 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
 
 ## 9. Measurement to add
 
-- A `paywall` row in `app_usage_events` with the reason it opened (`drop_locked`, `price_check`, `profile`, …) and
-  an outcome row (`purchase` / `close`), so the paywall's own conversion is measurable by entry point.
+- ~~A `paywall` row in `app_usage_events`~~ **Already measurable (found 2026-12-16):** the paywall records the screen
+  `Paywall` when it opens (builds since 2026-12-14); the screen before it (before `Scan`, which hosts it) is the entry,
+  and a purchase within 60 minutes (`subscription_events` INITIAL_PURCHASE / NON_RENEWING_PURCHASE / PRODUCT_CHANGE,
+  `credit_ledger` topup_purchase) is the outcome (§13 Q12). **Baseline 12-14 → 12-16: 39 views by 25 shoppers, 0
+  purchases within 60 minutes.** Entries: Home 29 views (18 shoppers), Profile 5, Receipts 2, Deals, Manage
+  subscription and To claim 1 each. Home has four doors (the promo panel, "See plans", the hero, the guarantee strip)
+  that this cannot tell apart; the `reason` param (`paywallNav.openPaywall`) is passed only by the lock surfaces. Worth
+  adding to the screen name in the next app build if Maxim wants Home's doors told apart (`Paywall.<door>`).
 - Store console installs per day (Play, App Store Connect) against new accounts per day, to know install → account.
 - Per-slot AdMob units (A9).
 
@@ -441,6 +454,13 @@ they are not repeated here.
 - **Q6 province × cohort, drop size, debt:** as Q3, bucketed.
 - **Q7 searches:** `kind='search'`, last 14 days, `results = 0` by screen and by query.
 - **Q8 money:** `topup_refs` by product; `subscription_events` by product and event type.
+- **Q11 searches that match no product (2026-12-16):** each empty search's query, accents folded, every word a
+  substring of a Costco `products.search_text`; empty searches whose query matches none, over all searches, by screen.
+  A lenient test (substring, no synonyms), so the true "nothing at all" rate is at most this.
+- **Q12 paywall funnel (2026-12-16):** `app_usage_events` `kind='screen'`, `lag(screen)` and `lag(screen, 2)` per
+  account ordered by `occurred_at, id`; a `Paywall` row's entry is the screen before `Scan` (the route that hosts
+  it); the outcome is a purchase by the same account within 60 minutes (`subscription_events` INITIAL_PURCHASE /
+  NON_RENEWING_PURCHASE / PRODUCT_CHANGE, not sandbox; `credit_ledger` `topup_purchase`, not sandbox).
 
 Sources for §6.1: AdMob program policies (support.google.com/admob/answer/6128543), implementation guidance
 (answer/2936217), banner implementations (answer/6275345), inline adaptive banners
