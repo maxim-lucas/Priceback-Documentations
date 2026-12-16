@@ -157,7 +157,11 @@ design rules, §7. What can still go wrong once it is on:
 Turn it on from the web console on **dev** first, watch *Read by* on the desk and the Gemini budget on `/health`,
 then production. Do P1-3 first: the admin-repair gap is the same class as the re-read gap.
 
-### "Deals this week" feed 🟡
+### "Deals this week" feed ✅ superseded (checked 2026-12-16)
+The Deals tab is this feed: this week's official savings at the shopper's warehouse, searchable, with filters
+(`DealsScreen`, `services/pricesTab.dealsRequest`, since 2026-11-20). What follows is the 2026-11-04 note, kept for
+history: `getActiveFlyerOffers` (`priceService`) still has no screen calling it.
+
 Backend done: `GET /api/flyer/active?region=` (sorted by savings %). **No screen consumes it** (checked
 2026-11-04). Needs P1-1 first, or the feed is empty after every deploy. Also open from the old Phase 2: a
 DetailScreen badge for the `crowdsourced` complement on `/api/check-price`.
