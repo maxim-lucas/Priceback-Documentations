@@ -127,3 +127,31 @@ select key, value->'days', value->'lastCheck' from priceback.kv_state where key 
 
 `trigger`: `new_savings_listed`, `first_check`, `fallback`, `format_drift`, `resume_after_interruption`
 (none = a fixed-hours source or a manual run).
+
+## 8. costco.ca online savings: Costco's display-price service (2026-12-16)
+
+Approved by Maxim on 2026-12-16 (*"2 with a fallback at 1"*). The "$450 OFF" a costco.ca product page shows under its
+price is not in the page's HTML or JSON-LD: the page asks Costco's display-price service for it.
+
+- **Request:** `GET https://gdx-api.costco.com/catalog/product/dispprice-api/v3/display-price?whsNumber=894&clientId=<cabc>&item=<item numbers, comma-joined, at most 20>&locale=en-CA&country=CA&state=ON`, header `Client-Identifier: <catalog_api_client_identifier>`.
+  The item number, never the page's product id (404); 21+ items is a 400. The identifiers come from a product page's
+  config ("PDP Price-Lite API V3"), read at the start of every run, with today's values as the fallback
+  (`costcoDisplayPriceSource.FALLBACK_CONFIG`).
+- **Answer:** `priceData[].displayPrice[].onlinePrice`, `discounts[].promotions[]` with `calculatedDiscountAmount`,
+  `promotionStartDate` / `EndDate` (08:00Z, midnight on the **US** Pacific clock: `America/Los_Angeles`, never
+  `America/Vancouver`, which keeps UTC−7 all year since Nov 2026) and the text "Valid for orders placed MM/DD/YY to
+  MM/DD/YY" (preferred when present).
+- **Two sources (migration 0094, type `costco_web`, `config.mode = "display_price"`, `onlineOnly: true`):**
+  `costco_ca_online` reads every item the costco.ca catalogue harvest lists (~15,200, newest first) daily at 04:00
+  Toronto (promotions start at 03:00 Toronto), `min_items` 5000; `costco_ca_online_watched` reads only the items on
+  costco.ca online purchases of the last 45 days, at 10:00 and 22:00 Toronto, the fallback when the night read fails or
+  a saving starts during the day. A display-price run is judged against the items it asked for (fewer than half read =
+  nothing written), not against its last success.
+- **Cost (measured 2026-12-16):** 15,238 catalogue items → 762 requests a night at one request per 600 ms, about 12
+  minutes of one Railway worker (the delay, plus the service's answer time); egress is a few KB a request, not yet measured on Railway; the watched run is 1 request (7 items today). No paid service.
+- **Failures:** a 403/429 ends the run as blocked; three failed batches with nothing read, or nothing read at all, is an
+  error, never "0 savings"; an unreadable promotion is counted and sampled (`details.unreadableSamples`) and feeds the
+  format-drift alarm (§6).
+- The coupon book's "Online Only" tiles are read too since the same day (channel `online`), so both are online-only
+  savings (see `Price_Drop_Sweep_Rules.md`, "Online savings").
+
