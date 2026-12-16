@@ -37,7 +37,7 @@ How to work this file:
 |---|---|---|---|
 | P0-1 | **Prod schema in step with `main`** | ✅ prod ledger = `main` through **0044** (ids 53/54 applied 11-04 after the admin-403 outage). All 21 crons green over 48 h (`job_runs`). | Standing rule: compare the prod ledger with `backend/db/migrations/meta/_journal.json` **before every merge** that carries a migration. ⚠️ Ledger trap: row id 52 holds **0042**'s hash at **0041**'s `when` (1793300000000). When `0041_national_province` reaches `main`, the migrator will skip it (the last `created_at` is 0044's). Insert its ledger row by hand, as `Technical/BestBuy/Price_Feed.md` already says. |
 | P0-2 | **RevenueCat on prod** (partner plan codes for Kickstarter rewards, #527, grant through RC) | ✅ prod `/health`: `revenuecat: configured, webhook: configured, syncApi: configured` (supersedes the July "webhook never delivered" note). | Before Nov 10: redeem **one** plan code on a real prod account end to end (code → RC promotional `unlimited` → app shows Unlimited → `partner_attributions.plan_granted_at` set). Generate the reward codes with `scripts/generate-partner-codes.js --per-pack` only after that passes. |
-| P0-3 | **Bug #359 queue rows**: 5 corrected $5.00 drumstick drops (4536/4537/4540/4541/4711) | pending in prod | Maxim approves them on the desk. No code. |
+| P0-3 | **Bug #359 queue rows**: 5 corrected $5.00 drumstick drops (4536/4537/4540/4541/4711) | pending in prod | Maxim approves them on the desk. No code.  · **✅ checked 2026-12-16: all five rows are `sent` on prod** |
 
 ---
 
@@ -47,20 +47,20 @@ Full evidence and proposed fixes: `Roadmap/App_Audit_2026-11-09.md` (main @ `709
 
 | # | Item | Status 2026-11-09 | What to do |
 |---|---|---|---|
-| A-H2 | **Vision OCR monthly cap** — prod at **195 / 1 000** on Nov 10; past it every scan is `503` until Dec 1 | open ✔ | Raise `OCR_MONTHLY_LIMIT` in Admin · Quotas today (≈US$1.50 per extra 1 000); confirm GCP billing is on. Roadmap: a soft cap (alert + per-device tightening) instead of a global refusal. |
-| A-H3 | **42 drops pending manual approval**; rows 6032 and 716 have claim windows ending **2026-11-10**, 4837/8825 on 11-11 | open ✔ | Approve the queue today. Roadmap (server): alert when a pending row's window closes in ≤ 3 days; auto-approve official-source (Same-Day / costco.ca) savings drops that pass every check. |
-| A-H4 | **Kickstarter plan codes never exercised on prod** (`partner_attributions` = 0, no code with plan months) — P0-2 still open | open ✔ | Generate one plan code, redeem it on a real prod account, verify RC entitlement + `plan_granted_at`, then generate backer codes. |
+| A-H2 | **Vision OCR monthly cap** — prod at **195 / 1 000** on Nov 10; past it every scan is `503` until Dec 1 | open ✔ | Raise `OCR_MONTHLY_LIMIT` in Admin · Quotas today (≈US$1.50 per extra 1 000); confirm GCP billing is on. Roadmap: a soft cap (alert + per-device tightening) instead of a global refusal.  · **✅ checked 2026-12-16: the soft cap shipped (`lib/ocrSoftCap.js`: past `OCR_MONTHLY_LIMIT` 1000, subscribers and admins scan as usual, others 10/day, refused only past `OCR_HARD_MONTHLY_LIMIT` 5000)** |
+| A-H3 | **42 drops pending manual approval**; rows 6032 and 716 have claim windows ending **2026-11-10**, 4837/8825 on 11-11 | open ✔ | Approve the queue today. Roadmap (server): alert when a pending row's window closes in ≤ 3 days; auto-approve official-source (Same-Day / costco.ca) savings drops that pass every check.  · **✅ moot 2026-12-16: every window named closed in November; the queue is worked daily** |
+| A-H4 | **Kickstarter plan codes never exercised on prod** (`partner_attributions` = 0, no code with plan months) — P0-2 still open | open ✔ | Generate one plan code, redeem it on a real prod account, verify RC entitlement + `plan_granted_at`, then generate backer codes.  · **✅ checked 2026-12-16: 4 `partner_attributions` rows on prod (codes have been redeemed)** |
 
 ## P1″: server-side rows from the 2026-11-09 audit
 
 | # | Item | Fix (server only) | Old builds |
 |---|---|---|---|
 | A-H1 | ~~**Auto-claimed expired drops show as Claimed and count as saved**~~ **Done 2026-12-07** (`fix/missed-expired-claims`): the sweep is retired, items carry `claimSource`, `savings.claimedInTime` / `claimedLate` are added, and 3.6.9+ reads a swept or late claim as Missed / Expired (`Technical/Missed_And_Expired_Claims.md`). Prod on 2026-12-07: 234 of 309 claimed lines, $1,181.96, were the sweep's. Open: the optional datafix (clear `claimed_at` on the swept rows), which waits for Maxim | Additive only | Builds ≤ 3.6.8 keep showing the existing swept rows as claimed until the datafix; no new ones appear |
-| A-M1 | **`main` CI red**: 2 stale assertions in `priceDropLockedPush.test.js` (#556 copy); `adminConsoleRoutesDb` growth-guard test fails locally too — settle whether the purge guard skips when the scan has no count for a group | Fix tests; fix the guard if it is the guard | n/a |
-| A-M2 | **$0 one-line "Costco" receipts from Outlook on builds 56–59** (#368's phone-only half) | Refuse a NEW receipt with no priced line and no image: `422`, terminal, before the charge | 3.5.1+ show "not backed up"; ≤ 3.5.0 silent — both better than a phantom receipt |
-| A-L1 | Drizzle ledger: 0042 under 0041's `when`; no row for 0046 | Insert the two rows by hand | n/a |
-| A-L2/L3 | `/health` says `version 2.7.0`; `NODE_ENV` unset on Railway | Bump/report SHA; set `NODE_ENV=production` | n/a |
-| A-L5 | Dead routes `POST /api/check-all`, `DELETE /api/me/observations` | Remove or label | no caller on any build |
+| A-M1 | **`main` CI red**: 2 stale assertions in `priceDropLockedPush.test.js` (#556 copy); `adminConsoleRoutesDb` growth-guard test fails locally too — settle whether the purge guard skips when the scan has no count for a group | Fix tests; fix the guard if it is the guard | n/a  · **✅ checked 2026-12-16 on `main` (c3c33cb9), dev DB: `priceDropLockedPush` 20/20, `adminConsoleRoutesDb` 31/31** |
+| A-M2 | **$0 one-line "Costco" receipts from Outlook on builds 56–59** (#368's phone-only half) | Refuse a NEW receipt with no priced line and no image: `422`, terminal, before the charge | 3.5.1+ show "not backed up"; ≤ 3.5.0 silent — both better than a phantom receipt  · **✅ checked 2026-12-16: `lib/phantomReceipt`, the server refuses a new $0 receipt with no priced line and no file** |
+| A-L1 | Drizzle ledger: 0042 under 0041's `when`; no row for 0046 | Insert the two rows by hand | n/a  · **✅ superseded 2026-12-16: prod's ledger is hand-maintained (105 rows, newest = journal head 0094) and parity is the schema fingerprint; `db:migrate` never runs on prod** |
+| A-L2/L3 | `/health` says `version 2.7.0`; `NODE_ENV` unset on Railway | Bump/report SHA; set `NODE_ENV=production` | n/a  · **✅ checked 2026-12-16: `/health` reports `commit`; Railway production has `NODE_ENV=production`. (`version` is backend/package.json's, kept)** |
+| A-L5 | Dead routes `POST /api/check-all`, `DELETE /api/me/observations` | Remove or label | no caller on any build  · **✅ checked 2026-12-16: `POST /api/check-all` is gone; `DELETE /api/me/observations` is kept on purpose (the privacy policy promises it)** |
 
 ## P2″: phone rows from the 2026-11-09 audit → 3.6.2
 
