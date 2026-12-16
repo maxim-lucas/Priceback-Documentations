@@ -14,8 +14,23 @@
   binary links the ads SDK and `ADS_ENABLED` is off.
 - **Merged:** Priceback **#934** (`dbbb35a2`, 2026-12-16): C1-C4, full mobile suite 559 suites / 16,962 tests green,
   `adRewardsDb` 9/9 on dev. Backend additive (two `app_config` keys read from code defaults, no migration).
-- **Next:** phase 6 Android emulator check (local build, test ad units only), phase 7 RECAP + Task_Log. Then the
-  roadmap, in order (continuation prompt).
+- **Merged after:** Priceback **#935** (`578a5795`): the coverage floors for the ad files (adsService was 97.75 % lines
+  against its 98 % floor after #934; one unreachable try/catch removed, one ATT case added; floors for `adPlacements`).
+- **Phase 6, Android emulator check:** done 2026-12-16 04:37. A local release build of `main` at `dbbb35a2` with the
+  ads lane on (`ADS_ENABLED=true` in `.env.local`, SDK autolinked: 70 `react-native-google-mobile-ads` Gradle tasks,
+  `com/google/android/gms/ads` in the dex), x86_64, on the `Medium_Phone_API_37.0` emulator (Android 17). Checked in
+  the APK: AdMob app id from `app.json` (real, as Google supports), **only Google's test unit ids**
+  (`ca-app-pub-3940256099942544/…`) in the bundle and in `extra.admobBannerUnitId`, API = the development backend.
+  Result: installs, launches, onboarding and the sign-in screen render, the three AdMob view managers register,
+  **0 crashes** (crash buffer empty), 0 JS errors; the SDK is not started before sign-in (no `Ads` log lines), as the
+  gate intends. **Not seen:** a banner itself. Ads are for a signed-in free account, and the emulator has no Google
+  account (the sign-in is Google only); there is no iOS simulator on Windows. The APK is kept for a device check:
+  `D:\Workspace\Repository\Priceback\local-builds\priceback-4.2.2-b80-ads-lane-test-ids-devbackend.apk` (dev
+  backend, test ads only: safe to sign in and look).
+- **Phase 7:** RECAP and Task_Log updated. Then the roadmap went on (continuation prompt): Performance P4 (#936), D1
+  (#937), P3 / P8 re-measured (they wait for P2b), Security M-2 step 1 (#938) and the roadmap's statuses reconciled.
+- **Next for Maxim:** decisions D1-D11 (§12); a device check of the banners with the APK above; the iOS steps of rule
+  0b (c-e) and A7.
 
 ---
 
