@@ -29,6 +29,22 @@
   backend, test ads only: safe to sign in and look).
 - **Phase 7:** RECAP and Task_Log updated. Then the roadmap went on (continuation prompt): Performance P4 (#936), D1
   (#937), P3 / P8 re-measured (they wait for P2b), Security M-2 step 1 (#938) and the roadmap's statuses reconciled.
+- **Phase 8 (2026-12-16 day), plan items that need no decision:**
+  - §9's paywall event: already measurable from screen views; baseline 39 views, 25 shoppers, 0 purchases within
+    60 minutes (Q12, docs #427).
+  - §2.3's empty searches re-measured: about 21 % match no product at all; the rest of the 41.6 % is products not on
+    sale or not priced at the shopper's warehouse (Q11). Of 108 item numbers that found nothing in 30 days, 69 are
+    products we have, none with a price at the warehouse searched. A coverage gap, not a search defect: E3's synonyms
+    would move little.
+  - **E4** built: Priceback **#940**, "Lowest price in n days" under today's price on the price history page, one rule
+    (`PriceHistorySeries.lowestInDays`, 30 days minimum).
+  - **2.4** built: Priceback **#941**, a "No paper receipt?" card under the scan buttons (Costco or no store): the
+    Costco app steps (Account → Orders and Purchases → the receipt → a screenshot) and "Choose a screenshot" (the
+    Photo library pick). Opening it is counted as the view `ScanAppReceiptTip`, so its use can be measured.
+  - Both are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so both are
+    merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`.
+  - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
+    1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
 - **Next for Maxim:** decisions D1-D11 (§12); a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
@@ -205,7 +221,7 @@ them:
 | 2.1 | **"Tell me when it goes on sale"** on every product page and on the empty On sale search ("ps5": 53 searches, 23 shoppers in 14 days). A push the day a saving starts at the shopper's warehouse. Free: a small number of watches (decision D5); Unlimited: no limit. `Roadmap/Deals_Watchlist.md` is the spec to finish | The Hook model: trigger (the push) → action (open) → variable reward (a saving) → investment (more watches). It is also the most natural paid feature for this audience |
 | 2.2 | **Every warehouse's price and stock** (compare nearby warehouses) and **full price history** marked as Unlimited after the welcome period | Already built for everyone; today nothing tells the shopper it has value |
 | 2.3 | **From browsing to scanning**: on a product page the shopper has bought before ("Bought before" already knows), "Costco refunds the difference if the price drops within 30 days. Scan this receipt and we watch it for you" | Ties the scan to the shopper's own intent at the moment they look at a price they paid |
-| 2.4 | **No receipt at hand → the Costco app's digital receipt.** On the Scan screen, a second path: "No paper receipt? Costco app → Account → Warehouse purchases → screenshot", screenshots are read and approved since #919 | 60 % of shoppers who open Scan leave without scanning. Every Costco member has two years of receipts in the Costco app |
+| 2.4 | **Built (#941).** **No receipt at hand → the Costco app's digital receipt.** On the Scan screen, a second path: "No paper receipt? Costco app → Account → Warehouse purchases → screenshot", screenshots are read and approved since #919 | 60 % of shoppers who open Scan leave without scanning. Every Costco member has two years of receipts in the Costco app |
 | 2.5 | **Goal-gradient on scanning**: "Scan your receipts from the last 30 days: 1 of 3 done, about $X is usually found" | Progress makes the next step feel smaller (Zeigarnik, goal-gradient) |
 
 ### Stage 3 — a welcome period, then a choice (weeks 8-14) → target 20-25 % of new sign-ups
@@ -330,7 +346,7 @@ The new `productPage` slot is not built: it needs a build (an `<AdBanner slot="p
 | E1 | On sale empty search → "Tell me when it goes on sale" (2.1) and the regular price, in one card | 65 % empty On sale searches become a watch |
 | E2 | Weekly "new savings at your warehouse" push, Thursday 9:00 local (savings change weekly), with the count and the best saving in the shopper's departments | A reason to open the app every week; today the push loop serves only shoppers with drops |
 | E3 | Search: name forms and brands that find nothing ("le creu", "playstation 5") get a closest-match line already (server typo fallback); add brand and model synonyms from the empty-search list every week (Admin → How the app is used) | 41.6 % → 20 % empty |
-| E4 | Price history page: "Lowest in 90 days" / "Usually on sale every N weeks" line when the history says so | Turns a lookup into a decision; the most-viewed content page |
+| E4 | Price history page: "Lowest in 90 days" / "Usually on sale every N weeks" line when the history says so. **Built (#940): "Lowest price in n days"; the "usually on sale" line is not built** | Turns a lookup into a decision; the most-viewed content page |
 | E5 | A shopper who claimed money: the share card and a store review prompt right after (doc 17) | Spread at the moment of joy |
 
 ## 8. Scan rate
