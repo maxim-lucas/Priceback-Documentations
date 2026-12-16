@@ -41,8 +41,19 @@
   - **2.4** built: Priceback **#941**, a "No paper receipt?" card under the scan buttons (Costco or no store): the
     Costco app steps (Account → Orders and Purchases → the receipt → a screenshot) and "Choose a screenshot" (the
     Photo library pick). Opening it is counted as the view `ScanAppReceiptTip`, so its use can be measured.
-  - Both are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so both are
-    merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`.
+  - **E5** built: Priceback **#942**, the store's own review prompt right after a claim of $1 or more is written
+    (`services/reviewPrompt.js`, `DetailScreen.confirmClaimLines`), as doc 17 says: from the shopper's **second**
+    claimed receipt, never in the first session, at most once a year on the phone, never while the sign-in is failing,
+    the native API only (`expo-store-review` ~55.0.18: SKStoreReviewController / Play In-App Review), no screen of
+    ours before it, never blocks the claim. Prod 2026-12-16: 117 shoppers ever claimed, 34 on two receipts or more.
+    Native module: next store build only. The local Android release build links it (`ExpoStoreReview`, Play's review
+    classes in the dex); iOS cannot be built on Windows.
+  - **§9 M1** built: Priceback **#943**. Each paywall door that the screen before it cannot tell
+    apart names itself (`paywallNav.PAYWALL_DOORS`: Home 4, Profile 4, Plan & credits 2, the ad banner 1), and the
+    paywall records the view `Paywall.<door>` right after `Paywall` (unchanged, so the dashboard's count is unchanged).
+    Measured by §13 Q13 from the next store build.
+  - All four are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so they
+    are merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`, one at a time.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
 - **Next for Maxim:** decisions D1-D11 (§12); a device check of the banners with the APK above; the iOS steps of rule
@@ -347,7 +358,7 @@ The new `productPage` slot is not built: it needs a build (an `<AdBanner slot="p
 | E2 | Weekly "new savings at your warehouse" push, Thursday 9:00 local (savings change weekly), with the count and the best saving in the shopper's departments | A reason to open the app every week; today the push loop serves only shoppers with drops |
 | E3 | Search: name forms and brands that find nothing ("le creu", "playstation 5") get a closest-match line already (server typo fallback); add brand and model synonyms from the empty-search list every week (Admin → How the app is used) | 41.6 % → 20 % empty |
 | E4 | Price history page: "Lowest in 90 days" / "Usually on sale every N weeks" line when the history says so. **Built (#940): "Lowest price in n days"; the "usually on sale" line is not built** | Turns a lookup into a decision; the most-viewed content page |
-| E5 | A shopper who claimed money: the share card and a store review prompt right after (doc 17) | Spread at the moment of joy |
+| E5 | A shopper who claimed money: the share card and a store review prompt right after (doc 17). **Review prompt built (#942); the share card (doc 17 A) and the referral line (B) are not** | Spread at the moment of joy |
 
 ## 8. Scan rate
 
@@ -366,8 +377,9 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
   `credit_ledger` topup_purchase) is the outcome (§13 Q12). **Baseline 12-14 → 12-16: 39 views by 25 shoppers, 0
   purchases within 60 minutes.** Entries: Home 29 views (18 shoppers), Profile 5, Receipts 2, Deals, Manage
   subscription and To claim 1 each. Home has four doors (the promo panel, "See plans", the hero, the guarantee strip)
-  that this cannot tell apart; the `reason` param (`paywallNav.openPaywall`) is passed only by the lock surfaces. Worth
-  adding to the screen name in the next app build if Maxim wants Home's doors told apart (`Paywall.<door>`).
+  that this cannot tell apart; the `reason` param (`paywallNav.openPaywall`) is passed only by the lock surfaces.
+  **Built 2026-12-16 (M1, Priceback #943):** every such door now names itself and the paywall records
+  `Paywall.<door>` after `Paywall` (§13 Q13). From the next store build.
 - Store console installs per day (Play, App Store Connect) against new accounts per day, to know install → account.
 - Per-slot AdMob units (A9).
 
@@ -482,6 +494,11 @@ they are not repeated here.
   account ordered by `occurred_at, id`; a `Paywall` row's entry is the screen before `Scan` (the route that hosts
   it); the outcome is a purchase by the same account within 60 minutes (`subscription_events` INITIAL_PURCHASE /
   NON_RENEWING_PURCHASE / PRODUCT_CHANGE, not sandbox; `credit_ledger` `topup_purchase`, not sandbox).
+- **Q13 paywall doors (from the build after 2026-12-16):** as Q12, with the door read from the `Paywall.<door>` row
+  that follows a `Paywall` row for the same account within a few seconds; doors are `home_promo`, `home_low_balance`,
+  `home_subscribe`, `home_guarantee`, `me_export`, `me_get`, `me_plan_card`, `me_guarantee`, `manage_plans`,
+  `manage_resubscribe`, `ad_remove`. A `Paywall` row with no door row is a lock (its `reason`), a deep link or a build
+  before this one.
 
 Sources for §6.1: AdMob program policies (support.google.com/admob/answer/6128543), implementation guidance
 (answer/2936217), banner implementations (answer/6275345), inline adaptive banners
