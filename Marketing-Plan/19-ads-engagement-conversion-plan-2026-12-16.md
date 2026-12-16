@@ -62,7 +62,10 @@
     are merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`, one at a time.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
-- **Next for Maxim:** decisions D1-D11 (§12); a device check of the banners with the APK above; the iOS steps of rule
+- **Found 2026-12-16 (D12, a blocker for BOTH stores' next submission):** the website privacy policy § 4 still
+  describes the "Share Costco prices" switch removed on 2026-11-20. Recommendation and draft text in §12; nothing
+  published. The app's own Privacy fallback text was also false; fixed in Priceback #945.
+- **Next for Maxim:** decisions D1-D12 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
 ---
@@ -478,7 +481,7 @@ and A7 (`skAdNetworkItems` from Google's current list).
 And in Privacy by default, remove "Crowdsourced sharing" from the list of opt-in features; in the retention schedule,
 "retained until you toggle Share Costco prices off" becomes "retained until you delete your account". FR: § 4
 "Contributions collaboratives de prix", the same three changes. The heading also loses "(opt-in only)" / "(opt-in)".
-Also stale, in the app (fixed by Priceback PR `fix/privacy-fallback-text`): the Privacy fallback modal (shown only when
+Also stale, in the app (fixed by Priceback #945, night window): the Privacy fallback modal (shown only when
 the browser cannot open the policy) said receipt photos never leave the phone and that we never collect personal
 information; receipt images are backed up to our storage and the account holds an email and a postal code.
 
