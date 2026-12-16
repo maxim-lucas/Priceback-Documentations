@@ -15613,3 +15613,29 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   `adminReceiptsReviewDb.test.js`. Still open: refusals other than poor quality and unsupported store are not reported to
   the server, so the desk's Rejected list cannot show them (next PR).
 
+
+## 417. One saving on two desks: Pepsi and Diet Pepsi on Potential and on the Price-drop queue (open, 2026-12-16)
+
+- **Date:** 2026-12-16 · **PR:** none yet (business rule, Maxim's call) · **Area:** price-drop sweep, admin desks
+- **Symptom:** Maxim saw one Quebec Business Centre shopper's Pepsi / Diet Pepsi drops on Potential while the same saving (761883 / 761887 /
+  761888, 4 off, ends 2026-12-20) sat on the Price-drop queue as high confidence.
+- **Root cause:** `services/savings/dropConfidence.js` (`within_limit`) compares the saving's limit (1) with the
+  **line's** quantity. The Potential desk lists pending queue rows whose tier is `potential` (`lowConfidence`). So one
+  saving splits by how many units a line carries:
+  - a qty-1 Pepsi Zero line passes, so it goes to the high queue;
+  - Diet Pepsi qty 3, Pepsi qty 4 and qty 6, and Pepsi Zero qty 2 fail, so they go to Potential.
+
+  The parser's grouping makes it worse. Three separate printed Diet Pepsi rows (each with its fees) are one qty-3 line,
+  which is the receipt convention. If they were split, every qty-1 line would pass and be told for more units than the
+  limit allows. 7 of the 15 rows were on Potential for this one reason.
+- **Fix:** not applied. Options for Maxim:
+  - (A, recommended) a drop over the limit stays high confidence, with its units capped at the limit, counted per
+    receipt (`units_approved` ≤ limit across the receipt's lines of that item);
+  - (B) count units per receipt and keep the whole drop on Potential when they exceed the limit.
+
+  Either way, one saving lands on one desk.
+- **Data:** the 11 pending rows on the shopper's misread lines were removed before the receipt repairs (backup
+  `backup.qcbc_drop_queue_20261216`). The next sweep re-stages them from the corrected lines, with the same split until
+  the rule changes.
+- **Detect next time:** group pending queue rows by `(user, saving_id)` and flag any group whose rows have different
+  tiers.

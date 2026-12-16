@@ -3496,3 +3496,75 @@ ON, QC, BC and AB on 2026-12-16), so there is nothing to tell for this line.
 | capture 1976 (not saved) | Costco app FR | RC-84 | covered by #926 |
 | captures 1409/1410/1415/1416, 1823/1824/1963/1964 | Costco app | RC-83 | covered by #926 |
 
+
+## RC-87 · A long receipt scanned as two pages is stored as two purchases (open, 2026-12-16)
+
+**Printed shape.** A Quebec Business Centre receipt with 40 to 70 lines, too long for one photo, put on a flatbed
+scanner as two pages. Page 1 runs from the header to the middle of the item block. Page 2 repeats the last 2 to 9 rows
+of page 1, then runs to the totals, the payment block and the footer. The shopper writes "2 pages" and the total by
+hand. Some page 2s also start with a coupon row whose item is on page 1 (`1555495 DOVE ORIG` 12 @ 19,99 on page 1,
+its `0000xxxxxx / 1555495 72,00-FP` on page 2).
+
+**What goes wrong.** Each scan is a separate receipt, so one purchase becomes two:
+- Page 1 has no totals block. It is stored with a guessed total, or with a total from another figure on the page.
+- Page 2 has the full TOTAL, so its stored total is the whole purchase while its lines are only half of it.
+- Page 2 sometimes stores its TAXE as the total (`dh14x`: total 96,36).
+- The overlap rows are counted twice.
+- A coupon on page 2 whose item is on page 1 has no line to attach to.
+- Two purchases means two scan charges, two sets of price points and two sets of watched lines. The verified sweep
+  stages drops from the misread half-lines (`9cngm` DIJON 1 @ 50,94 → 48,94, a false drop).
+
+**Proposed fix (needs Maxim's go; Costco parser).** Detect the pair at scan time and offer to join them on the review
+screen, instead of filing two receipts. Signals:
+- same account, scans a few minutes apart;
+- page 1 has no totals block and no footer;
+- page 2 has no header and its first rows repeat page 1's last rows (SKU + amount);
+- one register stamp (date, time, warehouse, transaction #), printed on page 2 only.
+
+Then join the lines, drop the repeated rows and attach the page-2 coupon to its page-1 item, before the usual checks
+against page 2's SOUS-TOTAL / TAXE / TOTAL. Second step: a long-receipt hint on the camera screen ("too long? take two
+photos, we'll join them"), see `Technical/Receipt_Photo_Quality_Gate.md` §hint.
+
+**Cases (all repaired by hand 2026-12-16: lines on page 1, page 2 retired as `admin_rejected`).**
+
+| Page 1 (kept) | Page 2 (retired) | Store / date | Printed TOTAL | Overlap repeated on page 2 |
+|---|---|---|---|---|
+| `r_1797456252968_2tjx4` | `r_1797456327549_dh14x` | Anjou BCTR #1447 · 2026-12-12 | 2 349,40 | 2BITE BROWNI, ORVILLE XTRA (crossed out by hand) |
+| `r_1797456551009_kawmk` | `r_1797456594376_uc33l` | Anjou BCTR #1447 · 2026-12-05 | 2 007,33 | the two 7-UP blocks |
+| `r_1797456778301_9cngm` | `r_1797456823301_2itfm` | Terrebonne #525 · 2026-11-28 | 1 812,07 | OLIVES … CRAQUEL DARE (5 rows + coupon) |
+| `r_1797456864089_sojbk` | `r_1797456938691_h51l6` | Anjou BCTR #1447 · 2026-11-28 | 1 956,42 | none; DOVE's coupon printed on page 2 |
+| `r_1797457402181_e0k5h` | `r_1797457435851_ymjnk` | Anjou BCTR #1447 · 2026-11-21 | 2 132,53 | the `8 @ 9,99` row of CHEERIOS MIE |
+
+Related cases: two receipts whose second page was **never scanned** (`r_1797456381252_mds1k` Terrebonne 2026-12-12, no
+TAXE, so stored tax 0; `r_1797456436129_vkqjn` Terrebonne 2026-12-08, last line CAFE KCUP 1 059,80 cut off). The
+handwritten total proves both (`mds1k`: the FP arithmetic gives the tax 40,69 to the cent).
+
+## RC-88 · One Quebec Business Centre shopper, 20 scans: the line misreads (open, not yet replayed, 2026-12-16)
+
+The account scanned 24 photos in one hour on 2026-12-16 (19 purchases, Anjou BCTR #1447, Terrebonne #525,
+Trois-Rivières #518). Big Business Centre baskets: 12-unit `N @ price` rows, many coupons, CONSIGNE/ECOFRAIS fee pairs
+under every drink, ANNUL blocks, F/P/FP tax flags. 10 of the 19 purchases were stored wrong. Every repair was read from
+the photo and closes to the printed (or handwritten) total to the cent.
+
+**Not yet proven.** These are the shapes seen on the photos. They have **not** been replayed through the shopper's
+build. Replay is the first step of the parser work: reproduce the stored lines, then neutralise each shape. Where an
+existing RC looks like the same mechanism, it is named, but it is unconfirmed.
+
+| # | Shape on the paper | Stored as | Receipts | Looks like |
+|---|---|---|---|---|
+| a | `6 @ 8,49` above `23106 DIJON MOUTAR 50,94` | qty 1 @ 50,94; a false drop 50,94 → 48,94 was staged | `9cngm` (every `N @` row on the page), `2tjx4`, `mds1k` (ROULEAUX qty 11) | RC-29, RC-62 |
+| b | A price shifted one row down: the item loses its price and the next row (a fee or another item) takes it | `PEPSI 0,96` + `ECOFRAIS 80,45`; `RITZ BITS 13,17` (A&W's unit price), A&W lost; `*ECOFRAIS 138,99`, AIRPODS 5 lost | `lhz4r`, `sojbk`, `m5h0c` (another shopper) | RC-8 / RC-63 family |
+| c | `18 @ 7,99 / 18439 CRISCO 1.36 143,82` | CRISCO 1,36: the size in the name taken as the price | `e0k5h` | new |
+| d | A coupon row lost or not applied: `/MULTIPLE 28,00-`, `20 @ 15,00 300,00-`, `12 @ 6,00 72,00-FP` | paid = original, no coupon | `e0k5h` MANGUE OASIS, `vkqjn` CAFE KCUP, `sojbk` DOVE, `mds1k` 4 coupons | RC-1, RC-28, RC-70 |
+| e | `ANNUL` of one unit and its coupon reversal | void not applied, or half applied (PITA 67,90 instead of 69,90) | `mds1k` PAILLE LEGUM, `vkqjn` BOUCHÉE PITA | RC-31 |
+| f | The items-sold count, then one more single line, then the totals | `1039061 AUGER BLANC 7 423,98`: the TOTAL 1 423,98 glued to the line, with a leading 7 from the receipt edge | `klpyc` (stored total 8 265,31) | RC-74 |
+| g | Handwriting `21 Nov` at the top of page 2 | an item at 9,99 | `ymjnk` | RC-60 |
+| h | `144480 ACTIVIA` | SKU 144, name `80 ACTIVIA` | `9cngm` | RC-59 |
+| i | `TAXE 20,90` row | an item `TAKE 20,90` | `m5h0c` (another shopper) | RC-34 |
+| j | Same-SKU rows printed separately (Diet Pepsi ×3, each with its fees) | one line qty 3. This is the convention, and it keeps the receipt correct, but it decides the drop's desk (see `Operations/Bugs_Common_Fixes.md` #417) | `2tjx4`, `kawmk`, `sojbk` | n/a |
+| k | Price glued to the name on a phone photo | `TOSTITOS R 104.86` (name only; the price was right) | `uwulv` | RC-60 family |
+| l | Footer with the date out of frame | purchase date = scan date | `mdcgw` (stored 2026-12-16; not verifiable, left) | RC-72 (date twin) |
+
+**Wrong evidence the misreads left behind:** crowd copies 839627 (Pepsi 0,96 at Trois-Rivières), 838962…838989,
+839038, 839046, 839382, removed by the repairs. Staged drops on misread lines (Dijon 50,94 → 48,94, PAILLE LEGUM
+counted twice) were removed before the repairs. Backups are listed in the ledger.
