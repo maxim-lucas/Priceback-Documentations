@@ -66,10 +66,10 @@ Full evidence and proposed fixes: `Roadmap/App_Audit_2026-11-09.md` (main @ `709
 
 | # | Gap | Proposed fix |
 |---|---|---|
-| A-H1 | Products view / Home sums treat `claimSource = expired` as claimed | `productChip` → `expired`; `missedSavingsInYear` and the claimed sums skip them (needs the P1″ field) |
-| A-M3 | A drop pending review looks like plain *Watching*; a rejection shows nothing | A "Being verified" state from the released-drops list |
-| A-L4 | Paywall *Restore* has no in-flight guard | Reuse `_buying` |
-| A-L6 | `ocrService` 4xx fall-through throws English | Tag it with a code so `describeHandledError` translates it |
+| A-H1 | ✅ (checked against `main` 2026-12-16) ~~Products view / Home sums treat `claimSource = expired` as claimed~~ | Done: `productStatus.isClaimedInTime` passes `claimSource` to `shared/claimOutcome.claimedInTime`, which refuses the old sweep's `expired` |
+| A-M3 | **Half done** (checked 2026-12-16): the pending half shipped, a lower price not yet released reads "Lower price found — we're verifying it" (`detail.dropVerifying`, DetailScreen's released-drops gate). Still open: a rejection shows nothing | A rejected state needs the server to say which drops were refused (`releasedDrops` lists released ones only) |
+| A-L4 | ✅ #615 ~~Paywall *Restore* has no in-flight guard~~ | Done: `handleRestore` uses `_buying` |
+| A-L6 | ✅ #615 ~~`ocrService` 4xx fall-through throws English~~ | Done: the error carries `status` and the server's `code` (`errorSupport.classifyError` translates them) |
 
 ---
 
