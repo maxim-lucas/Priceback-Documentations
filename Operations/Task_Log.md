@@ -29,7 +29,12 @@
   **not** changed in code: the new placement is decision D2, applied as server rows once C2 is live.
 - **Files / areas:** plan `Marketing-Plan/19-ads-engagement-conversion-plan-2026-12-16.md`; app `constants/adPlacements`,
   `components/AdBanner`, `services/adsService`, `components/AdsAttPrimer`, backend `/api/me` `ads`, `config/defaults`.
-- **Status:** in progress (plan written; code C1-C4 next).
+- **Done (code, branch `feat/ads-conversion-audit-2026-12-16`):** C1 inline adaptive banners asked for at their slot's
+  measured width (new finding A10: every banner was requested at full screen width and cropped by its card, an AdMob
+  ad-modification risk); C2 `ADS_PLACEMENTS` per-slot tuning that can only make ads fewer; C3 `ADS_GRACE_DAYS` (default
+  0); C4 iOS ATT asked at launch, one Continue, "Allow relevant ads" / "Not now" deleted. All inert today, all at
+  defaults = today's behaviour. Plan §11 lists files and tests.
+- **Status:** code done, tests green; PRs, the Android emulator check and RECAP next.
 
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
 

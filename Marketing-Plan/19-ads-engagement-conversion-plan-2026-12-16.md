@@ -8,9 +8,12 @@
   docs `docs/ads-conversion-plan-2026-12-16` (worktree `D:\Workspace\Repository\Priceback\docs-wt-ads`).
 - **Phase 0, context:** done. **Phase 1, measure:** done (§2, queries in §13). **Phase 2, store and ad rules:** done
   (§6.1, §10). **Phase 3, code audit:** done (§6.2). **Phase 4, this plan:** written.
-- **Phase 5, code fixes:** next, in this order: C1 inline adaptive size in feeds, C2 per-slot remote tuning
-  (`ads.placements`), C3 new-account grace period (`ADS_GRACE_DAYS`), C4 iOS ATT flow made compliant (rule 0b).
-- **Then:** phase 6 Android emulator check, phase 7 RECAP + Task_Log, PRs and merges.
+- **Phase 5, code fixes:** done on the app branch (§11): C1 inline adaptive banners sized to their slot (A1 + the new
+  A10), C2 per-slot server tuning that can only make ads fewer (`ADS_PLACEMENTS`), C3 new-account grace
+  (`ADS_GRACE_DAYS`), C4 iOS ATT asked at launch with one Continue (rule 0b). Every one is inert today: no production
+  binary links the ads SDK and `ADS_ENABLED` is off.
+- **Next:** app PR + merge (backend additive, no migration), docs PR + merge, phase 6 Android emulator check (local
+  build, test ad units only), phase 7 RECAP + Task_Log. Then the roadmap, in order (continuation prompt).
 
 ---
 
@@ -246,6 +249,7 @@ basics: this week's savings at their warehouse, credits for drops, ads.
 | A7 | `skAdNetworkItems` holds 13 of Google's 50+ ids and `NSPrivacyTrackingDomains` a placeholder list (iOS only) | Medium (attribution only) | Before the iOS ads build, from Google's current list |
 | A8 | Ad refresh is set in the AdMob console per unit | Low | AdMob: 60 s or Google-optimized, never shorter |
 | A9 | One banner unit serves every slot, so AdMob cannot report per placement | Low (measurement) | One unit per slot family: feed, footer, product page, rewarded |
+| A10 | **Every banner was asked for at the full screen width** (an adaptive size with no `width` takes the device's), while every slot sits in a card or list row 40-50 points narrower (Deals row: 12 margin + 14 padding each side; the card's own padding and border). The creative was drawn wider than its box and cut at both edges by `overflow: hidden`. AdMob forbids altering or cropping an ad | **High** (policy: ad modification) | **C1** (this branch): the slot is measured once and the ad asked for at that width |
 
 What is right and stays: the gate fails closed (a subscriber never sees an ad, not for a frame), a failed ad leaves no
 gap, every ad carries the "Ad" label with "Remove ads" above the creative (never beside it), no interstitial, no
@@ -260,9 +264,9 @@ The principle: **ads where the shopper browses, never where they scan, claim or 
 | Prices · On sale | 2,266 | `dealsFeed` | inline adaptive, every third one a 300×250 | first after 6 rows, then every 8, at most 6 |
 | Prices · All prices | 665 | `warehousePricesFeed` + footer | inline adaptive | same |
 | A product's price history | 1,729 | **new** `productPage` | inline adaptive under the chart | one per page, never above the buttons |
-| Home | 3,102 | `home` | anchored at the end of the page | one ad only; the in-list rows off |
+| Home | 3,102 | `home` | inline adaptive at the end of the page | one ad only; the in-list rows off |
 | Receipts list | 993 | `receipts` footer + `receiptListFeed` | inline adaptive | feed rule above |
-| Help, tutorials, credit history | low | footers | anchored | unchanged |
+| Help, tutorials, credit history | low | footers | inline adaptive | unchanged |
 | Rewarded "earn credits" | | Profile, Plan & credits | rewarded | opt-in only; decision D7 |
 | **Off** | | `scan` (Scan, price tag, barcode, translator), `barcodeEmpty`, `receiptProductsFeed`, `homeStores`, `homeActiveReceipts` | | conversion screens and Home density |
 | **Never** | | paywall, onboarding, sign-in, a receipt's detail, To claim, interstitials, app-open | | |
@@ -273,6 +277,19 @@ Pay-as-you-go shoppers make about 1,000 screen views a day. With §6.3 about 40 
 impressions a day. Canadian banner prices at this volume: about $0.50-1.50 per thousand, medium rectangle about
 $1-3. **About $8-25 a month today**, $0.15-0.40 per account per year. A tenfold user base gives $100-250 a month.
 Ads are a supplement and a reason to subscribe ("no ads"), never the business model.
+
+**§6.3 as one row** (Admin · app_config `ADS_PLACEMENTS`, live on the next reconcile, no release; every slot not named
+keeps the app's table, and a value that would show more ads is ignored):
+
+```json
+{"dealsFeed":{"firstAfter":6,"every":8,"max":6},
+ "warehousePricesFeed":{"firstAfter":6,"every":8,"max":6},
+ "receiptListFeed":{"firstAfter":6,"every":8,"max":6},
+ "scan":{"off":true},"barcodeEmpty":{"off":true},"receiptProductsFeed":{"off":true},
+ "homeStores":{"off":true},"homeActiveReceipts":{"off":true}}
+```
+
+The new `productPage` slot is not built: it needs a build (an `<AdBanner slot="productPage">` under the chart).
 
 ### 6.5 Order of the rollout
 
@@ -344,9 +361,19 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
 
 ## 11. Code in this branch (Priceback `feat/ads-conversion-audit-2026-12-16`)
 
-To be filled as each change lands: C1 inline adaptive size for feed rows; C2 server-tuned placements
-(`ads.placements`, defaults unchanged); C3 `ADS_GRACE_DAYS` (default 0, unchanged); C4 ATT rule 0b for an iOS build
-that links the SDK.
+All four are inert today (no production binary links the ads SDK, `ADS_ENABLED` is off) and change nothing at their
+defaults. Tests ship in each commit and were mutation-checked (a rule removed turns its tests red).
+
+| # | Change | Files | Tests |
+|---|---|---|---|
+| C1 | **Inline adaptive, sized to the slot** (A1, A10). Every slot scrolls, so `"inline"` is the default format (capped at 100 points high), the 300×250 stays every third feed ad. `AdBanner` measures its slot once (`onLayout`), takes off what the loaded card and the caller's horizontal margins will use (`loadedChrome`), and only then asks for the ad, at that width. A 300×250 never goes into a slot under 300 points: it takes the inline size there | `src/components/AdBanner.js` (`adSizeFor`, `resolveInlineSize`, `loadedChrome`), `src/constants/adPlacements.js` | `AdBanner.test.js`, `dealsAds.test.js` |
+| C2 | **Server tuning per slot, fewer ads only** (D2). `app_config ADS_PLACEMENTS` → `/api/me ads.placements`: per slot `off`, a later `firstAfter`, a wider `every`, a lower `max`, a rarer `bigEvery`. `tuneRule` moves each field only toward fewer ads, so no row can break the 2026-11-26 rule; a property test drives every combination. Default `{}` = the table | `shared/adPlacementTuning.js` (+ `backend/shared` mirror), `backend/lib/adsAccountView.js`, `backend/config/defaults.js`, `src/services/adsService.js`, every list screen (`placementFor`) | `adPlacementTuning.test.js`, `adsService.test.js`, `backend/tests/adsAccountView.test.js`, `adRewardsDb.test.js` 9/9 on dev |
+| C3 | **New-account grace** (D4). `app_config ADS_GRACE_DAYS` (default 0, at most 60) → `/api/me ads.graceUntil`, sent to a Pay-as-you-go account still inside it. No banner until then; the rewarded offer is untouched | same as C2 | same |
+| C4 | **iOS ATT, rule 0b** (A5). On a binary that carries ATT (iOS with the SDK linked), the question is asked at launch (navigator ready, app active), for every account, the reviewer's included, whatever the server switch and plan. The explainer has one control, **Continue**, then always Apple's prompt: "Allow relevant ads" and "Not now" are deleted (EN + FR), the 30-day deferral is gone, an unanswered explainer times out forward to the prompt, never past it. Copy rewritten neutral (no incentive). Every binary without ATT never touches it | `src/services/adsService.js` (`requestAttAtLaunch`, `scheduleAttAtLaunch`, `attAtLaunchApplies`), `src/components/AdsAttPrimer.js`, `App.js`, `src/services/i18n.js` | `adsService.test.js`, `AdsAttPrimer.test.js` (one control; no forbidden word or incentive in any language) |
+
+Still needed before an iOS ads submission (rule 0b c-e, not code): a screen recording on a physical iPhone in App
+Review Information, App Privacy tracking types declared again, the "No ads, no tracking" reviewer paragraph replaced,
+and A7 (`skAdNetworkItems` from Google's current list).
 
 ## 12. Decisions for Maxim (each with my recommendation; nothing below is switched on)
 
