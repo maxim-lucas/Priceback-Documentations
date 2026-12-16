@@ -46,6 +46,12 @@
   `Paywall.<door>`) and #944 doc 17 B (a "Share PriceBack" card after a claim, stacked on #942). All four are
   merged in the night window, one at a time (each merge redeploys the API).
   Measured: paywall baseline 0 purchases from 25 shoppers in 60 minutes; empty searches that match no product ~21 %.
+- **Follow-up (2026-12-16, later):** D12 found and written (four privacy declarations that no longer match the app:
+  policy § 4's sharing switch, searches declared nowhere, the delete-account page's photo promise, the 90-day analytics
+  window with no prune; docs #434/#435; Security R3-6 folded in, #437). App: #945 (the Privacy fallback text points to
+  the policy instead of false claims) and #946 (iOS: Google's whole SKAdNetwork list, 50 ids instead of 13), both for
+  the night window. Measured, not built: E4's "usually on sale" (7 weeks of savings history, re-measure 2027-04-26)
+  and plan 2.5's "usually found" figure (D13, #438). Nine stale roadmap audit rows closed with evidence (#439).
 
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
 

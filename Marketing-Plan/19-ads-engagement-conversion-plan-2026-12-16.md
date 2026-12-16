@@ -58,7 +58,7 @@
     apart names itself (`paywallNav.PAYWALL_DOORS`: Home 4, Profile 4, Plan & credits 2, the ad banner 1), and the
     paywall records the view `Paywall.<door>` right after `Paywall` (unchanged, so the dashboard's count is unchanged).
     Measured by §13 Q13 from the next store build.
-  - All five are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so they
+  - **#945** (privacy fallback text) and **#946** (the SKAdNetwork list) since. All seven are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so they
     are merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`, one at a time.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
@@ -66,7 +66,7 @@
   (§12 D12 table): the policy's § 4 sharing switch (removed 2026-11-20), searches declared nowhere, the
   delete-account page's photo promise (photos are kept 90 days by age), the 90-day analytics window (no prune). Recommendation and draft text in §12; nothing
   published. The app's own Privacy fallback text was also false; fixed in Priceback #945.
-- **Next for Maxim:** decisions D1-D12 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
+- **Next for Maxim:** decisions D1-D13 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
 ---
@@ -435,7 +435,7 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
       included, whatever the server switch or the plan; one "Continue" before it, no "Not now".
 - [ ] App Privacy: Device ID, Advertising Data, Product Interaction, Coarse Location used for tracking, Third-Party
       Advertising; matches `ios.privacyManifests` field by field.
-- [ ] `NSUserTrackingUsageDescription` EN + FR (`InfoPlist.strings`), `skAdNetworkItems` refreshed, tracking domains
+- [ ] `NSUserTrackingUsageDescription` EN + FR (`InfoPlist.strings`), `skAdNetworkItems` refreshed (**done in Priceback #946**: Google's 50 ids of 2026-01-30, was 13), tracking domains
       from the SDK's own `PrivacyInfo.xcprivacy`.
 - [ ] Review notes: the ads paragraph and the exact taps to see the ATT prompt; a screen recording on a physical
       iPhone in the Attachment.
