@@ -41,8 +41,12 @@
   scans never refused (*reason + fix + save*), every refusal on the desk's Rejected list, OCR quota (keep as is, hard cap
   5K), and *"few receipts are not showing on the admin viewer (app and web) … pdf or img"*.
 - **Done:** RC-83 … RC-86 parser fixes and the viewer (Priceback #926, Priceback-Admin #36). Bugs #416.
-- **Next:** every refusal reported and listed on the desk's Rejected list; import the 36 (+4 nameless) shoppers'
-  Costco receipts with no notice; admin scan never refused (reason, fix store/date/warehouse, Save anyway; app build).
+- **Then (Maxim):** *"any rejected receipt that has been rescanned should be skipped but if the user is still active
+  and didnt retry and the receipt is good to parse do it"*; active = the account exists and is not flagged.
+  Done: every unsaved scan on the Rejected list, outcomes, save / Save anyway / dismiss, migration 0093 applied to prod
+  (Priceback #927, Priceback-Admin #37, `Technical/Unsaved_Scans.md`). Automatic save ships OFF.
+- **Next:** save the backlog from the desk after the deploy (55 scans, 43 shoppers); admin scan never refused in the app
+  (reason, fix store/date/warehouse, Save anyway; app build).
 - **Status:** in progress.
 
 ### 2026-12-14 — Catalogue: junk products cleaned up automatically; products no catalogue lists looked up by name
