@@ -128,8 +128,13 @@ A trusted drop is held on Potential only when something says it is **not a drop 
 | `dates_valid` | no end date, dates in the wrong order, ended, or months long |
 | `bought_in_window` | bought after the saving ended, or the store window is closed |
 | `plausible_discount` | the saving is more than half the price |
-| `within_limit` | the quantity is over the saving's limit |
 | `no_tpd_on_paper` | the paper prints a TPD for the item (no text to check does not hold it) |
+
+**A saving's limit is a purchase limit (Maxim, 2026-12-16).** *"there is no limits when you have a refund, price drop
+… or price adjustments. Usually it's a limitation on the purchases"*; *"Official savings are always in the real price
+drop queue"*. `within_limit` (the line's quantity against the saving's limit) is advisory: shown on the card, never a
+hold, never a lower score, never a cap on the units told. Until #947 it held the drop, so one saving split across both
+desks by the line's quantity (Bugs #417: Pepsi, Diet Pepsi, 7-UP).
 
 ### 5. A claimed line never comes back
 
@@ -821,6 +826,9 @@ per-user claim minimum was considered and left for later.
   `SAVING_DROP_MIN_SAVINGS` ($0.01) per unit; the lower of it and `PRICE_DROP_MIN_SAVINGS` applies to the savings path.
   Every other price (a receipt, a tag, the phone's refresh) keeps `PRICE_DROP_MIN_SAVINGS` ($1.99): a $0.10 crowd
   price is noise, a $1.50 Costco saving is not. Missed drops follow the same floor.
+  **The sweep, the queue's re-check and the drain read the same floor** (`priceDropNotifier._revalidate` uses
+  `savingFloor` for a row on a saving since #947). Until then the re-check kept $1.99 for every row: each under-$2
+  saving drop was staged, closed, revived and announced to the admins every sweep, and never sent (Bugs #418).
 - **Free below $2:** a drop worth less than `PRICE_DROP_FREE_BELOW` ($2.00) per unit costs no credit, for every shopper,
   subscribed or not. The sender, the desk's price and the automatic approval read the one rule (approved at once, like
   a last-day drop, needing no balance). A drop that later goes $2+ deeper bills only what its new total warrants beyond

@@ -15614,9 +15614,9 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   the server, so the desk's Rejected list cannot show them (next PR).
 
 
-## 417. One saving on two desks: Pepsi and Diet Pepsi on Potential and on the Price-drop queue (open, 2026-12-16)
+## 417. One saving on two desks: Pepsi and Diet Pepsi on Potential and on the Price-drop queue (fixed by #947, 2026-12-16)
 
-- **Date:** 2026-12-16 · **PR:** none yet (business rule, Maxim's call) · **Area:** price-drop sweep, admin desks
+- **Date:** 2026-12-16 · **PR:** maxim-lucas/Priceback#947 · **Area:** price-drop sweep, admin desks
 - **Symptom:** Maxim saw one Quebec Business Centre shopper's Pepsi / Diet Pepsi drops on Potential while the same saving (761883 / 761887 /
   761888, 4 off, ends 2026-12-20) sat on the Price-drop queue as high confidence.
 - **Root cause:** `services/savings/dropConfidence.js` (`within_limit`) compares the saving's limit (1) with the
@@ -15628,14 +15628,50 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   The parser's grouping makes it worse. Three separate printed Diet Pepsi rows (each with its fees) are one qty-3 line,
   which is the receipt convention. If they were split, every qty-1 line would pass and be told for more units than the
   limit allows. 7 of the 15 rows were on Potential for this one reason.
-- **Fix:** not applied. Options for Maxim:
-  - (A, recommended) a drop over the limit stays high confidence, with its units capped at the limit, counted per
-    receipt (`units_approved` ≤ limit across the receipt's lines of that item);
-  - (B) count units per receipt and keep the whole drop on Potential when they exceed the limit.
-
-  Either way, one saving lands on one desk.
+- **Fix (#947):** neither option. Maxim, 2026-12-16: *"there is no limits when you have a refund, price drop … or price
+  adjustments. Usually it's a limitation on the purchases"* and *"Official savings are always in the real price drop
+  queue"*. A saving's limit caps how many a shopper may buy at the sale price, never an adjustment. `within_limit` is
+  now **advisory**: shown on the card, never a hold, never a lower score, never a cap on the units told. Every line of
+  an official saving goes to the Price-drop queue, and Approve tells every unit. (The proposed option A, capping the
+  units at the limit, was wrong and must not come back.)
 - **Data:** the 11 pending rows on the shopper's misread lines were removed before the receipt repairs (backup
-  `backup.qcbc_drop_queue_20261216`). The next sweep re-stages them from the corrected lines, with the same split until
-  the rule changes.
+  `backup.qcbc_drop_queue_20261216`). The next sweep re-staged them from the corrected lines. Before #947 was live, the
+  Pepsi family was approved from Potential, whose web page then sent no unit count, so each approval told one unit and
+  the line came back for the next (28 pushes; fixed by Priceback-Admin #38). The three 7-UP rows (saving 761879, limit
+  1, bought 4 / 2 / 4) waited on Potential for the limit alone. No refund: the shopper's balance was already below zero
+  (Maxim).
 - **Detect next time:** group pending queue rows by `(user, saving_id)` and flag any group whose rows have different
   tiers.
+
+## 418. "3 price drops are waiting for review" every 10 to 20 minutes, and the queue it opens is empty (fixed by #947, 2026-12-17)
+
+- **Date:** 2026-12-17 · **PR:** maxim-lucas/Priceback#947 · **Area:** price-drop sweep, queue re-check, admin alerts
+- **Symptom:** from 2026-12-16 23:53 UTC, Maxim's phone got "3 price drops are waiting for review" every 10 to 20
+  minutes (12 pushes in 90 minutes, each to both admin devices). Tapping it opened an empty Price-drop queue; the three
+  drops (the 7-UP rows of #417) were on Potential.
+- **Root cause, two bugs:**
+  1. **Two floors for one drop.** #930 (rule 8g, "drops under $2 sent free") lowered the floor of an official saving to
+     `SAVING_DROP_MIN_SAVINGS` ($0.01) in the sweep (`savingDropRepo.findSavingDrops` → `smallDrop.savingFloor`).
+     `priceDropNotifier._revalidate`, the re-check that `closeStaleQueue` and the drain both run, still judged every row
+     on `PRICE_DROP_MIN_SAVINGS` ($1.99). Three small official savings (Bounty 26.49 → 25.99, baking powder 6.99 → 5.49,
+     Mini Bellas 5.49 → 3.99) looped: the sweep revived each superseded row (`stage` revives `superseded`, and counts
+     it as staged), the staged listener fired the admin push, and the next re-check closed the row again ("no longer a
+     drop under today's rules"). The same check in the drain meant no under-$2 saving drop could ever be sent, so rule
+     8g never worked.
+  2. **The push counted the wrong desk.** `sendPriceDropReviewAlert` counted every pending row (`counts().pending`),
+     including those the tier holds on Potential, and named the Price-drop queue.
+- **Proof:** prod logs `[VerifiedDrop] closing queue #16130 … no longer a drop under today's rules` after every sweep;
+  `findNotifiable` scoped to the three lines on prod returned all three (the finder agrees they are drops). The new DB
+  test (`savingsHarvestDb`: a $1 official saving staged, then `closeStaleQueue`) read `superseded` before the fix and
+  `pending` after.
+- **Fix (#947):**
+  - `_revalidate` applies the row's own floor: `smallDrop.savingFloor` for a row on a saving, `PRICE_DROP_MIN_SAVINGS`
+    otherwise.
+  - The alert counts waiting drops by desk (`lib/priceDropTier` through `_withSavingConfidence`, as the desks list
+    them). The title counts the queue only and the body adds "n more wait on Admin · Potential price drops". When
+    every waiting drop is on Potential, it says so and is typed `potential_drop_review` (opens Potential). If the tier
+    cannot be read, it counts every waiting drop, as before.
+- **Detect next time:** a queue row whose `created_at` keeps moving while its status is `superseded`
+  (`SELECT id FROM price_drop_review_queue WHERE status_id = 6 AND created_at > now() - interval '1 hour'`), or one
+  `[VerifiedDrop] closing queue #n` line repeating across sweeps. Any rule with two floors (or two windows) must be
+  one definition read by the sweep, the re-check and the drain.
