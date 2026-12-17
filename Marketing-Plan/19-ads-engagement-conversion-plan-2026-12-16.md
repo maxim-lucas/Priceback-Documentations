@@ -58,8 +58,15 @@
     apart names itself (`paywallNav.PAYWALL_DOORS`: Home 4, Profile 4, Plan & credits 2, the ad banner 1), and the
     paywall records the view `Paywall.<door>` right after `Paywall` (unchanged, so the dashboard's count is unchanged).
     Measured by §13 Q13 from the next store build.
-  - **#945** (privacy fallback text) and **#946** (the SKAdNetwork list) since. All seven are app changes: they reach shoppers with the next store build. Each merge redeploys the API, so they
-    are merged in the night window (01:00 to 05:00 Toronto) after `/health` → `deploy.safe`, one at a time.
+  - **#945** (privacy fallback text) and **#946** (the SKAdNetwork list) since. All seven are app changes: they reach
+    shoppers with the next store build.
+  - **Merged 2026-12-16, 20:54-20:56 Toronto (Maxim):** #940 (`4f712540`), #941 (`f620a56d`), #942 (`ffe2f47d`),
+    #943 (`3853611f`), #945 (`8589d2a5`); prod `/health` ok on `bec2ffdf` afterwards, no failed job, no new Sentry issue.
+    **Still open:** #946 and #944. #944 was rebased onto main on 12-16 at 21:35 (one commit, `b3150a1e`; the 171 suites
+    that touch it, 2,569 tests, green; i18n en = fr = 2,669). Each merge redeploys the API, so both wait for the night
+    window (01:00 to 05:00 Toronto), one at a time, each only when `/health` → `deploy.safe`. The 12-17 window was
+    missed (no session ran from 23:47 to 12:07). That night the catalogue harvest kept `deploy.safe` false from 00:50
+    to 03:47, so the quiet part of the window was about 03:50 to 05:00.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
 - **Found 2026-12-16 (D12, a blocker for BOTH stores' next submission):** four declarations no longer match the app
