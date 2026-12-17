@@ -16,6 +16,23 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-17 — Official savings always on the queue; a saving's limit is a purchase limit; the all-night admin push loop
+
+- **Asked (Maxim):** *"Official savings are always in the real price drop queue … if we have another source or another
+  price that is not verified yet or from an official source, it should be in the potential price drop queue"*; *"there
+  is no limits when you have a refund, price drop … or price adjustments. Usually it's a limitation on the purchases"*;
+  *"I get notification every 3 or 5, 10 minutes … for 3 price drops. And when I click … I don't have any price drop
+  waiting in the queue, just the 3 price drops in the potential queue"*. **No refund** of the 5 page-2 scan credits nor
+  of the one-unit storm: the shopper was already below zero.
+- **Done (PR maxim-lucas/Priceback#947, open, merge in the night window):**
+  - `within_limit` is advisory: never a hold, a lower score or a unit cap. The 7-UP rows move to the queue at 100.
+  - `_revalidate` reads rule 8g's saving floor, which ends the stage → close → revive → push loop (Bugs #418). Under-$2
+    official drops can now actually be sent.
+  - The review push counts by desk and opens Potential when every waiting drop is there.
+  - The desk counts every unit Approve tells (earlier commit of the same PR).
+- **Docs:** Bugs #417 (closed: the "cap at the limit" option is withdrawn), #418, `Price_Drop_Sweep_Rules.md` §4 and
+  rule 8g.
+
 ### 2026-12-16 — A Quebec Business Centre shopper's 24 scans: repaired to the cent, two-page scans merged, review queue emptied
 
 - **Asked (Maxim):** fix one big account's receipt scans: *"balance them to the cent while documenting all problems so
