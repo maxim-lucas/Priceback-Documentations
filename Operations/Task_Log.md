@@ -92,6 +92,9 @@
   the policy instead of false claims) and #946 (iOS: Google's whole SKAdNetwork list, 50 ids instead of 13), both for
   the night window. Measured, not built: E4's "usually on sale" (7 weeks of savings history, re-measure 2027-04-26)
   and plan 2.5's "usually found" figure (D13, #438). Nine stale roadmap audit rows closed with evidence (#439).
+- **Follow-up (2026-12-17):** Maxim merged #940, #941, #942, #943 and #945 on 12-16 at 20:54-20:56 (prod ok on
+  `bec2ffdf`). #944 rebased onto main (one commit, its 171 related suites green) and #946 wait for the next night
+  window; the 12-17 window was missed (no session ran overnight).
 
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
 
