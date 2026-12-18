@@ -15675,3 +15675,45 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   (`SELECT id FROM price_drop_review_queue WHERE status_id = 6 AND created_at > now() - interval '1 hour'`), or one
   `[VerifiedDrop] closing queue #n` line repeating across sweeps. Any rule with two floors (or two windows) must be
   one definition read by the sweep, the re-check and the drain.
+
+## 419. "priceSweep is slow" emails: for each sweep candidate, Postgres walked every Costco product (fixed by #953, 2026-12-18)
+
+- **Date:** 2026-12-18 · **PR:** maxim-lucas/Priceback#953 · **Area:** backend: price-drop sweep, Potential, adminAlerts
+- **Symptom:** the morning email `job-slow:priceSweep` reported three sweeps in a row over the 15 s limit (07:58 34.7 s,
+  09:35 15.7 s, 10:59 15.8 s). The sweep took 1.1 s on 2026-11-10. Over the same weeks the priority check went from
+  0.9 s to ~7 s and adminAlerts from 0.4 s to ~2.4 s. Once #950 added step timings, the log named the slow steps:
+  `[Sweep] took 15 s: find 14.1 s, missed 10.4 s`.
+- **Root cause:** `findNotifiable` (price groups), `findSavingDrops` (savings, the `missed` leg) and `listPotential`
+  all wrote `JOIN priceback.products p ON p.id = <x> JOIN priceback.stores st ON st.id = p.store_id`. Postgres planned
+  the pair as a **Merge Join on `store_id`**, with `p.id = <x>` left as a join filter. Every Costco product shares one
+  store id, so each outer row walked all ~16 K Costco products through `products_store_sku_uq`:
+  - `findNotifiable`: 28.3 M product rows materialized for 1,731 candidates;
+  - the savings drops: 7.36 M index rows.
+
+  `listPotential` also merge-joined its lines through `receipt_items_receipt_idx`. Every buffer was a hit, so the work
+  was all CPU: the worst `pg_stat_statements` variant averaged 5.5 M buffers a call. The data had not grown much (875
+  receipts). The merge looked cheap because the planner underestimated the candidate side (a CTE aggregate).
+- **Fix (#953):** each of those rows is read with one primary-key probe:
+  `JOIN LATERAL (SELECT p0.* FROM priceback.products p0 WHERE p0.id = <x> OFFSET 0) p ON true`. `stores` gets the same
+  probe; one helper, `priceDropRepo.productAndStoreByPk`, writes both. In `listPotential`, `receipt_items` and
+  `receipts` get it too. `OFFSET 0` keeps Postgres from flattening the subquery back into the join. On a primary key,
+  this lateral and the inner join keep exactly the same rows. No index, no migration, no rule changed.
+- **Proof (prod, read-only):** the code rendered the real SQL with prod's ids. The old and new versions ran inside a
+  `pg_temp` function that returned only plan nodes and each result's row count and md5, never a row:
+  - `findNotifiable`: 9,589 ms / 1.57 M buffers → 500 ms / 288 K; 3 rows, same md5.
+  - `findSavingDrops`: 8,387 ms / 7.94 M → 831 ms / 577 K; 7 rows, same md5.
+  - `listPotential`: 3,220 ms / 973 K → 389 ms / 173 K; 1 row, same md5.
+
+  The SQL this branch renders is identical to the SQL that was checksummed, once timestamps are masked.
+- **Files:** `backend/repos/priceDropRepo.js` (`productAndStoreByPk`, `_findPriceGroupDrops`),
+  `backend/repos/savingDropRepo.js` (`findSavingDrops`), `backend/repos/potentialDropRepo.js` (`listPotential`).
+- **Detect next time:** the slow-job email's step bullets (#950) name the slow step. Then sort `pg_stat_statements` by
+  `(shared_blks_hit + shared_blks_read) / calls`: a sweep query in the millions of buffers a call is a scan inside a
+  loop. In its EXPLAIN, look for a Merge Join or a Materialize with millions of rows when the query returns a handful,
+  above all on `products_store_sku_uq`.
+- **Prevent:** `tests/sweepPkJoinsShape.test.js` and `tests/potentialDropQueryShape.test.js` render the real SQL
+  offline. They fail if a plain `JOIN priceback.products p ON` or `JOIN priceback.stores st ON` comes back, or the
+  plain line and receipt joins in Potential. Each of the six probes was reverted in turn, and each revert failed a
+  test. A new query that joins a candidate set to its product and store uses `productAndStoreByPk`. This is the same
+  family as #374 (2026-11-11): pin the join shape of the sweep's queries, because the planner's estimates on these CTEs
+  can't be trusted.
