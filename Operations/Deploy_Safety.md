@@ -56,3 +56,10 @@ Priceback #910 changed only `src/` and `__tests__/` and still restarted producti
 `watchPatterns`). A restart also empties the API's in-memory caches: the warehouse price lists (about 80) are rebuilt
 by the warm-up (`Technical/Warehouse_Price_List_Cache.md`). A narrower stopgap, if setting 1 waits: `watchPatterns`
 limited to `backend/**` (the shared rules are mirrored into `backend/shared`), checked once on a docs-only merge.
+
+**Measured 2026-12-18: the night window is often fully taken by the catalogue harvest.** From `catalog_runs`, the
+harvest covered 01:00-05:00 Toronto from end to end on Dec 13, 14 and 16 (no gap). On Dec 15, 17 and 18 it ended
+at 03:46-03:49, leaving about 70 minutes. The next batch starts about 06:00. So "night window + `deploy.safe`" leaves
+about one hour on half the nights and none on the others, and two merges in a row need two quiet deploys. Setting 1
+removes the problem for app-only merges (`src/`, `app.json`, tests). Until it is made, they queue for a night like
+Dec 15, 17 or 18. Priceback #944 and #946 (both app-only) waited this way from 12-16.

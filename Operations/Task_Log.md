@@ -95,6 +95,9 @@
 - **Follow-up (2026-12-17):** Maxim merged #940, #941, #942, #943 and #945 on 12-16 at 20:54-20:56 (prod ok on
   `bec2ffdf`). #944 rebased onto main (one commit, its 171 related suites green) and #946 wait for the next night
   window; the 12-17 window was missed (no session ran overnight).
+- **Follow-up (2026-12-18):** the 12-18 window was missed too. The PC slept from 02:03 to 11:23, and the harvest held
+  `deploy.safe` false until 03:49. Measured: the harvest takes the whole 01:00-05:00 window on half the nights
+  (`Operations/Deploy_Safety.md`). Setting 1 there (API source branch `production`) is Maxim's call.
 
 ### 2026-12-16 — Costco's price adjustment on fresh food: the real policy, a FAQ, a recheck
 
