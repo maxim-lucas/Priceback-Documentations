@@ -16,6 +16,23 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-18 — Speed audit; Phase 0: the sweep counts from its last run, says when it runs next, times its steps
+
+- **Asked (Maxim):** *"optimize the service performance and speed performance specialy for the major features and most
+  importantly for the user experience in every single screen … an alert arrived to the mailbox for sweep jobs very slow
+  … a full audit … even if it means we should scale the service somehow but try to find the lowest costs first"*;
+  *"the price sweep was configured every 5 hours and the status in the app was last run more than 6 or 7 hours ago"*.
+  Night hold: **kept** (Maxim's answer, 2026-12-18). Plan approved.
+- **Found:** the database is the bottleneck, the API is idle; query shapes, not data volume. The 6–8 h gaps: the
+  countdown restarted at every deploy, the night hold, and no "next run" on any screen. Full audit and the Q menu:
+  `Technical/Performance_And_Memory_Plan_2026-12.md` §6.
+- **Phase 0 (Priceback PR #950):** Q0a–Q0c (counted from the last run; `nextRunAt`/`heldBy`/`heldSince` and
+  "Next sweep: … Toronto"; per-step timings named by the slow-job email). Backend additive only. App screens: next store
+  build; admin.priceback.ca: deployed after the backend.
+- **Correction:** the hold question claimed a night sweep could push at 2–3 AM; wrong, `DROP_PUSH_MORNING_HOLD_ENABLED`
+  is on in prod. The hold stays for database contention.
+- **Next:** Q1 (sweep query) → Q2–Q5 → Q6; Q8 (Supabase Small) only with numbers, asked first.
+
 ### 2026-12-18 — Every local change merged: #946, #944, #949 (reminders by time zone, receipt prices)
 
 - **Asked (Maxim):** *"merge everything from local changes even unrelated it may be a missing session or a session
