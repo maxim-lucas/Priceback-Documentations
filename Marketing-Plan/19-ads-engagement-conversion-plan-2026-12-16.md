@@ -62,11 +62,11 @@
     shoppers with the next store build.
   - **Merged 2026-12-16, 20:54-20:56 Toronto (Maxim):** #940 (`4f712540`), #941 (`f620a56d`), #942 (`ffe2f47d`),
     #943 (`3853611f`), #945 (`8589d2a5`); prod `/health` ok on `bec2ffdf` afterwards, no failed job, no new Sentry issue.
-    **Still open:** #946 and #944. #944 was rebased onto main on 12-16 at 21:35 (one commit, `b3150a1e`; the 171 suites
-    that touch it, 2,569 tests, green; i18n en = fr = 2,669). Each merge redeploys the API, so both wait for the night
-    window (01:00 to 05:00 Toronto), one at a time, each only when `/health` → `deploy.safe`. The 12-17 window was
-    missed (no session ran from 23:47 to 12:07). That night the catalogue harvest kept `deploy.safe` false from 00:50
-    to 03:47, so the quiet part of the window was about 03:50 to 05:00.
+    **Merged 2026-12-18 (Maxim, "when harvest pauses"):** #946 (`a229849c`, 14:58) and #944 (`0e0c9915`, 15:08),
+    both app-only, both `SKIPPED` by Railway (a watch-path filter now keeps app-only merges from redeploying,
+    `Operations/Deploy_Safety.md`); with them #949 (`11e83a71`, the reminder emails by time zone, deployed 15:13).
+    Every plan-19 app change is now on `main` and reaches shoppers with the next store build. The night-window plan
+    for them (12-17 and 12-18 missed: the PC slept and the harvest held `deploy.safe`) is no longer needed.
   - Not built, decision needed: 1.2 (a new reminder), 1.3 / D3, 1.6 (a send to 181 accounts), 2.1 / D5, stage 3 / D6.
     1.1 is mostly in place (the paywall's "Unlocks your $X · plus $Y for future drops" line).
 - **Found 2026-12-16 (D12, a blocker for BOTH stores' next submission):** four declarations no longer match the app
