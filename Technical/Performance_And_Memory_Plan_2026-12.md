@@ -168,3 +168,52 @@ select count(*) from priceback.product_regular_price_history
 ```
 
 Baseline 2026-12-12: 17,170 short warehouse spans in 2 days (13,081 of them "province seen early").
+
+## 6. Speed: the 2026-12-18 audit (sweep, screens, database)
+
+**Asked (Maxim, 2026-12-18):** *"optimize the service performance and speed performance specialy for the major features
+and most importantly for the user experience in every single screen. this morning an alert arrived to the mailbox for
+sweep jobs very slow. i want a full audit on how to fix the performance overal even if it means we should scale the
+service somehow but try to find the lowest costs first"*; *"the price sweep was configured every 5 hours and the status
+in the app was last run more than 6 or 7 hours ago"*.
+
+Measured on production, read-only (`job_runs`, `pg_stat_statements` deltas between two snapshots, never a reset;
+Railway HTTP logs per route; `railway metrics`).
+
+**Findings.**
+
+- **The database is the bottleneck; the API is idle** (0.01 of 8 vCPU, 0.7 of 8 GB). More Railway capacity buys nothing.
+  The pool (10) still runs dry several times a day (`[db-pool] waiting`, up to 45 right after a deploy).
+- **Query shapes, not data volume** (875 receipts, 9.8 K lines, 62 K price points, 740 MB). The sweep went from 1.1 s
+  (11-10) to 13–35 s; the priority check from 0.9 s to ~7 s; adminAlerts (every 5 min) from 0.4 s to ~2.4 s. All three
+  run the same `findNotifiable`-shaped query (0.8–2.3 s a call, ~10 plan variants from variable `IN (…)` lists).
+- **What shoppers feel:** Warehouse prices p95 4.2 s (max 11 s), public prices p95 7.5 s, when the server builds a list
+  (another warehouse, a filter, after a deploy). Other screens are fine (bootstrap p50 0.28 s, deals 0.08 s).
+- **"Every 5 hours, but the last run was 6–7 h ago" was real:** the countdown restarted at every deploy (12-15: run
+  07:04, deploy ~10:07, next run 15:08 = 8 h), a run due during the night catalogue harvest waited for it (21:58 →
+  03:50), and the screens showed only the last run.
+
+**The menu (Q = speed).** Each query change ships with EXPLAIN (ANALYZE, BUFFERS) before and after and a golden
+same-rows test on the dev database; a new index is applied on prod first (`CREATE INDEX CONCURRENTLY` + ledger row).
+
+| Id | What | Status |
+|---|---|---|
+| **Q0a** | The sweep and the priority check count from the start of their last run (read from `job_runs` after a restart): a deploy never moves the next run, Run now restarts the count, a run held by the night harvest waits and starts once it ends (the hold is kept, Maxim 2026-12-18) | PR #950 (Phase 0) |
+| **Q0b** | `nextRunAt` / `heldBy` / `heldSince` on `GET /api/admin/price-jobs` and `/price-sweep-settings` (additive); "Next sweep: … Toronto" on Admin · Sweep settings and Price checks (next store build) and on admin.priceback.ca (at once), one wording: `shared/sweepScheduleText` | PR #950 (Phase 0) |
+| **Q0c** | The sweep and the priority check time each step (`stepsMs`; log line `[Sweep] took … s: find …`); the slow-job email names the slowest steps (`lib/jobBudget.stepTimer`, `STEP_WORDS`) | PR #950 (Phase 0) |
+| **Q1** | `findNotifiable` + `listPotential`: `= ANY($n::int[])` arrays (one plan), watched products and verified prices computed once, price points filtered by product before joining receipts, the per-candidate EXISTS checks as one grouped join. Same rules, same rows | next |
+| **Q2** | Shopper list search (`_searchCatalogue`): the OR place filter split into two index-backed parts; partial covering indexes on `product_regular_prices`; no `count(*) OVER ()` when the whole list is taken | next |
+| **Q3** | Facets: a process cache productId → facets, dropped when the details pass writes (~4,000 TOASTed reads per list build) | next |
+| **Q4** | Nearby stock (`inStockReadsAt`): by warehouse ids, an `available` partial index | next |
+| **Q5** | Harvest side: the product filter inside both halves of the prices ∪ history union; `typicalReadByWarehouse` (5.7 s mean, a full scan at each shard start) made cheap | next |
+| **Q6** | adminAlerts runs the Potential query only when its inputs changed; the boot catch-ups one after another after the warm-up; `/health`'s three lock reads cached ~10 s (`harvestLock.createHeldView`) | after Q1 |
+| **Q7** | App (next store build): Home's connectivity check only while Home is in front, every 60 s; Home's focus loads once per foreground; the push token reported only when it changed | next build |
+| **Q8** | Supabase prod Micro → Small (2 GB, ~+US$5/month net, a 1–3 min restart in the night window) only if the targets are still missed a week after Q1–Q6 (same lever as P10) | Maxim (money) |
+
+**Targets:** priceSweep < 3 s; priorityPriceCheck < 2 s; adminAlerts < 0.3 s when nothing changed; Warehouse prices
+p95 < 1 s (max < 3 s), public p95 < 1.5 s; no pool waits outside deploys; no gap over 5 h between sweeps in the day
+(~6 h across the night hold).
+
+**Correction (2026-12-18):** the night-hold question said a night sweep could push drops at 2–3 AM. It cannot: prod has
+`DROP_PUSH_MORNING_HOLD_ENABLED` on (an approved drop outside `DROP_PUSH_HOURS` waits for the owner's morning). The hold
+stays because the sweep and the night harvest compete for the same database.
