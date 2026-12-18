@@ -16,6 +16,21 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-18 — Every local change merged: #946, #944, #949 (reminders by time zone, receipt prices)
+
+- **Asked (Maxim):** *"merge everything from local changes even unrelated it may be a missing session or a session
+  reset"*; merge timing: *"When harvest pauses"* (today, outside the night window, once `/health` is quiet).
+- **Found:** no uncommitted change in any repo or worktree. The 2026-12-12 reminder/receipt-price work
+  (`feat/drop-reminder-timezone-packages`) had never been pushed although docs #418 described it; rebased onto
+  `bec2ffdf` (4 union conflicts) as **#949**. `tmp/night-merge-rehearsal` held nothing of its own.
+- **Merged:** #946 iOS SKAdNetwork 50 ids (`a229849c`, app-only, Railway SKIPPED), #944 Share card after a claim
+  (`0e0c9915`, app-only, SKIPPED), #949 reminder emails in hourly time-zone packages + receipt price for products only
+  a receipt knows (`11e83a71`, deployed 15:13 Toronto at a quiet `/health`, healthy, jobs OK).
+- **Watch:** the first time-zone package send is tonight (Friday): Newfoundland 19:00 = 17:30 Toronto, then hourly
+  westward, at most `DROP_REMINDER_EMAILS_MAX_PER_RUN` (100) a package. Receipt-price rows reach shoppers with the
+  next store build (needs `paid=1`). #944/#946 are native/app: next store build.
+- **Learned:** app-only merges are SKIPPED by Railway now (`Operations/Deploy_Safety.md`).
+
 ### 2026-12-17 — Official savings always on the queue; a saving's limit is a purchase limit; the all-night admin push loop
 
 - **Asked (Maxim):** *"Official savings are always in the real price drop queue … if we have another source or another

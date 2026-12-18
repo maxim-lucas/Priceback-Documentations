@@ -51,7 +51,15 @@ running. The last receipt was written an hour earlier. Nothing was lost.
 3. Then the standing rule in `CLAUDE.md` ("Railway deploys the backend to production from `main`") becomes "merged to
    `main`, deployed at night by `npm run deploy:check -- --deploy`".
 
-**Until setting 1 is made, every merge to `main` redeploys the API, app-only merges included** (measured 2026-12-11:
+**Update 2026-12-18: app-only merges NO LONGER redeploy.** Railway's deployment list marks them `SKIPPED`: Priceback
+#946 (`app.json` + a test) at 14:58 and #944 (`src/` + tests) at 15:08 left production on `bec2ffdf`; #949 (touches
+`backend/`) deployed at 15:13 (`11e83a71`). The 2026-12-16 20:55 app-only merges were `SKIPPED` too, so a watch-path
+filter is set on the service in the Railway dashboard (`backend/railway.json` still has none). Read
+`railway deployment list` to confirm before relying on it. So: an app-only PR merges any time; a PR touching
+`backend/` still needs `deploy.safe` (and the night window unless Maxim says otherwise). The paragraph below is the
+2026-12-11 state, kept for history.
+
+**(2026-12-11) Until setting 1 is made, every merge to `main` redeploys the API, app-only merges included** (measured 2026-12-11:
 Priceback #910 changed only `src/` and `__tests__/` and still restarted production; `backend/railway.json` has no
 `watchPatterns`). A restart also empties the API's in-memory caches: the warehouse price lists (about 80) are rebuilt
 by the warm-up (`Technical/Warehouse_Price_List_Cache.md`). A narrower stopgap, if setting 1 waits: `watchPatterns`
