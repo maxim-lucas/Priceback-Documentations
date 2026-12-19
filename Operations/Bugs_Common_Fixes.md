@@ -15717,3 +15717,27 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   test. A new query that joins a candidate set to its product and store uses `productAndStoreByPk`. This is the same
   family as #374 (2026-11-11): pin the join shape of the sweep's queries, because the planner's estimates on these CTEs
   can't be trusted.
+
+## 420. Deals never offered "the closest products": a JS array spread into a row, `($5, $6, …)::int[]` (fixed by #954, 2026-12-19)
+
+- **Date:** 2026-12-19 · **PR:** maxim-lucas/Priceback#954 · **Area:** backend: Deals search, typo fallback
+- **Symptom:** a Deals search with no exact match showed nothing, where the typo fallback should say "No exact match.
+  The closest products:". Nobody reported it: the route catches the failure and answers with no suggestions. The
+  production log showed it, several times in a few seconds at 2026-12-18 22:41 UTC:
+  `[deals] closest products unavailable: Failed query: SELECT p.id FROM priceback.products p … p.id = ANY(($5, $6, …`.
+- **Root cause:** `lib/productSearchSql.closestProductIds` restricts the answer to the feed's own products with
+  `` sql`… p.id = ANY(${onlyIds}::int[])` ``. A JS array interpolated into drizzle's `sql` is spread into `($5, $6, …)`,
+  a row, and Postgres can't cast a row to an array: `42846: cannot cast type record to integer[]`. So the query failed
+  every time, from the first day the typo fallback (`1f974ce2`, `SEARCH_TYPO_FALLBACK`) was switched on. No test
+  called `closestProductIds` at all, offline or on a database.
+- **Fix (#954):** the ids go as one parameter holding the array literal, `` ANY(${`{${ids.join(",")}}`}::int[]) ``,
+  the pattern `productDetailsRepo` and `warehouseStockRepo` already use. Only positive integers are kept (`Number(null)`
+  is `0`). Every other `ANY(${…})` in the backend was checked: each builds an `ARRAY[…]::type[]` fragment.
+- **Files:** `backend/lib/productSearchSql.js` (`closestProductIds`); `backend/tests/productSearchSql.test.js` (+2).
+- **Detect next time:** `Failed query:` in Railway's log with `@level:error`. A caught-and-logged failure is silent to
+  shoppers, so read the error lines after any feature switch is turned on. The cause is not printed: run the SQL by
+  hand. A `($n, $n+1, …)` next to `ANY(` or `::type[]` is this bug.
+- **Prevent:** two tests in `tests/productSearchSql.test.js`, and both fail with the old line. Offline, the ids are one
+  array parameter and never a spread list. On the database, a typo ("duracel") finds the product in the feed and never
+  one outside it. Pass an id list to SQL as `ARRAY[${sql.join(…)}]::int[]` or as one `'{…}'` literal parameter, never as
+  a bare JS array. `lib/staleSignups.js` says the same in a comment.
