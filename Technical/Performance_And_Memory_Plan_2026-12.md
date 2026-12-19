@@ -207,7 +207,7 @@ same-rows test on the dev database; a new index is applied on prod first (`CREAT
 | **Q4** | Nearby stock (`inStockReadsAt`): by warehouse id with a bare `w.available`, so the planner reads the existing `warehouse_stock_reads_available_idx`. `available IS TRUE` does not prove a partial index's `WHERE available`. No new index: `read_at` in any index would end the harvest's HOT updates (70 % of 36 M). Prod, 20 warehouses × 3,000 products: 368 ms / 120 K buffers → **24 ms** / 6 K, same 6,560 rows | shipped (#951) |
 | **Q5** | Harvest side: the product filter inside both halves of the prices ∪ history union; `typicalReadByWarehouse` (5.7 s mean, a full scan at each shard start) made cheap | next |
 | **Q6** | adminAlerts runs the Potential query only when its inputs changed (after Q1 it costs 0.39 s, not 3.2 s, so this is now worth less); the boot catch-ups one after another after the warm-up. **Dropped:** caching `/health`'s three lock reads. Measured on prod, they cost 0.26 ms a call: 78,164 calls, 20 s in total since the last stats reset. A cache saves nothing measurable, and a stale read could open the deploy gate during a harvest | after Q1 |
-| **Q7** | App (next store build): Home's connectivity check only while Home is in front, every 60 s; Home's focus loads once per foreground; the push token reported only when it changed | next build |
+| **Q7** | App (next store build): Home's connectivity check only while Home is in front, every 60 s; Home's focus loads once per foreground; the push token reported only when it changed. **Trap (checked 2026-12-19):** `notificationService._lastReported` remembers the `{token, permission}` pair per process, not per account, and nothing clears it on sign-out. The signed-in hydrate (`syncService` → `syncPushTokenToBackend()`, no check) is what puts the token on a newly signed-in account after a switch. Dedupe it only with the account in the key (`sub|token|permission`) and a sign-out/sign-in test, or a switched account gets no pushes | next build |
 | **Q8** | Supabase prod Micro → Small (2 GB, ~+US$5/month net, a 1–3 min restart in the night window) only if the targets are still missed a week after Q1–Q6 (same lever as P10) | Maxim (money) |
 
 **What the first shipped items taught (2026-12-18)**
@@ -226,3 +226,49 @@ p95 < 1 s (max < 3 s), public p95 < 1.5 s; no pool waits outside deploys; no gap
 **Correction (2026-12-18):** the night-hold question said a night sweep could push drops at 2–3 AM. It cannot: prod has
 `DROP_PUSH_MORNING_HOLD_ENABLED` on (an approved drop outside `DROP_PUSH_HOURS` waits for the owner's morning). The hold
 stays because the sweep and the night harvest compete for the same database.
+
+### 6b. Live after Q1 (#953, deployed 2026-12-18 23:28 UTC), measured 2026-12-19
+
+**The three queries on live traffic** (`pg_stat_statements`, new SQL only, read 2026-12-19 03:20 UTC):
+
+| Query | Calls | Mean | Buffers a call (before → after) |
+|---|---|---|---|
+| `listPotential` | 72 | 914 ms (307–3,452) | 973 K → **171 K** |
+| `findNotifiable`, full | 4 | 529 ms | 1.57 M → **195 K** |
+| `findSavingDrops`, full | 4 | 2,130 ms | 7.94 M → **319 K** |
+| the same two, scoped to one buyer | 30 + 30 | 18 ms / 35 ms | (small) |
+
+The buffer counts are what the prod test predicted. The times vary more because the savings harvest ran at the same time.
+
+**The jobs:**
+- **adminAlerts:** 46 runs averaged 1.92 s (p50 1.62 s, max 4.7 s). The 24 h before: 287 runs, 2.43 s (p50 2.23 s, max 8.5 s). About 0.9 s of each run is `listPotential`; Q6 (run it only when its inputs changed) is the rest of the way to the 0.3 s target.
+- **Priority check:** 5.9 s, against ~7 s before (`find 2.1–2.3 s, verify 1.9–2.1 s, drain 1.3–1.4 s, buyers 0.3 s`). "Find" is now mostly `findSavingDrops` (next item).
+- **Sweep:** 10.2 s at 12-19 03:53, five hours after the 22:53 run (15.0 s, before #953): the 5 h cadence held across two deploys. Its legs run in parallel: drops (find 4.4 s, verify 0.6 s), missed 5 s, and the Best Buy feed 10.2 s, which sets the wall time. Best Buy's API takes ~9–10 s to its first byte (`lib/bestBuyCatalog`). Tonight's feed fetched one SKU; its earlier runs had none (~0.2 s). Without the feed the sweep takes ~5 s, and #955 (Q9) cuts most of what is left of find and missed.
+
+**Also fixed on the way (#954, Bugs #420):** a Deals search with no exact match never offered "the closest products". Postgres refused the query every time: a JS array was spread into `($5, $6, …)::int[]`.
+
+**What the live data showed next** (ids continue the menu):
+
+| Id | What | Measured | Status |
+|---|---|---|---|
+| **Q9** | `findSavingDrops`' "sold by the pack" check (rule 8's one definition, `soldByThePackIn`) runs once per (receipt line, saving) pair. It needs only the product: 9,566 runs, 407 K buffers, ~1.1 s of the query's 2.56 s. Compute it once per product with the same definition, and prove the rows identical on prod the way Q1 did. **Measured on prod 2026-12-19:** 11,823 candidate (saving, line) pairs are only **570 distinct products**, and the check once per product takes **70 ms** (34 are sold by the pack). The design: a `MATERIALIZED` CTE applies `soldByThePackIn({ product })` to each distinct candidate product, and each row reads its flag from it. **Trap:** the CTE must cover every product any mode reads. `ended: true` and the deeper-after-claim mode include lines the default mode drops (claimed ones), so build it from the savings filters alone, or from products with any non-deleted line, never from the default mode's line filter. The other three callers (`findNotifiable`, `listPotential`, `savingVerifyRepo`) are unchanged. Read their EXPLAINs for the check's loops before changing them. **Built: Priceback #955.** The CTE is scoped like the call (buyer, lines, province), and the per-row check stays as the `COALESCE` fallback. Proven on prod in one `REPEATABLE READ` snapshot: the same rows (md5) in four variants. The full query goes 0.84 → 0.18 s (EXPLAIN 646 K → 74 K buffers), missed drops 0.86 → 0.20 s, and the queue re-check's shape 1.50 → 0.21 s | prod EXPLAIN + probe 2026-12-19 | **#955**, merges after the night window |
+| **Q10** | After a deploy, the shopper list warm-up builds ~100 lists back to back (1.4–2.2 s each, ~3 min). The limiter already serves a waiting shopper first (`PRIORITY.cold`, at most 2 builds at once), so the shopper's build does not queue behind the warm-up. It runs slower, though: it shares the database with the warm-up's other build and the boot catch-ups. For example, at 22:41 a cold list (warehouse 525) took 7.9 s, 6.9 s of it the search. Two shoppers' 304s took 7.4 and 8.0 s, because the list must be built to know it hasn't changed, and four other list requests took 0.5–5.1 s. A minute later a cache hit took 68 ms. Levers: plan item 2.2 (the boot catch-ups after the warm-up's first pass, one at a time), and no warm build while a shopper's build runs (`lib/warehousePriceListCache`). | Railway logs 22:38–22:41 | proposed |
+| **Q11** | One client can fill the 10-connection pool. At 00:38 the web admin desk opened the Dashboard: 7 requests at once (`/api/admin/overview` three times, the queue, Potential, two insights), each 1.4–2.7 s, with 9 queries waiting. An app launch sends ~10 requests, including `PUT /api/me/profile` twice (Q7), but each took ≤0.5 s at 00:47 and 03:05. Read `[db-pool] waiting` as a hint, not a measure. It is one 1 s sample, logged at most every 10 s (`db/client._samplePool`): a launch whose requests all finish in 0.2 s can trip it. Judge by the requests' durations (Railway's HTTP log; its timestamp is when the request ended) or `/health` → `dbPool`'s seconds waiting. Deduplicate the admin desk's requests on load (Priceback-Admin, no build) | `[db-pool] waiting` + HTTP logs | **desk half shipped** (Priceback-Admin #40, deployed 2026-12-19 03:10 UTC): the Needs bell and the home tiles share one overview request (they sent two on every page). On the Dashboard, 3 overview requests become 2, or 1 when its family switch is off, since its default period (Today) is the bell's own path |
+| **Q12** | The Best Buy feed runs inside the sweep and takes ~10 s a SKU (Best Buy's ~9–10 s first byte, the SKUs paced 1 s apart). From two watched Best Buy SKUs on, the sweep passes its 15 s budget on that leg alone, and the slow-sweep email fires (it names `bestBuyFeed`) while the database legs are fine. Options: judge the budget on the database legs only, or run the feed as its own job (it already has its own `job_runs` name and interval). An alert's rule, so Maxim decides | job_runs + `[Sweep] took` 12-19 03:53 | proposed (ask) |
+
+**The list search today** (warehouse 541, warm): **0.56 s** to run plus 93 ms to plan. It was 3.18 s before #952. What's left: the storefront checks (~0.29 s over 8,241 products), the price CTE (~0.12 s), images (~0.1 s), and planning (the query's size). In the app's own timing (`[warehouse-prices] built`, 22:40) a warm build is 1.4–2.2 s (search 1.0–1.5 s, readings 0.33–0.66 s), and a cache hit is under 0.1 s.
+
+**Q8, the Supabase upgrade, is not recommended yet.** The slow moments measured here hit cached buffers (few disk reads). They are CPU and contention, not memory, and Micro → Small adds memory (1 → 2 GB). Decide once a clean 24 h delta against the baseline below is in.
+
+**Baseline for the 24 h delta** (`pg_stat_statements`, cumulative, 2026-12-19 03:04 UTC; read the same families again and divide each difference by its calls difference):
+
+| Family | Calls | Total ms | Buffers |
+|---|---|---|---|
+| sweep family, new SQL (`p0.*` / `ri0.*`) | 139 | 74,419 | 14,185,646 |
+| sweep family, old SQL (frozen) | 69,008 | 28,098,433 | 14,662,548,481 |
+| list search (`WITH c AS ( SELECT rp.product_id …`) | 10,624 | 19,167,059 | 4,826,286,488 |
+| facets (`SELECT product_id AS id, facets …`) | 15,973 | 5,685,349 | 47,785,751 |
+| nearby stock (`SELECT w.product_id AS "productId", wh.code, w.read_at …`) | 12,523 | 4,266,581 | 1,278,795,242 |
+| storefront ids filter (`SELECT p.id FROM priceback.products p WHERE p.id IN (…`) | 16,080 | 3,438,055 | 967,666,726 |
+| `typicalReadByWarehouse` (`SELECT wh.code, percentile_disc …`) | 294 | 1,677,721 | 100,551,956 |
+| harvest `min(regular_price)` (`SELECT p.sku, min(x.regular_price) …`) | 27,047 | 2,330,491 | 314,697,722 |
