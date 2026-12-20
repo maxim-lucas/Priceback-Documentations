@@ -2,10 +2,8 @@
 # The second Sellbird home (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop this file
 # into that home as sellbird.local.yaml. It REPLACES sellbird.yaml (no merge).
 #
-# Fill the three <...> placeholders before the first send:
-#   persona.email               the mailbox on your SEPARATE sending domain
-#   compliance.postal_address   a mailing address you receive post at (CASL + CAN-SPAM)
-#   channels.email.warmup.start_date   the day warmup started on that mailbox
+# Filled 2026-12-20: sender marketing@priceback.ca, the postal address, warmup from
+# 2026-12-20. Both homes share that one mailbox, so run only one home at a time.
 #
 # Who this targets: businesses that buy at Costco and Costco Business Centre
 # (restaurants, cafes, caterers, bakeries, daycares, convenience stores, small
@@ -17,7 +15,7 @@ persona:
   name: "Maxim"
   company: "PriceBack"
   role: "Founder"
-  email: "<maxim@your-sending-domain.ca>"   # its own mailbox, not the partners one
+  email: "marketing@priceback.ca"   # shared by both homes for now: run ONE home at a time (see the guide)
   linkedin: ""
   tone: "friendly, plain-spoken, Canadian, never pushy"
 
@@ -97,14 +95,14 @@ icp:
 channels:
   email:
     enabled: true
-    provider: "gmail"            # gmail | microsoft | smtp | instantly
+    provider: "smtp"             # marketing@priceback.ca is on Zoho, like support@ (backend/lib/supportMailer.js): SMTP + IMAP in .env
     max_daily_sends: 20          # low on purpose: a new domain, B2B partners only
     require_approval: true       # every email waits for Maxim in the Outbox
     link_domains: ["priceback.ca", "partners.priceback.ca"]
     send_to_risky: false
     max_bounce_rate: 0.03
     warmup:
-      start_date: ""             # <YYYY-MM-DD the warmup started>; blank = no ramp
+      start_date: "2026-12-20"   # warmup started; no cold email before 2027-01-03, then 5 a day +2 a day
       min_days: 14
       start_sends: 5
       daily_increase: 2
@@ -135,7 +133,7 @@ compliance:
   # CASL needs the sender's name, a mailing address and a working unsubscribe in
   # every commercial email. Leave this blank and Sellbird sends with a warning:
   # DO NOT send until it is filled in.
-  postal_address: ""             # <PriceBack, street or PO box, city, province, postal code>
+  postal_address: "PriceBack, 128 Crevasse Road, Orleans, ON K1W 0P9, Canada"
   opt_out_line: "Not interested? Reply \"stop\" and I won't email you again. / Pas intéressé ? Répondez « stop » et je ne vous écrirai plus."
   do_not_contact:
     - "costco.ca"
