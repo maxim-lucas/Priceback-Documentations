@@ -26,7 +26,14 @@
 - **Q10, Priceback #959:** the list limiter starts no warm-up build while a shopper's build runs.
 - **Not built, for Maxim:** Q6 is really an alert-cadence choice (the Potential probe less often than every 5 min);
   Q12 (Best Buy feed out of the sweep budget) was already an ask; Q8 money.
-- **Status:** both PRs open, backend merges wait for `deploy.safe` (the day harvest holds it until ~14:30 Toronto).
+- **Q2 part 2, Priceback #960:** the storefront rule (`lib/storefrontScope`) looks up its channel id and the place's
+  warehouse ids once per query (InitPlans), not joined inside each per-product probe. Prod, warehouse 541's full list:
+  258.6 K → 201.0 K buffers (−22 %), the rule's probes 178 K → 120.6 K (−32 %), same plan shape; same products in one
+  snapshot (md5, 5 variants). A one-scan rewrite was tried and dropped: it flipped the stock probes to hashed scans.
+- **Asked later (Maxim, 08:4x):** *"yes run it every 15 minutes, and continue with Q2 part 2"* and *"merge all waited PRs
+  when the window is right in all repos"*: the deploy watcher checks every 15 min; #957, #958, #959 and #960 merge when
+  `deploy.safe` opens.
+- **Status:** #958, #959, #960 open; backend merges wait for `deploy.safe` (the day harvest holds it until ~14:30 Toronto).
 
 ### 2026-12-19 — Admin unlocks one locked drop for a shopper; OCR free tier shown apart
 
