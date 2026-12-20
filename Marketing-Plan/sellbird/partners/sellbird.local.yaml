@@ -1,5 +1,5 @@
 # Sellbird configuration for PriceBack: partner-programme outreach.
-# The FIRST Sellbird home (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop it in as sellbird.local.yaml. It REPLACES
+# Runs AFTER business, once it has its own mailbox (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop it in as sellbird.local.yaml. It REPLACES
 # sellbird.yaml (Sellbird does not merge the two), so every section is here.
 #
 # Filled 2026-12-20: sender marketing@priceback.ca, the postal address, warmup from

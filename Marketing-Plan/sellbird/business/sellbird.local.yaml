@@ -1,5 +1,5 @@
 # Sellbird configuration for PriceBack: BUSINESS CUSTOMERS.
-# The second Sellbird home (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop this file
+# The FIRST Sellbird home to run (business first, Maxim 2026-12-20) (see Marketing-Plan/14-sellbird-outreach-agent.md). Drop this file
 # into that home as sellbird.local.yaml. It REPLACES sellbird.yaml (no merge).
 #
 # Filled 2026-12-20: sender marketing@priceback.ca, the postal address, warmup from

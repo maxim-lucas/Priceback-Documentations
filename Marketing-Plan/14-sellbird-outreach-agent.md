@@ -118,7 +118,7 @@ Then, in each home:
    then the cap of 20. Replies are never held.
 2. **Mailbox: `marketing@priceback.ca`, Maxim's choice (2026-12-20), on the main domain.** Two consequences:
    - **Run one home at a time.** Both homes read the same inbox for replies, so two running homes would both pick up
-     the same replies. Start with one; add a second mailbox (e.g. `partners@priceback.ca`) to run both.
+     the same replies. Business runs first (Maxim, 2026-12-20); add a second mailbox (e.g. `partners@priceback.ca`) to run partners too.
    - **Spam complaints on cold email count against priceback.ca**, the domain the app's own email comes from (partner
      invites, account email). Keep volumes low, approve every email, and watch the bounce rate (sending pauses itself
      at 3%). SPF, DKIM and DMARC must be set on priceback.ca for this mailbox.
@@ -152,32 +152,37 @@ Then, in each home:
 
 ## 5. Link it to Claude
 
-**partners** (the standard link, named `sellbird`):
+**business first (Maxim, 2026-12-20).** The business home runs first, on `marketing@priceback.ca`. The partners home
+is installed and configured but not started (no `sellbird run`, no dashboard) until it has its own mailbox, because
+both homes would read the same inbox.
+
+**business** (the standard link, named `sellbird`):
 ```powershell
-$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\partners"
+$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\business"
 sellbird connect
 ```
 It shows the line it adds to Claude Code, Claude desktop and Codex and asks once.
 
-**business**: `sellbird connect` always uses the name `sellbird`, so it would replace the partners link. Add it by
-hand under its own name instead. Git Bash:
+**partners, later**: `sellbird connect` always uses the name `sellbird`, so it would replace the business link. Add it
+by hand under its own name instead. Git Bash:
 ```bash
-claude mcp add-json --scope user sellbird-business '{"command":"E:/StudioProjects/sellbird/.venv/Scripts/python.exe","args":["-P","-m","sellbird","mcp"],"env":{"SELLBIRD_HOME":"E:/StudioProjects/sellbird-homes/business"}}'
+claude mcp add-json --scope user sellbird-partners '{"command":"E:/StudioProjects/sellbird/.venv/Scripts/python.exe","args":["-P","-m","sellbird","mcp"],"env":{"SELLBIRD_HOME":"E:/StudioProjects/sellbird-homes/partners"}}'
 ```
-Claude desktop: add the same entry under `"mcpServers"` in its `claude_desktop_config.json` as `"sellbird-business"`,
+Claude desktop: add the same entry under `"mcpServers"` in its `claude_desktop_config.json` as `"sellbird-partners"`,
 then quit Claude desktop completely and reopen it. This is exactly the entry `sellbird connect` writes
-(`server_entry()` in `sellbird/mcp_install.py`), with the business home.
+(`server_entry()` in `sellbird/mcp_install.py`), with the partners home.
 
 ## 6. Run it
 
+Business, now:
 ```powershell
-# window 1: partners
-$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\partners"; sellbird dashboard
-# window 2: business, on its own port
-$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\business"; sellbird dashboard --port 5556
+$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\business"
+sellbird dashboard          # window 1: prints the private link to http://127.0.0.1:5555
+sellbird run                # window 2, same SELLBIRD_HOME: the loop
 ```
-Then `sellbird run` in each (same `SELLBIRD_HOME`). In Claude: "What needs me?" Each home writes its dashboard address
-to its own `data/dashboard.json`, so each link opens its own dashboard.
+In Claude: "What needs me?" Partners, once it has its own mailbox: the same two commands with the partners home, and
+`sellbird dashboard --port 5556` so both dashboards can run together. Each home writes its dashboard address to its own
+`data/dashboard.json`, so each link opens its own dashboard.
 
 Limits set in both homes: 20 cold emails a day per home after warmup (5 a day at first, +2 a day), weekdays 9:00 to
 17:00 in the recipient's time zone, quiet hours 21:00 to 08:00 Toronto, at most 40% of the Claude plan, LinkedIn off
