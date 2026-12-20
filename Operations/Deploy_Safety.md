@@ -71,3 +71,40 @@ at 03:46-03:49, leaving about 70 minutes. The next batch starts about 06:00. So 
 about one hour on half the nights and none on the others, and two merges in a row need two quiet deploys. Setting 1
 removes the problem for app-only merges (`src/`, `app.json`, tests). Until it is made, they queue for a night like
 Dec 15, 17 or 18. Priceback #944 and #946 (both app-only) waited this way from 12-16.
+
+## 2026-12-20: the API and the catalogue worker deploy apart (Priceback #961)
+
+**Asked (Maxim, 2026-12-20):** *"find a way to split the deployment so we can deploy whenever we want without cutting the
+harvest … also the configuration of railway"*. That day four backend PRs waited from 08:30 to past 19:00 for the
+harvest to end.
+
+**Why the harvest blocked every merge.** It already ran in its own service, `priceback-catalog-worker`. But that
+service deployed from `main`, and its watch paths (`lib/**`, `repos/**`, `db/**` …) matched almost every backend merge,
+so a merge replaced it mid-run. The API's gate therefore waited for the harvest locks.
+
+**The split:**
+- **Railway:** the worker's deployment trigger (`9da0dcfd-…`) changes branch from `main` to **`worker-production`**,
+  through Railway's API: `deploymentTriggerUpdate(id, input: { branch })`. The branch was created at the commit the
+  worker ran (`4f289859`). The API service (`Priceback`, trigger `2e604644-…`) stays on `main`. A merge to `main` now
+  redeploys the API only. The worker's watch paths stay, but only filter pushes to its own branch.
+- **`/health` → `deploy`** (`lib/deployState.deployVerdict`):
+  - `safe` is about the API only: no request in flight, no scheduled job here, no backup (it runs in the API).
+  - New `workerSafe`: no harvest lock is held, night (`catalogue_harvest`) or day (`catalogue_day`).
+  - A lock the database cannot read is never safe.
+- **`npm run deploy:check`** waits for `safe` only. It says when `main` has code the worker loads but does not run yet.
+- **`npm run deploy:worker`** (`scripts/deployWorker.js`) is the only thing that moves `worker-production`:
+  1. It lists the worker files that changed: the require graph from `workers/catalog.js`, lazy requires included,
+     156 files, plus `package*.json`, `certs/` and `data/`.
+  2. It waits for two `workerSafe` readings.
+  3. With `--deploy`, it pushes `origin/main` to `worker-production`.
+
+  The worker is a cron every 5 minutes, so its next start runs the new code. The harvest is idle every day from about
+  14:00 to 23:00 Toronto.
+
+**Rules after the split:**
+- A backend merge needs `deploy.safe` only, at any hour.
+- Worker code ships with `deploy:worker`, in a harvest-idle window, the same day or the next.
+- Migrations stay additive and go first, so a worker running older code keeps working.
+
+**Rollback:** set the worker's trigger back to `main` (same API call), then revert #961.
+
