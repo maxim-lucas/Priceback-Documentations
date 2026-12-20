@@ -154,3 +154,27 @@ User Management › **Evolution** (`/evolution`), from `GET /api/admin/evolution
 Toronto calendar periods (weeks start Monday); the dashboard's left-out accounts are excluded unless the toggle is on.
 Each panel: the chart, the last period and its change, the categories with total and share (a click shows one), CSV.
 `adminEvolution.test.js` pins that ten years of totals equal the overview's all-time counters.
+
+## Accounts: plans, screen views, account dashboard (built 2026-12-20, Priceback #957, Priceback-Admin #44)
+
+*"i need to see the subscription status, type of subscription (yearly, monthly, ..etc), the counts of saving screen uses
+(all of them with filters not only the 200 accounts but all the accounts) also in the account page … an overview as a
+dashboard, sub menu buttons to access the actions for every management"* (Maxim).
+
+**List** (`GET /api/admin/users`, additive): each row carries `subscriptionStatus`, `subscriptionPeriod`
+(monthly | annual | other), the plan product, trial / partner / sandbox, `subscriptionInForce` and `views` of one screen.
+Filters `plan=inForce|free`, `subPeriod`, `subStatus`, `viewsScreen` (default `Deals`, the savings tab labelled
+"Prices"), `viewsSinceDays`, `minViews`; `sort` + `dir` run over every matching account. `summary` / `total` count every
+matching account, never the page; the desk loads every page (200 each) so its search and CSV cover all of them.
+
+| Definition | One rule |
+|---|---|
+| Plan period | `storeProducts.planPeriod` (+ SQL twin `planPeriodSql`) of the last plan product (a credit pack never counts); `partnerDealOptions.purchaseKind` reads it |
+| In force | `subscriptionGate.isCreditExempt` |
+| Screen views | `app_usage_events` kind `screen` (app 4.0.5+), Toronto calendar window (`adminWindow`) |
+
+Cost: one light query over all matching accounts per list load (61 ms on prod for 1,190 accounts, 2026-12-20).
+
+**Account page**: sub menu Overview · Drops · Receipts · Credits · Subscription · Activity · Devices & sign-in · Profile ·
+Full report (`?tab=`; a ledger link `?item=` opens Credits). The report gains `subscription.period / product / trial /
+inForce` and `usage` (views per screen, all time and 30 days).
