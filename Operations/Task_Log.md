@@ -16,6 +16,19 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-19 — Admin unlocks one locked drop for a shopper; OCR free tier shown apart
+
+- **Asked (Maxim):** *"unlock a drop for a shopper on both admin and mobile app admin desk manually from a selection of
+  his locked drops … a notification … we unlocked a drop for him as a special treatment so this drop can pay for his
+  first purchase … always have an option to unlock the cheapest product around 5$ having quantity one (preferred) so he
+  can't get more until he pays"*; test on the caterer account, every step approved by Maxim.
+- **Decisions:** the balance stays negative and the charge stands, only the chosen line bypasses the lock; new table
+  `drop_unlocks` (approach A); one unlock per shopper AT A TIME; push copy kept as drafted (no trial wording).
+- **Also:** `OCR_MONTHLY_LIMIT` raised 1,000 → 5,000 on prod for December (Maxim, 2026-12-19, app_config, 15:17
+  Toronto); Admin · Quotas to show Google's free tier (1,000) apart from paid reads (`OCR_FREE_TIER`).
+- **Design / plan:** `Technical/Admin_Drop_Unlock_Design.md`, `Roadmap/Admin_Drop_Unlock_Plan_2026-12-19.md`.
+- **Status:** in progress (branch `feat/admin-drop-unlock`; admin web `feat/drop-unlock`).
+
 ### 2026-12-18 — Speed audit; Phase 0: the sweep counts from its last run, says when it runs next, times its steps
 
 - **Asked (Maxim):** *"optimize the service performance and speed performance specialy for the major features and most
