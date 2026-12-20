@@ -16,6 +16,18 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-20 — Speed audit, continued: Q5 (harvest warehouse order) and Q10 (warm-up yields to shoppers)
+
+- **Asked (Maxim):** *"start fixing the audit results we did 1 or 2 days ago to optimize the performance"* (the
+  2026-12-18 speed audit, `Technical/Performance_And_Memory_Plan_2026-12.md` §6).
+- **Q5a, Priceback #958:** `warehouseStockRepo.typicalReadByWarehouse` 15.2 s → 0.94 s on prod (medians per warehouse id
+  before the join; same rows and md5). Q5b (per-kg union): the planner already filters both halves; only a partial
+  index would help (optional, not built).
+- **Q10, Priceback #959:** the list limiter starts no warm-up build while a shopper's build runs.
+- **Not built, for Maxim:** Q6 is really an alert-cadence choice (the Potential probe less often than every 5 min);
+  Q12 (Best Buy feed out of the sweep budget) was already an ask; Q8 money.
+- **Status:** both PRs open, backend merges wait for `deploy.safe` (the day harvest holds it until ~14:30 Toronto).
+
 ### 2026-12-19 — Admin unlocks one locked drop for a shopper; OCR free tier shown apart
 
 - **Asked (Maxim):** *"unlock a drop for a shopper on both admin and mobile app admin desk manually from a selection of
