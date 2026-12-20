@@ -181,3 +181,20 @@ has an accessibility hint). Before, PR #374 made them dead controls.
 - A brand-new free account (75 welcome credits) is locked by its first drop of
   more than $5 (75 ÷ 15). That is the intended paywall, but worth watching.
 - iOS `interruptionLevel: time-sensitive` was not used (needs an entitlement).
+
+## Admin unlock of ONE locked drop (2026-12-19, Priceback #956)
+
+An admin may let ONE locked line through for a shopper from the account desk (mobile and admin.priceback.ca). The
+balance and the commission stay as they are ("he still keeps the negative balance always, just one drop is bypassed").
+
+- **Rule:** a live row in `priceback.drop_unlocks` (migration 0097, `revoked_at IS NULL`) makes that line's
+  `chargedIntoNegative` false in `priceDropQueueRepo.releasedForUser`, **only while the line is unclaimed**: a deeper
+  saving after a claim (case C) charged into the negative stays locked. The one definition of the lock is unchanged.
+- **One at a time:** at most one unrevoked unlock per shopper (unique index `drop_unlocks_one_live_per_user`); a new
+  unlock first closes a finished one (`revoked_by = 'superseded'`).
+- **Suggestion:** quantity 1 first, then the saving closest to $5, then the latest saving end, then the newest receipt.
+  The desk warns when the receipt holds identical open lines (the desk agent may adjust all of them).
+- **Push:** prefilled EN/FR (`pushI18n` `dropUnlock.title` / `dropUnlock.body`), edited and sent once by the admin,
+  only inside the shopper's sending hours; `verified_price_drop` shape, so every build opens the receipt on the line.
+- Code: `backend/lib/dropUnlocks.js`, `backend/repos/dropUnlocksRepo.js`. Design: `Technical/Admin_Drop_Unlock_Design.md`.
+
