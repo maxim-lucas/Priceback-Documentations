@@ -27,7 +27,10 @@
 - **Also:** `OCR_MONTHLY_LIMIT` raised 1,000 → 5,000 on prod for December (Maxim, 2026-12-19, app_config, 15:17
   Toronto); Admin · Quotas to show Google's free tier (1,000) apart from paid reads (`OCR_FREE_TIER`).
 - **Design / plan:** `Technical/Admin_Drop_Unlock_Design.md`, `Roadmap/Admin_Drop_Unlock_Plan_2026-12-19.md`.
-- **Status:** in progress (branch `feat/admin-drop-unlock`; admin web `feat/drop-unlock`).
+- **Status:** done. Priceback #956 (`6501881a`, migration 0097 applied to prod first, ledger row 109), Priceback-Admin #41,
+  docs #454. Review fixes in the same PR: an unlock covers the OPEN line only, one unrevoked unlock per shopper (unique
+  index), the draft is kept by the server, no shopper id in failure logs. First use (caterer account) waits for Maxim's
+  step-by-step approval.
 
 ### 2026-12-18 — Speed audit; Phase 0: the sweep counts from its last run, says when it runs next, times its steps
 
