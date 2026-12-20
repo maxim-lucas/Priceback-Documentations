@@ -251,6 +251,9 @@ Maxim, 2026-12-06: *"i approve all your waiting points if you think 6 is best do
    The API service (`Priceback`) keeps no watch paths: it deploys on every change.
 4. **Never merge a backend PR between 23:00 and 07:00 Toronto** (the standing rule): each merge costs up to an hour of
    reading.
+5. **Since 2026-12-20 the worker deploys from `worker-production`, not `main`** (Priceback #961,
+   `Operations/Deploy_Safety.md`). A merge never replaces it. Its code ships with `npm run deploy:worker` while no harvest
+   runs. The watch paths in point 3 now only filter pushes to that branch.
 
 ## A dead run is seen within 15 minutes (Priceback #875, 2026-12-06)
 

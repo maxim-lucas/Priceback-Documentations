@@ -16,6 +16,17 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-20 — Deploy the API without cutting the harvest: the worker gets its own branch
+
+- **Asked (Maxim):** *"find a way to split the deployment so we can deploy whenever we want without cutting the
+  harvest … also the configuration of railway"*.
+- **Priceback #961:**
+  - `deploy.safe` is about the API only; the new `deploy.workerSafe` is about the harvest.
+  - `npm run deploy:worker` moves `worker-production` while no harvest runs.
+- **Railway:** the worker's trigger `main` → `worker-production`. It is switched at the start of the next quiet window,
+  before #961 merges. `Operations/Deploy_Safety.md` has the details and the rollback.
+- **Status:** #961 open, waits for that window along with #957, #958, #959 and #960.
+
 ### 2026-12-20 — Speed audit, continued: Q5 (harvest warehouse order) and Q10 (warm-up yields to shoppers)
 
 - **Asked (Maxim):** *"start fixing the audit results we did 1 or 2 days ago to optimize the performance"* (the
