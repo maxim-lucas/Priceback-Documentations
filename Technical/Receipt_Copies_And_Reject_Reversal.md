@@ -76,6 +76,8 @@ The incident's pair: 9 of the 9 cropped lines appear in order among the PDF's 12
 - It does not change `duplicateOf`. That stays the exact rule, the only one the shopper's app acts on.
 - It does not block an upload, delete a receipt or hide anything from the shopper. A person decides which read
   stays.
+- Since 2026-12-21 the app stops a re-scan **before** it is tracked and the shopper may still save it (§9). The
+  server never refuses the upload itself.
 - A failed lookup flags nothing and holds nothing (every caller is fail-soft and logs a warning).
 
 ## 3. Reject and reverse
@@ -166,3 +168,44 @@ Asked on 2026-11-11 and still open, each needs a decision first:
 - A smarter app approval beyond the copy check.
 - The Gemini quota. Prod today: the paid key answers 402, only the free key works, `flash` answers 429 / 503 or
   times out, only `flash-lite` answers; both `RECEIPT_GEMINI_*` flags are off.
+
+## 9. Stopped before it is tracked (2026-12-21, Priceback #966)
+
+**Asked by Maxim** after a shopper re-scanned two receipts already on their account. The first copy was saved with
+**Save anyway**, and its $5 drop was approved on the desk with their other drops, so it was charged twice. *"It should
+be detected on scan before starting track the receipt and block the user, if the user confirm to track anyway we
+track the receipt"* … *"once he confirmed we charge him twice no problem"*.
+
+At **Start tracking**, before the file is stored or anything is saved:
+
+1. **The phone's receipts** (`src/utils/heldReceiptCopy.findHeldCopy`): the header rule. Live receipts only.
+2. **The shopper's account** (`POST /api/receipts/duplicate-check` → `backend/lib/duplicateScanCheck.findEarlierCopy`):
+   - the header rule;
+   - then this doc's copy rule (`comparePapers`), with the scan's lines resolved to the store's products by item
+     number (a line with no known item number never matches);
+   - over the shopper's live receipts at that store saved within `CANDIDATE_DAYS`.
+
+   The receipt saved first is the original.
+
+The header rule is one definition, `shared/duplicateScan.sameReceiptHeader`: same store, same purchase date, same
+total **in whole cents**. The old `Math.abs(a - b) < 0.01` called 702.35 and 702.34 the same and 100.01 and 100 not.
+
+On a hit, the alert names the receipt already saved (its day and total) and, for a shopper whose drops use credits,
+says a copy's drops use them again. A subscriber never sees that line. Buttons:
+
+- **Cancel**: stay on the review, nothing saved.
+- **View receipts**.
+- **Save anyway**: saved past the check, charged like any other receipt.
+
+| | |
+|---|---|
+| Read-only | The check saves, charges and logs nothing. |
+| Best-effort | Signed out, offline, slow (4 s), an older server (404) or any failure answers "no copy"; `saveReceipt` still applies the phone's rule. |
+| What is sent | The upload's own field names, cut to store, date, total, warehouse, purchase type and each line's item number and amount. No OCR text, no names, no membership number. A Gmail receipt is never sent (Limited Use). |
+| Unchanged | The exact rule (`duplicateOf`), this doc's copy rule and the desk's `copy_receipt` hold. A copy saved anyway is still flagged and its drop still waits for an admin. |
+| Old builds | Never call the route; they keep the phone-only check. The new alert reaches shoppers with the next store build. |
+| Cost | One indexed query per Start tracking (plus one product lookup when the header does not match), no new table, no job. |
+
+Tests: `__tests__/duplicateScan.test.js`, `__tests__/duplicateScanCheck.test.js`,
+`__tests__/scanScreenDuplicateReceipt.test.js`, `backend/tests/duplicateScanCheck.test.js`,
+`backend/tests/duplicateScanCheckDb.test.js`.
