@@ -16,6 +16,26 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-21 — The price-drop queue opens in seconds with many drops waiting
+
+- **Asked (Maxim):** *"this morning, the drop queue has over 28 then 100 drops, everytime we have like more than 5
+  drops in the queue, the loading time for this screen is enormus, it should be detected on the sweep and saved in a
+  table if i remember correcly, so why does it take so much time, it should be just a select on a table"*.
+- **Found (prod, Railway request log, read-only):**
+  - Median opening 0.6 s with an empty queue, 7.6 s with ~67 drops, 22.5 s with ~100 (max 43.6 s, 9 abandoned).
+  - The drops are a table the sweep fills, and listing them is one select. The time is each drop's confidence score,
+    worked out live when the desk opens (the standing rule against stored copies).
+  - It was worked out twice per opening (the automatic approval's summary, then the page), and each drop's receipt
+    was read one after another (~10 round trips each).
+- **Done, Priceback #967:**
+  - Each waiting drop is judged once per opening; the summary and the page read the same verdicts.
+  - Receipts are read four at a time, each once.
+  - Dev: one opening's receipt reads 2,536 → 341 ms (7.4×). No rule, verdict or field changes; no migration.
+- **Open:** confirm on the next busy morning in the same log. If the desk is still slow, the next lever is a batch
+  receipt read (one round trip per kind for all the drops, instead of ~10 per receipt), which means splitting
+  `getForAdmin`.
+- **Status:** see the PR.
+
 ### 2026-12-21 — A receipt the shopper already has is stopped at "Start tracking"; free scans below zero stay
 
 - **Asked (Maxim):** *"a user scanned 2 receipts, i got a dupplicate receipt (it should be detected on scan before
