@@ -15774,6 +15774,7 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   - Railway log `[receipts] duplicate check failed`.
   - A copy saved anyway is still flagged by the desk's **Possible copy** badge and the `copy_receipt` hold.
   - SQL: one `user_sub` with two live receipts of the same `store_id`, `purchase_date` and `total`.
+  - Since Priceback #971, a *Saved anyway* badge on both desks says the shopper confirmed the copy (#423).
 - **Prevent:**
   - `__tests__/duplicateScan.test.js` (the rule, the float case) and `__tests__/duplicateScanCheck.test.js` (phone
     first, then account; best-effort; no OCR text, names or member number sent; Gmail receipts never sent).
@@ -15822,3 +15823,21 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   - `backend/tests/savingsQualityDb.test.js` › *one opening judges each drop once*: no drop judged twice on a pending
     page or an all page, and a failed summary still leaves the page its confidence.
 - **Not changed:** the confidence rules, the verdicts, the response fields. Still live, never stored.
+
+## 423. A shopper's receipt echo carried the admin's account id: the receipt strip list is a denylist (fixed by #971, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #971 · **Area:** backend
+- **Symptom:** none on screen. The `POST /api/receipts` answer for the id of a receipt an admin had deleted (the create
+  echo) carried `deletedBySub`, the admin's account id, and `deletedByTypeId`.
+- **Root cause:** `decorateReceiptRow` (`backend/repos/receiptsRepo.js`) removes the desk-only fields by naming them and
+  passes every other column through `...rest`. The two deletion columns were never named, so they went to the
+  shopper's reads of the row. Only a deleted row has a value in them, which is why the echo of a deleted id showed it.
+  Found while adding `receipts.copy_confirmed_at` (migration 0098), which would have leaked the same way.
+- **Fix:** both deletion columns and `copyConfirmedAt` are in the strip list. The admin reads take what they need from
+  the raw row (`_adminFlags`, and `_deletedBy` for the computed `deletedBy`), unchanged.
+- **Files:** `backend/repos/receiptsRepo.js` (`decorateReceiptRow`).
+- **Detect next time:** any new `receipts` column: is it for the shopper? If not, it belongs in the strip list.
+- **Prevent:** `backend/tests/receiptCopyConfirmedDb.test.js`: the shopper's reads (`getById`, `listForUser`, the create
+  echo of an admin-deleted receipt) lack `copyConfirmedAt`, `deletedBySub` and `deletedByTypeId`; mutation-checked
+  (dropping either name from the list turns it red).
+- **Not changed:** `deletedAt` stays on the echo. No app build reads the two fields (checked back 25 release tags).
