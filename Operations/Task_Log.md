@@ -16,6 +16,37 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-21 — A receipt the shopper already has is stopped at "Start tracking"; free scans below zero stay
+
+- **Asked (Maxim):** *"a user scanned 2 receipts, i got a dupplicate receipt (it should be detected on scan before
+  starting track the receipt and block the user, if the user confirm to track anyway we track the receipt …) … he has
+  a negative balance, never subscriped and he could still scan few times without any charge"*, then *"yes keep free
+  scans, add the duplicate lock but user can confirm to scan anyway, once he confirmed we charge him twice no
+  problem"*. Chose **Clearer alert + server check**.
+- **Found (prod, read-only):**
+  - The lock already existed in the app, but it only checked this phone's receipts by exact store, date and total,
+    and the shopper tapped **Save anyway** on the first copy (screen trail Scan → Receipts in the save's second; only
+    Save anyway lands there).
+  - The copy's $5 drop was held on the desk (`copy_receipt`), then approved at 09:50 with two other drops of the same
+    shopper. It was charged a second time (−75).
+  - The free scans are `SCAN_BELOW_ZERO_ENABLED` (Priceback #856, 2026-12-04, 10 a rolling day), working as
+    designed. Kept.
+- **Done, Priceback #966:**
+  - One header rule, `shared/duplicateScan.sameReceiptHeader` (totals in whole cents), read by the phone and the
+    server.
+  - `POST /api/receipts/duplicate-check` (`lib/duplicateScanCheck`, read-only): the header rule plus the same-paper
+    rule over the shopper's live receipts at that store.
+  - The app checks the phone, then the account, before anything is stored. The alert names the receipt already
+    saved (day, total) and says a copy's drops use credits again (never shown to a subscriber). Buttons: Cancel /
+    View receipts / Save anyway.
+- **Not changed:**
+  - Free scans below zero.
+  - A confirmed copy is charged like any receipt.
+  - The desk still holds a copy's drop for an admin (`copy_receipt`).
+  - The two prod copies stay as they are; no refund (Maxim: charged twice is fine).
+- **Status:** see the PR. The backend route is additive. The app part reaches shoppers only with the next store
+  build (Maxim's call).
+
 ### 2026-12-20 — Deploy the API without cutting the harvest: the worker gets its own branch
 
 - **Asked (Maxim):** *"find a way to split the deployment so we can deploy whenever we want without cutting the

@@ -15741,3 +15741,45 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   array parameter and never a spread list. On the database, a typo ("duracel") finds the product in the feed and never
   one outside it. Pass an id list to SQL as `ARRAY[${sql.join(…)}]::int[]` or as one `'{…}'` literal parameter, never as
   a bare JS array. `lib/staleSignups.js` says the same in a comment.
+
+## 421. A re-scanned receipt was saved again and one drop was charged twice: the duplicate lock knew only this phone (fixed by #966, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #966 · **Area:** both
+- **Symptom:** the admin gets a duplicate-receipt alert. The same receipt is on the shopper's account twice, and a
+  drop on it was charged twice.
+- **Root cause:**
+  - The app's duplicate check (`storageService.saveReceipt`) compared only the receipts on this phone, by exact
+    store, date and total. A receipt saved on another phone, before a reinstall, or read a cent or a day differently
+    passed it.
+  - When it did fire, its alert ("A receipt with the same store, total, and date is already in your list") named no
+    receipt and never said what saving it anyway costs. The shopper tapped **Save anyway**.
+  - On the server the copy's drop was held (`copy_receipt`), but an admin approved it together with the shopper's
+    other drops.
+  - Totals were compared with `Math.abs(a - b) < 0.01`, which floating point makes arbitrary: 702.35 vs 702.34 were
+    "the same", 100.01 vs 100 were not.
+- **Fix:**
+  - One header rule: `shared/duplicateScan.sameReceiptHeader` (store, purchase date, total in whole cents), read by
+    the phone and the server.
+  - `POST /api/receipts/duplicate-check`, read-only: the header rule plus the desk's same-paper rule
+    (`comparePapers`) over the shopper's live receipts at the store.
+  - "Start tracking" checks the phone, then the account, **before anything is stored**.
+  - The alert names the receipt already saved (day, total), says a copy's drops use credits again (never to a
+    subscriber), and adds **Cancel** (stay on the review) beside View receipts and Save anyway.
+  - A check that cannot answer is no copy and never blocks a save.
+- **Files:** `shared/duplicateScan.js` (+ `backend/shared/` mirror), `backend/lib/duplicateScanCheck.js`,
+  `backend/server.js` (route), `src/utils/heldReceiptCopy.js`, `src/services/duplicateScanCheck.js`,
+  `src/services/storageService.js` (`saveReceipt`), `src/screens/ScanScreen.js` (`doSave`), `src/services/i18n.js`
+  (`scan.copyBody`, `scan.copyChargeNote`).
+- **Detect next time:**
+  - Railway log `[receipts] duplicate check failed`.
+  - A copy saved anyway is still flagged by the desk's **Possible copy** badge and the `copy_receipt` hold.
+  - SQL: one `user_sub` with two live receipts of the same `store_id`, `purchase_date` and `total`.
+- **Prevent:**
+  - `__tests__/duplicateScan.test.js` (the rule, the float case) and `__tests__/duplicateScanCheck.test.js` (phone
+    first, then account; best-effort; no OCR text, names or member number sent; Gmail receipts never sent).
+  - `__tests__/scanScreenDuplicateReceipt.test.js` (the alert, subscriber variant, each button, no-copy and
+    failed-check paths).
+  - `backend/tests/duplicateScanCheck.test.js` and `backend/tests/duplicateScanCheckDb.test.js` (the route on the
+    real tables).
+- **Not changed:** a copy the shopper confirms is a receipt like any other, its drops charged like any other (Maxim,
+  2026-12-21: *"once he confirmed we charge him twice no problem"*).
