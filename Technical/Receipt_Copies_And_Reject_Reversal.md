@@ -127,6 +127,8 @@ a price drop on a receipt we could not accept"* (EN + FR, key `credits.note.drop
 2. Decide which read is right (usually the one with the totals block and the right date).
 3. Reject the other one. If it already had a drop sent, confirm **Reverse and reject**.
 4. On the receipt that stays, approve the drop from the price-drop queue if it is waiting there.
+5. **Saved anyway** (a badge, a banner, a scan fact; since 2026-12-21, §10): the shopper kept this copy after the app
+   told them it was already on their account. A confirmed copy is charged like any receipt (Maxim, #966).
 
 ## 5. The two prod receipts are still as they were
 
@@ -209,3 +211,30 @@ says a copy's drops use them again. A subscriber never sees that line. Buttons:
 Tests: `__tests__/duplicateScan.test.js`, `__tests__/duplicateScanCheck.test.js`,
 `__tests__/scanScreenDuplicateReceipt.test.js`, `backend/tests/duplicateScanCheck.test.js`,
 `backend/tests/duplicateScanCheckDb.test.js`.
+
+## 10. A copy saved anyway is named on the desk (2026-12-21, Priceback #971, Priceback-Admin #46)
+
+**Asked by Maxim:** *"copies approved by the shopper should be mention in the admin desk"*.
+
+- **Recorded:** the app stamps the moment of the **Save anyway** tap on the receipt and sends it with the upload
+  (`POST /api/receipts` `copyConfirmedAt`, optional). The server keeps it in `receipts.copy_confirmed_at`
+  (`timestamptz`, migration 0098, applied on prod and dev with its ledger row), first save only. A phone clock up to
+  10 minutes ahead reads as now; anything further ahead, more than a year back or unreadable is stamped with the
+  server's time (`lib/duplicateScanCheck.copyConfirmedAtFrom`). No field → NULL, as before.
+- **Admin only:** `decorateReceiptRow` strips it from every shopper read. Reviewing that strip list found who deleted a
+  receipt (`deletedBySub`, an admin's account id, and `deletedByTypeId`) reaching the shopper in the create echo of a
+  deleted receipt's id. Both are stripped now; the desks read the computed `deletedBy`.
+- **Price-drop queue** (app and web): *Shopper saved this copy anyway* on a drop of the copy, *Shopper saved the other
+  read anyway* on a drop of the original (`copyDrop.copyConfirmedAt`), beside *Possible double drop*. The copy hold's
+  sentence adds *The shopper chose Save anyway on this receipt (<Toronto time>): the app told them it was already on
+  their account.* It holds nothing; the `copy_receipt` hold is unchanged.
+- **Receipts** (app and web): a *Saved anyway* badge in the list; on the receipt a banner, *The shopper chose Save
+  anyway on <Toronto time>: the app told them this receipt was already on their account.*, and a scan fact; the
+  original's possible-copy banner adds *The shopper chose Save anyway on it.*
+- **Old builds** send no field: their uploads store NULL and the desk shows nothing new. The phone part ships with the
+  next store build; the desks show it as soon as a build that sends it is in use.
+
+Tests: `backend/tests/receiptCopyConfirmedDb.test.js` (the upload, both desks' reads, the shopper's reads; 8 mutations
+caught), `backend/tests/duplicateScanCheck.test.js`, `__tests__/scanScreenDuplicateReceipt.test.js`,
+`__tests__/receiptSyncService.mapping.test.js`, the app desk's screen tests, and the web desk's `dropLabels.test.ts`
+and `receiptView.test.ts`.

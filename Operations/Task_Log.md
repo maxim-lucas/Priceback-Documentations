@@ -16,6 +16,64 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-21 — The admin desk names a copy the shopper saved anyway
+
+- **Asked (Maxim):** *"copies approved by the shopper should be mention in the admin desk"*.
+- **Done, Priceback #971 + Priceback-Admin #46:**
+  - The app stamps the **Save anyway** tap on the receipt and sends it with the upload (`copyConfirmedAt`, optional).
+  - The server keeps it in `receipts.copy_confirmed_at` (migration 0098, applied on prod with ledger row 110, and on
+    dev). It is admin-only.
+  - Both desks name it: badges on the price-drop queue (this copy / the other read), and on receipts a badge, a banner
+    and a scan fact, on the Toronto clock. The `copy_receipt` hold is unchanged.
+  - Found and fixed on the way: the create echo of a receipt an admin had deleted gave the shopper the admin's
+    account id (`deletedBySub`). Stripped.
+  - The #966 code comments called the shopper "he"; they say "they" now.
+- **Old builds:** send no field; their uploads store NULL, as before. The phone part ships with the next store build.
+- **Status:** merged and live (API 39481eea; web desk deployed 2026-12-21). Details:
+  `Technical/Receipt_Copies_And_Reject_Reversal.md` §10.
+
+### 2026-12-21 — Main is green again
+
+- **Asked (Maxim):** *"fix main"*.
+- **Found:** red on `main`:
+  - `routesAreRateLimited` and `adminRoutesAreGuarded`: nine admin routes (unsaved scans, drop unlocks) called a
+    helper gate the checks cannot see.
+  - `migrationJournalLedger`: 0097 applied on prod (row 109) but not pinned.
+  - Without a database, a `priceDropQueueDb` test lacked its skip, and `creditReconRepo.breakdownFor` opened the pool
+    before its empty-list return.
+  - With the dev database (full run, 6,334 tests): `dataCleanupRegistry`, because three tables (`unsaved_scans`,
+    `unsaved_scan_outcomes`, `drop_unlocks`) were in no bucket of `lib/dataCleanup.js`. The same test had silently
+    skipped four more of main's tables read through raw SQL (`missed_price_drops`, `warehouse_stock_reads`,
+    `credit_ledger_reversals`, `product_prunes`). Also `warehouseStockDb`, whose regex never matched a Windows
+    checkout (CRLF).
+- **Done:**
+  - Priceback #968: the gate and limiter inline on each route, no behaviour change.
+  - #969: the pin, the skip, the pool read after the check. Backend suite without a database: 4,502 pass, 0 fail.
+  - #970: all seven tables classified. The registry test also counts every table the committed migrations create.
+    The regex takes `\r?\n`.
+- **Open (Maxim's call):** `credit_ledger_reversals` keeps the shopper's account id with no foreign key, so deleting
+  the account leaves those rows. Classified as kept (today's behaviour); delete with the account, or keep as a money
+  record?
+- **Status:** merged and live.
+
+### 2026-12-21 — Accounts with no postal code: sign-ins that stop at setup, not a regression
+
+- **Asked (Maxim):** *"over the last few days, i am seeing a lot of users without postal code in the accounts list,
+  what did happen ? we blocked this before and it was going well"*.
+- **Found (prod, read-only):**
+  - About 9 % of each week's new accounts have had no postal code since late September, and the share has not risen:
+    6 of 68 (week of 09-28), 14 of 125 (10-19), 19 of 159 (11-09), 27 of 273 (12-07), 13 of 151 (12-14). The count
+    is up because December sign-ups are 3 to 5 times higher.
+  - Every one has no province, no consent, no receipt and no activity, on every build from 63 to 80 and on both
+    platforms (builds 78 to 80: 5.6 to 11.8 %).
+  - The account row is created at sign-in, before the setup screen, so these are sign-ins that stopped at setup.
+    The setup screen still requires the postal code: `PUT /api/me/profile` answered 418 times since 12-20 21:00 UTC,
+    all 200. Not the #212 pattern (two consents, no postal code).
+  - Nothing that used to clean them stopped: `scripts/purge-stale-signups.js` (`lib/staleSignups.js`) is run by hand
+    after a release smoke test, dry run by default. It is not a scheduled job.
+- **Open (Maxim's call):** a reminder push for unfinished sign-ups, or hiding them from the Accounts list.
+- **Status:** no code change.
+
 ### 2026-12-21 — The price-drop queue opens in seconds with many drops waiting
 
 - **Asked (Maxim):** *"this morning, the drop queue has over 28 then 100 drops, everytime we have like more than 5
