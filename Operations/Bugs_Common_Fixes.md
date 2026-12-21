@@ -15783,3 +15783,42 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
     real tables).
 - **Not changed:** a copy the shopper confirms is a receipt like any other, its drops charged like any other (Maxim,
   2026-12-21: *"once he confirmed we charge him twice no problem"*).
+
+## 422. The price-drop queue took 22–44 s to open with ~100 drops: each drop judged twice, one receipt at a time (fixed by #967, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #967 · **Area:** backend (admin desk)
+- **Symptom:** the queue (app desk and admin.priceback.ca) took longer to open the more drops were waiting. Railway's
+  request log for `GET /api/admin/price-drop-queue`, Toronto hours: empty queue at 06h, median 0.6 s; ~67 drops at
+  08h, median 7.6 s; ~100 drops at 09h, median 22.5 s, max 43.6 s, and 9 requests abandoned (499). The 304 answers
+  took as long as the 200s.
+- **Root cause:**
+  - The drops themselves are a table the sweep fills (`price_drop_review_queue`), and listing them is one select. The
+    time went to each savings drop's **confidence score** (`services/savings/dropVerifier.assess`), which the desk
+    works out when it opens, because it depends on things that change after the sweep (the receipt's review, a
+    shopper's correction, a copy, stock and Same-Day readings). CLAUDE.md, *One rule, one function*, rule 2: never a
+    stored copy when the live rule can be evaluated.
+  - Every opening judged each waiting drop **twice**: once for the automatic approval's summary ("n flagged at 100%",
+    every pending drop, added 2026-11-12), then again for the page.
+  - `assess` read each drop's receipt (`receiptsRepo.getForAdmin`, ~10 database round trips) **one receipt after
+    another**. ~80 receipts × 2 passes ≈ 160 reads in a row.
+  - The desk asks again about every 30 s, so at 09h a new opening started while the last one was still running.
+- **Fix:**
+  - `assess` reads every receipt up front, `RECEIPT_READS_AT_ONCE` (4) at a time, each once, then judges each row in
+    the same order with the same result.
+  - The queue route judges the waiting drops once per opening (`_assessWaitingSavingDrops`). The summary's flagged
+    count and the page read the same verdicts, and only rows it does not cover (a decided drop on an *All* page) are
+    judged again. If it fails, the summary shows zero and the page judges its own rows, as before.
+  - Dev, one opening's receipt reads over 33 receipts: 2,536 ms → 341 ms (7.4×).
+- **Files:** `backend/services/savings/dropVerifier.js` (`assess`, `RECEIPT_READS_AT_ONCE`, `eachAtMost`),
+  `backend/server.js` (`_withSavingConfidence`, `_priceDropAutoApprovalSummary`, `_assessWaitingSavingDrops`, the
+  queue route).
+- **Detect next time:**
+  - `railway logs --http --json --filter "@path:/api/admin/price-drop-queue"`, from the linked folder, on the
+    deployment that was live at the time. Group `totalDuration` by hour; look at the 499s.
+  - A cost that grows with the number of waiting drops points at a per-drop read in a loop, not at the list query.
+- **Prevent:**
+  - `backend/tests/dropVerifierReceiptLoads.test.js`: one read per receipt, several at a time, never more than the
+    cap, the same verdicts as one at a time, an unreadable receipt still judged.
+  - `backend/tests/savingsQualityDb.test.js` › *one opening judges each drop once*: no drop judged twice on a pending
+    page or an all page, and a failed summary still leaves the page its confidence.
+- **Not changed:** the confidence rules, the verdicts, the response fields. Still live, never stored.

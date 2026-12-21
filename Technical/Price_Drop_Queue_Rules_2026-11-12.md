@@ -165,6 +165,10 @@ It used to show the full charge on a missed claim.
 - No new job, table or migration.
 - The queue list makes 3 more reads per opening (missed count, daily auto-approval count, one confidence pass over
   the pending savings rows). Admin only.
+- **Measured 2026-12-21 (Priceback #967):** that confidence pass, plus the page's own, judged every waiting drop twice
+  per opening, reading each drop's receipt one after another. With ~100 drops waiting, the desk took 22.5 s to open
+  (median; max 43.6 s). Now one pass per opening serves the summary and the page, and the receipts are read four at a
+  time. Operations/Bugs_Common_Fixes.md #422.
 - The sweep, with the auto-approval switch off: one read of the pending savings rows per global sweep, and a live
   Same-Day request only for a drop whose last read is missing or older than 6 hours. That is at most one request
   per pending (saving, warehouse) per 6 hours; 5 drops were pending on 2026-11-12.
