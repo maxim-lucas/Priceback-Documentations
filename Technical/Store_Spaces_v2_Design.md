@@ -292,9 +292,17 @@ Push notifications (added after approval):
 
 | # | Question | Answer |
 | --- | --- | --- |
-| 1 | Notifications at account creation | **Android: required** (Create account stays disabled until notifications are allowed). **iOS: the OS prompt fires during account creation; a denial is allowed** (Apple guideline 4.5.4 forbids requiring push for the app to function). |
+| 1 | Notifications at account creation | ~~**Android: required**~~ (amended 2026-12-21, below) (Create account stays disabled until notifications are allowed). **iOS: the OS prompt fires during account creation; a denial is allowed** (Apple guideline 4.5.4 forbids requiring push for the app to function). |
 | 2 | Scanning a receipt with notifications off | *"block the scan receipt instead or popup to enable push notification, if blocking the scan receipt on push notification will get us a rejection we can just popup the screen with a allow and cancel. but you should write something to let the user understands that he wouldnt get the price drop notifications witout allowing the push notifications"*. Blocking a scan would meet the same 4.5.4 objection, so: a popup on every receipt scan while notifications are off, saying the shopper won't get price-drop alerts without them, with a button and Cancel. iOS after a denial cannot show the OS prompt again and 5.1.1(iv) forbids "Allow" wording, so the button reads **"Open Settings"**; on Android before a permanent denial it fires the OS prompt. |
 | 3 | Today's accounts with no push token | **Roadmap**: `Roadmap/Push_Token_Gap.md`. Not in this branch. |
+
+**Q1 amended (Maxim, 2026-12-21; Priceback #974, app only, next store build):** *"you should mention that not approving
+the notifications wont get the price drops alerts"*. Notifications are optional on Android too: since build 70, 20 of
+the 22 Android sign-ups that refused them never finished their account (`Operations/Onboarding_Dropoff_2026-12-21.md`).
+While alerts are off, the account step says *"Without notifications you won't get price-drop alerts."* (FR: *"Sans les
+notifications, vous ne recevrez pas d'alertes de baisse de prix."*). It never says "allow", and on iOS it appears only
+after the OS prompt was refused (5.1.1(iv)). Android still asks with Turn on, on the permissions screen right after, and
+at every scan (Q2). One rule for when the sentence shows: `pushOffGate.saysAlertsOff`.
 
 ## 16b. Answers during implementation (2026-11-10 / 11)
 

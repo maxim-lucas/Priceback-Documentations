@@ -15841,3 +15841,108 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   echo of an admin-deleted receipt) lack `copyConfirmedAt`, `deletedBySub` and `deletedByTypeId`; mutation-checked
   (dropping either name from the list turns it red).
 - **Not changed:** `deletedAt` stays on the echo. No app build reads the two fields (checked back 25 release tags).
+
+## 424. Five provinces got no morning catalogue read: the morning run built its queue once (fixed by #972, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #972 · **Area:** backend (catalogue worker)
+- **Symptom:** the harvest looked "not finished" all morning. Manitoba, Nova Scotia, New Brunswick, Newfoundland and
+  Labrador and Prince Edward Island got no morning stock and price refresh. Three worker sessions sat idle from 09:37
+  to 11:56.
+- **Root cause:** the morning run (`jobs/nightCatalog.runDay`) built its queue once, at 06:00. Those provinces' night
+  reads end after 01:00 (01:21–01:33), so they fell due at 06:21–06:33, after the queue was built. The worker's
+  5-minute starts are skipped while a run reads, so they waited for the whole run to end (11:56), then queued behind
+  Ontario and Québec again at 12:00.
+- **Fix:** the morning run looks again for due shards each time a shard ends, and every 5 minutes while a session is
+  free and a shard still reads, using the start's own rule (`dueInMorning`). A shard is read at most once a run. A look
+  never abandons an open run row: the morning run's own reads carry `details.night`, which the start's rule treats as
+  a dead process's row. The night run passes no `refill`.
+- **Files:** `backend/jobs/nightCatalog.js` (`runDay` and its refill, `dueInMorning`); `openRunVerdict` in
+  `backend/jobs/harvestCatalog.js`.
+- **Detect next time:** the worker log at 06:00–14:00: a province due in the morning with no read, while sessions are
+  idle. The harvest dashboard's Night run lines show each shard's last read.
+- **Prevent:** `tests/catalogOrchestrator.test.js` + `tests/nightCatalog.test.js`, 11 new tests (*2026-12-21
+  replayed*, *a look during the run never abandons a run row*), mutation-checked. The worker deploys apart
+  (`npm run deploy:worker -- --deploy`).
+
+## 425. Sign-ups that never finished got "scan your receipt" pushes they could not act on (fixed by #973, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #973 · **Area:** backend
+- **Symptom:** from 12-05 to 12-21, 20 accounts that stopped at the setup screen were sent 60 onboarding pushes (the
+  past-receipts tip 24, scan day 1 19, scan day 3 17). They cannot scan before setup, and the push opens setup.
+- **Root cause:** the audiences (`reengagementRepo.scanReminderCandidates`, `onboardingCandidates`,
+  `pastReceiptsTipBackfillCandidates`) required only a push token and the scan-reminder switch. The account row is
+  created at sign-in, before setup, so an unfinished sign-up with a token qualified.
+- **Fix:** one rule, `backend/lib/unfinishedSignup.js` (`unfinishedSignupSql`): no postal code and no province, which is
+  what an unfinished setup leaves. The three audiences skip it. `lib/staleSignups` reads the same rule (identical SQL).
+  An older account with a province and no postal code finished an older setup and still gets the pushes.
+- **Files:** `backend/lib/unfinishedSignup.js`, `backend/repos/reengagementRepo.js`, `backend/lib/staleSignups.js`.
+- **Detect next time:** a new push audience. Can its shopper act on the push before setup? If not, filter on
+  `unfinishedSignupSql`.
+- **Prevent:** `reengagementRepoDb.test.js` covers the three audiences (finished, stopped, older province-only). The
+  `user()` fixture finishes setup by default. Mutation-checked.
+
+## 426. Android sign-ups that refused notifications could not finish: Create account stayed disabled (changed by #974, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #974 · **Area:** mobile (next store build)
+- **Symptom:** since build 70 (2026-11-28), 20 of the 22 Android sign-ups that refused notifications never finished
+  their account. On iOS, where a refusal is allowed, 8 of 117 didn't finish.
+- **Root cause:** a design choice, not a code slip. `accountRules.canCreateAccount` required notifications on Android
+  (spec §16 Q1), so a refusal left the shopper on a disabled button with no way forward but Settings.
+- **Fix:** notifications no longer decide Create account on any platform. While alerts are off, the step says *"Without
+  notifications you won't get price-drop alerts."* One rule for when that is said: `pushOffGate.saysAlertsOff`. Android
+  still asks with Turn on, on the permissions screen, and at every scan.
+- **Files:** `src/screens/onboarding/accountRules.js`, `src/services/pushOffGate.js`,
+  `src/screens/onboarding/AccountStep.js`, `src/services/i18n.js`.
+- **Detect next time:** the funnel query in `Operations/Onboarding_Dropoff_2026-12-21.md`, by platform and notification
+  answer. Any gate on the account step shows there first.
+- **Prevent:** `onboardingSpaces.test.js` (every platform state) and `pushOffSheet.test.js` (the `saysAlertsOff` truth
+  table). The note is checked in every language and never says "allow". Installed builds keep their own behaviour.
+
+## 427. A savings source that failed every run read "Quiet day" on the harvest dashboard (fixed by #975 + Admin #47, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #975, Priceback-Admin #47 · **Area:** backend + web desk
+- **Symptom:** costco.ca online had failed on every run since it started ("display-price unreadable (HTTP 400,
+  identifiers from page)"), and YepSavings had gone two days without a good run. Both read "Quiet day" on the harvest
+  dashboard.
+- **Root cause:** a savings source's status was only its launch status (products found vs what today's launch
+  usually brings). On a day with no launch due, "nothing found, nothing expected" is Quiet day, whatever the runs did.
+  The source's own runs were not part of the status.
+- **Fix:** each source has a health of its own, `services/harvestDashboard.savingsHealth`: off, running, failed (the
+  latest finished run failed or was blocked; a run a restart killed does not count), stale (no good run within its
+  window, 36 h for a daily source), skipped (wrote nothing), partial, ok. The web desk shows it first: on the All
+  harvests line, in the problems banner on every harvest page, and beside the launch status on Launches & coverage.
+- **Files:** `backend/services/harvestDashboard.js`, `backend/repos/harvestInsightsRepo.js` (`days_per_week`); web desk
+  `src/lib/harvestOverview.ts`, `src/components/HarvestProblems.tsx`, `src/pages/HarvestDashboard.tsx`.
+- **Detect next time:** the problems banner (red: failed, stale or never succeeded).
+- **Prevent:** `harvestDashboard.test.js` (the health table; a killed run never reads failed) and the web desk's
+  `harvestOverview.test.ts` (health first, then the launch), both mutation-checked.
+
+## 428. costco.ca online savings failed every night: the adapter asked for 20 items, the service takes 8 (fixed by #976, 2026-12-21)
+
+- **Date:** 2026-12-21 · **PR:** Priceback #976 · **Area:** backend (savings harvest)
+- **Symptom:** `costco_ca_online` (the whole costco.ca catalogue's online savings, nightly at 04:05 Toronto) failed on
+  every run since it shipped on 12-16, 0 good runs of 6, with "display-price unreadable (HTTP 400, identifiers from
+  page)". Online-only savings were read only for the few items on open online receipts (the watched run, 11 of 11 good).
+  Bug 427 made the failure visible on the dashboard; this entry is the failure itself.
+- **Root cause:** Costco's display-price service takes at most 8 item numbers a request. Measured 2026-12-21: 8 items →
+  200, 9 → 400 "The field ItemNumbers must be a string or array type with a maximum length of '8'." The adapter sent 20
+  (`BATCH = 20`, from the 12-16 note "21+ items: 400"), so every request was refused and the run stopped after three.
+  The watched run sent 6 items and never hit the limit. The run's error kept "HTTP 400" and dropped the service's own
+  explanation, which hid the cause.
+- **Fix:** `BATCH = 8`. A refusal that states a lower maximum (`statedMaxItems`) lowers the batch for the rest of
+  the run and asks the refused items again (only ever smaller, so it cannot loop). Every refusal is recorded in the
+  service's own words (`serviceReason`, which reads the API's error inside Apigee's wrapper).
+- **Files:** `backend/services/savings/sources/costcoDisplayPriceSource.js`,
+  `backend/tests/costcoDisplayPriceSource.test.js`.
+- **Proof:** the fixed adapter on the live service, at production's pace, over the first 400 items of the real nightly
+  list: 400 read in 50 requests, 0 failures, 0 unreadable, 12 online savings, 0.96 s a request. The full list (16,008)
+  is about 2,001 requests, about 32 minutes, inside the 90-minute timeout.
+- **Detect next time:** the dashboard's problems banner, and the run's error, which now carries the service's own words.
+- **Prevent:** the test's fake service refuses more than 8 items with Costco's real refusal (captured 2026-12-21). Five
+  mutations, each red: batch back to 20, no stated-maximum fallback, reason dropped, the loop guard `<` → `<=`, the
+  inner problem ignored.
+- **Lesson:** a limit measured once can be wrong or can change. Read the service's refusal, keep its words in the run
+  row, and follow a maximum it states, rather than hard-coding a number and reading "HTTP 400".
+- **Not a bug (same check):** `costco_executive_offers` has written nothing since 11-29 because Costco's Executive
+  Member Offers page shows only "Content is currently unavailable, please check back soon" (fetched 2026-12-21). The
+  harvest reports it correctly.
