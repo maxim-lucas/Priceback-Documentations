@@ -16,6 +16,31 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — The completeness check's first morning: a run woken before Costco published, healed at 07:05; 3 Business Centre savings outside its list
+
+- **Asked (Maxim):** *"you monitor all the harvest during the full night and until 10 am in the morning and fix every
+  obstacle needed"*.
+- **Found:**
+  - **The 06:05 Costco run was woken before Costco published.** Three pairs left from 12-21 woke it. The day's savings
+    appeared while it read (about 06:05–06:15), so the warehouses read first got the list without them (26 of the first
+    37 in Same-Day's order).
+  - **The check saw it at 06:43:** Vaughan NW 346 of 354, 8 suspects, no push.
+  - **The hourly probe healed it:** at 07:05 it saw 9 new listings at Vaughan NW and woke a second run (07:05–07:40,
+    37,291 items), which linked them everywhere. At 07:47 the check read 705 of 705 stored.
+  - **Business Centre, 06:57: 376 of 379.** Philadelphia Cream Cheese and Kraft Cheese Slices show a saving on the
+    department pages of 1668 and 1723. They are not in the Business Centre's savings list, the only list its harvest
+    reads.
+  - **The rest of the morning:**
+    - Every night shard succeeded (Alberta last, 03:51).
+    - The Ontario and Quebec morning refresh ran from 06:00 and waited during the savings runs.
+    - The 08:00 harvest alerts mark only Executive offers as a problem (Costco's expired-offers banner, skipped daily).
+- **Done:** nothing to fix. The hourly probe healed the run by design and the check read both cases right.
+  `Technical/Savings_Harvest_Schedule.md` §5e has the reading.
+- **Open (Maxim's call):**
+  - Read the probe warehouses first in every Same-Day run. No extra request, and it makes the 07:05 heal certain.
+  - Read the savings the check finds outside the Business Centre list at every Business Centre (about 35 requests, only
+    on such a day).
+
 ### 2026-12-22 — Savings completeness check and whole launch day status (#980 + Priceback-Admin #50); night watch
 
 - **Asked (Maxim):** *"A and B, and keep the status of C as a separate status"*, then *"you monitor all the harvest

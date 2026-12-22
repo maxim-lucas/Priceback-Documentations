@@ -196,6 +196,30 @@ Maxim, 2026-12-22: *"A and B, and keep the status of C as a separate status"* (A
 outside the savings list. 5 were not linked to the warehouse, all newer than the last run (12-21 18:05). That is the
 case the second sighting exists for.
 
+**First morning in production** (2026-12-22):
+- **Costco, 06:43, after the 06:05 run:** Abbotsford 351 of 351 stored; Vaughan NW 346 of 354, 8 suspects.
+  - Cause: three pairs left from 12-21 woke the run before Costco published the day's savings. The probe saw none of
+    them (`newSaving 0`).
+  - Costco published while the run read, about 06:05–06:15. Same-Day lists Vaughan NW first, so the warehouses read
+    first got the list without them: 26 of the first 37 had none or one of the day's new savings, those read later
+    6–16.
+- **07:05:** the hourly probe compares with what the run read at the probe warehouses. It saw 9 new listings at Vaughan
+  NW and woke a second run (07:05–07:40), which linked them everywhere.
+- **07:47:** the second sighting read 705 of 705 stored. No push: a suspect is a gap only when a later run still misses
+  it.
+- **Why it healed, and the weak point:** Vaughan NW is read first, so a publication during a run shows at the next
+  probe. If Same-Day listed the probe warehouses late, the early warehouses would stay short and no probe would see it.
+  Proposed (Maxim's call): read the probe warehouses first in every Same-Day run, at no extra request.
+- **Business Centre, 06:57: 376 of 379 stored.** The 3 show a saving on department pages but are not in the Business
+  Centre's savings list, the only list its harvest reads:
+  - Philadelphia Cream Cheese 2 × 500 g, $3 off to Dec 22, at 1668 and 1723.
+  - Kraft Cheese Slices 1.25 kg, $2 off to Jan 3, at 1668.
+  - Both are stored as Costco savings at the regular warehouses only. They stay suspects until the next Business Centre
+    run, then become a gap.
+  - Proposed (Maxim's call): when the check finds one, read that item at every Business Centre (about 3 requests each,
+    11 Business Centres).
+- **Cost in production:** Costco 247 requests in 6.4 minutes, Business Centre 260 requests in 7.0 minutes.
+
 ## 6. Page format drift (costco.ca)
 
 The reader accepts every window and amount shape listed in `costcoWebSource.js` (`parseValid`, `readSaving`).
