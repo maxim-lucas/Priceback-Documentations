@@ -49,6 +49,25 @@ storefront's median (from `savings.flags.stock`, the warehouses each saving was 
 fresh (read within 30 h for a night read, a week and a half for a weekly one, with ≥ 85 % of its usual items), partial,
 stale, failed or running.
 
+## All harvests: every harvest on one line (2026-12-21, #975 + Priceback-Admin #47)
+
+Maxim, 2026-12-21: *"a clear and modern tab to have the full harvests by type on 1 line, with more details on collapse
+… main name, interval, status, last run, estimated savings, last run saving count, cycle"* and *"these errors should be
+visible on the dashboard always"*.
+
+- **The tab:** `/harvest-dashboard?tab=all` (the default; the old content is **Launches & coverage**). The last tab
+  opened is remembered on the browser.
+- **The groups:** Savings, Catalogue, Night run (the province shards) and Stock read.
+- **The columns:** name, interval, status, last run, estimated savings, last run's savings, cycle, next run.
+- **Opening a line** shows its details and its last runs. A link `#hv-<code>` opens that line and scrolls to it.
+- **Status = health first** (`harvestDashboard.savingsHealth` / `stockReadHealth`). Off, running, failed (the
+  latest finished run failed or was refused; a run a restart killed never counts), stale (no good run within its window:
+  36 h for a daily source, 48 h for the stock read), wrote nothing, partial, ok. Then the launch status above.
+- **The interval** comes from the schedule itself (`harvestSchedule.intervalOf` / `stockReadInterval`), said by
+  `shared/harvestStatusText.intervalLine`.
+- **The problems banner** sits on top of every harvest page (Harvest dashboard, Harvest jobs). Every failed, stale or
+  never-good harvest is named there, linked to its line. The **Need attention** count is the banner's.
+
 ## Use it
 
 - On a launch Monday, after the morning runs: every official source should be **Complete**. Partial or Low → open

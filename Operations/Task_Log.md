@@ -16,6 +16,128 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-21 — costco.ca online harvest failing every night: root cause found and fixed live (#976)
+
+- **Asked (Maxim):** *"find the root cause always and fix it live and merge it anyway because the harvest is failing"*.
+- **Found (prod, read-only):** in 30 hours every harvest run was good except two daily problems.
+  - **`costco_ca_online`**: failed on all 6 runs since it shipped on 12-16, every time with "display-price unreadable
+    (HTTP 400, identifiers from page)". `costco_ca_online_watched` (same service, 6 items) was 11 of 11 good.
+  - **`costco_executive_offers`**: wrote nothing on all 23 runs since 11-29, "the page shows Costco's expired-offers
+    banner". **Not a bug:** fetched today, the page shows only Costco's "Content is currently unavailable, please
+    check back soon".
+- **Root cause (measured on the live service):** Costco's display-price service takes at most **8** item numbers a
+  request. Sent 9, it answers HTTP 400 "The field ItemNumbers must be a string or array type with a maximum length of
+  '8'." The adapter sent 20 (`BATCH = 20`, from the 12-16 note "21+ items: 400"), so the full run never read one
+  batch. The watched run never reached 8 items. The run's error kept "HTTP 400" and threw away the service's reason.
+- **Done:** #976, merged 2026-12-21 19:02 Toronto as 9d048b73 (deploy gate passed: production quiet).
+  - `BATCH = 8`.
+  - A lower maximum the service states is followed for the rest of the run, and the refused items are asked again.
+  - Every refusal is recorded in the service's own words.
+  - Live check with the fixed adapter: 400 real items, 50 requests, 0 failures, 12 online savings.
+  - The full list is 16,008 items: about 2,001 requests, about 32 minutes a night.
+- **Status:** live. The next run is 04:05 Toronto, or "Run now" on Admin · Harvest jobs (costco.ca online).
+
+### 2026-12-21 — Harvest alerts and automatic retries (decided)
+
+- **Asked (Maxim):** *"i want to implement alerts for the same dashboard, if a run is completed with a status not at
+  100% to be notified and also rescheduled automaticaly"*.
+- **Found (code, before the change):**
+  - A run that ends partial or writes nothing is never retried, and nothing alerts on it.
+  - The catalogue retries a failed or blocked slot run after 2 h, up to 3 attempts (`harvestCatalog.isRetryDue`).
+  - The savings harvest re-runs only a run that a restart killed, 3 a day (`MAX_RESUMES_PER_DAY`).
+  - The watched Same-Day source runs again at its next hourly check while the site still lists something new.
+  - Harvest alerts are ops emails: a page-format change, and a 09:00 email for a source with no good run in 36 h.
+- **Decided (Maxim, all four recommendations):**
+  1. **What counts:** a run that failed or was refused (failed, blocked), was partial (some warehouses failed), or
+     wrote nothing (sanity skipped).
+  2. **Channel:** a phone push through the Admin alerts switch when a harvest goes wrong, when its retries give up,
+     and once when it recovers. A source that stays broken does not push every day. The dashboard banner stays.
+  3. **Retries:** 2, at 30 min and then 2 h after the run, inside the harvest's own hours.
+     - A partial run re-reads only the warehouses that failed.
+     - The same error twice in a row stops early, with a "gave up" alert.
+     - The catalogue's 2 h / 3 tries rule folds into this one, so every harvest follows one rule.
+  4. **Switch:** the alerts go live at once. The retries ship OFF, and the dashboard lists each run they would have
+     retried; Maxim turns them on in Settings.
+- **Status:** building after #975 (Priceback, then Priceback-Admin).
+
+### 2026-12-21 — Harvest dashboard: every harvest on one line, the problems always on top
+
+- **Asked (Maxim):** *"i want a clear and modern tab to have the full harvests by type on 1 line, with more details on
+  collapse but i want it as a dashboard easy to read with the main name, interval, status, last run, estimated
+  savings, last run saving count, cycle, ..etc"*, *"these errors should be visible on the dashboard always"* and
+  *"when i mentionned harvest dashboard, i was asking about the web admin version"*.
+- **Done, Priceback #975 (additive admin fields) + Priceback-Admin #47:**
+  - Each harvest's interval comes from the schedulers' own rules (`harvestSchedule.intervalOf`,
+    `stockReadInterval`), in words on the Toronto clock (`shared/harvestStatusText.intervalLine` / `intervalShort`).
+  - Each savings source has a health of its own, apart from the launch status (`harvestDashboard.savingsHealth`):
+    failed, stale (no good run in 36 h), skipped (wrote nothing), partial, running, ok or off.
+  - The daily stock read has a health of its own (`stockReadHealth`, top-level on `GET /api/admin/harvest-jobs`).
+    Each warehouse gets its read age (`readStale` over 48 h).
+  - The web desk's Harvest dashboard opens on **All harvests**: one line per harvest by type, with interval, status,
+    last run and its last 3 runs, estimate, last run found, cycle and next run. A line opens for its details.
+  - A problems banner sits on top of both tabs and of Harvest jobs, with each error in full. "Launches & coverage"
+    shows a source's own failure beside "Quiet day".
+- **Found (prod), shown by the banner:**
+  - costco.ca online fails every run ("display-price unreadable (HTTP 400, identifiers from page)").
+  - Executive offers wrote nothing (its page shows the expired-offers banner).
+  - YepSavings has had no good run since 12-19.
+  - Warehouse 156 (AB) was last read 11-18. 12 Same-Day warehouses are thin.
+- **Status:** done, live.
+  - #975 was merged as e0afde82 after the deploy gate passed (the API is live at e0afde82).
+  - Priceback-Admin #47 was merged and deployed from Maxim's account at 18:29 Toronto, as 4552a93c. The live bundle is the
+    same build.
+  - For about 30 minutes the desk was ahead of the API, so intervals read "Not known" until #975 went live.
+
+### 2026-12-21 — The morning catalogue run skipped five provinces
+
+- **Asked (Maxim):** *"i also see that this morning harvest isnt finished yet, so find the problem"*.
+- **Found:** every harvest run of the day ended. The morning run built its queue once, at 06:00, and never looked
+  again. Manitoba and the four Atlantic provinces fell due at 06:21–06:33 (their night reads end after 01:00), waited
+  for the whole run to end at 11:56, then queued behind Ontario and Québec again. Three sessions sat idle 09:37–11:56.
+- **Done, Priceback #972 (c5e07a5c), worker deployed apart:** the morning run looks again for due shards when a
+  shard ends and every 5 minutes while a session is free. A shard is read at most once a run; a look never abandons
+  the run's own open rows.
+- **Open:** check tomorrow morning's run in the worker log.
+
+### 2026-12-21 — Where sign-ups stop; no scan tips to unfinished sign-ups; notifications optional on Android
+
+- **Asked (Maxim):** *"if possible to try to send these accounts to complete their account creation, find when they
+  drop, maybe we have a problem that needs to be fixed or it is boring for users to continue the onboarding"* and
+  *"you should mention that not approving the notifications wont get the price drops alerts"*.
+- **Found (prod, accounts since 11-01):** 81 never finished: Android 41 of 304 (13.5 %), iOS 40 of 562 (7.1 %). They
+  stop at the setup screen, most within 2 minutes of signing in. Since build 70 (11-28) Android kept Create account
+  disabled until notifications were allowed: 20 of the 22 Android sign-ups that refused never finished. On iOS, where
+  a refusal is allowed, 8 of 117. Details: `Operations/Onboarding_Dropoff_2026-12-21.md`.
+- **Done:**
+  - **Priceback #973 (13671735):** the scan reminder, the onboarding tips and the past-receipts tip skip a sign-up
+    that never finished (`lib/unfinishedSignup.js`: no postal code and no province). 20 such accounts had been sent
+    60 pushes since 12-05.
+  - **Priceback #974 (1b91ca34, app only, next store build):** notifications no longer decide Create account on any
+    platform. While alerts are off the step says *"Without notifications you won't get price-drop alerts."* (FR:
+    *"Sans les notifications, vous ne recevrez pas d'alertes de baisse de prix."*). Android still asks with Turn on,
+    on the permissions screen right after, and at every scan. `Technical/Store_Spaces_v2_Design.md` §16 Q1 amended.
+- **Open (Maxim's call):**
+  - A "finish your account" push (17 unfinished accounts have a token: 16 iOS, 1 Android): copy and cadence.
+  - An email to the 64 without a token, which needs a CASL review first.
+  - Whether to hide unfinished sign-ups from the Accounts list.
+  - Whether `credit_ledger_reversals` rows are deleted with a purged sign-up or kept.
+
+### 2026-12-21 — Two questions answered: the subscribers' early drops, and the third Monday
+
+- **Asked (Maxim):** *"i saw that in the early morning almost all drops were for subscribers or persons purchasing
+  credit, is there a reason for this or it is just a coincidence ?"* and *"personaly i was expecting way more drops
+  today, it is a rule (unofficial) that i knew recently that costco has the most savings the 3rd monday of the month"*.
+- **Found (prod):**
+  - **Not a coincidence.** The 07:53 drops (27) were all for subscribers: the priority price check reads
+    subscribers' receipts first. The full sweep at 08:59 found 67 more (8 for credit buyers, 59 free). Sent 09:46–10:03:
+    29 to 9 subscribers, 8 to 3 credit buyers, 64 to 47 free shoppers.
+  - **The big launch comes every 4 weeks, not on a third Monday.** Launches: 10-26 (a fourth Monday), 11-23 (a
+    fourth Monday), 12-21 (a third Monday). Products starting: 480, 509, and 339 by 18:30 today. Today has the most
+    28-day savings (128) and fewer 1- and 2-week ones. Drops: 30, 87 and 101: today is the most of any launch day.
+  - The next launches fall on 2027-01-18, 02-15 and 03-15 (third Mondays), then 04-12 (a second Monday): the cadence
+    is 28 days, so it drifts through the month.
+- **Status:** no code change.
+
 ### 2026-12-21 — The admin desk names a copy the shopper saved anyway
 
 - **Asked (Maxim):** *"copies approved by the shopper should be mention in the admin desk"*.
