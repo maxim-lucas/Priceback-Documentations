@@ -86,7 +86,11 @@
     the banners with the kept APK, Play Console (advertising ID declared, Data safety updated, at the same time as
     the ads build), then the production ads build itself (real unit ids in EAS production env, a store build, then
     the backend `ADS_ENABLED` row).
-- **Next for Maxim:** decisions D1-D13 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
+- **2026-12-22, release order decided by Maxim:** "build a pre-ads version first to publish all fixes with no risk
+  of time of approval on submission this time, then we will publish ads." Two store releases, in order: **R1
+  pre-ads** (every fix on `main` since v4.2.2, no ads, no new tracking, so the review has nothing new to question),
+  then **R2 ads** (§10). Steps and gates: §9b. Nothing built yet.
+- **Next for Maxim:** D12 rows 1-3 (gate R1, §9b); then decisions D1-D11 and D13 (§12) for R2; a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
 ---
@@ -412,6 +416,38 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
   `Paywall.<door>` after `Paywall` (§13 Q13). From the next store build.
 - Store console installs per day (Play, App Store Connect) against new accounts per day, to know install → account.
 - Per-slot AdMob units (A9).
+
+## 9b. Release order: R1 pre-ads first, then R2 ads (Maxim, 2026-12-22)
+
+**Why.** 2.8.8 sat 10 days in Apple's review, and the ads release brings things a reviewer questions (ATT, tracking
+label, advertising ID). If both come in one submission, an ads question holds back every fix. R1 ships the fixes with
+nothing new for review. R2 then changes only the ads.
+
+**R1 = `main` as it is (v4.2.2 → next version), production profile, ads lane OFF.** On `main` since v4.2.2
+(2026-12-16), app-side: #940 lowest price in n days, #941 "No paper receipt?", #942 store review prompt
+(`expo-store-review`, native), #943 paywall door views, #944 share card after a claim, #945 Privacy fallback text,
+#966 duplicate receipt stopped at Start tracking, #974 notifications optional on Android, plus the backend fixes
+that are already live. #934's ad code and #946's SKAdNetwork ids are in the source and are **stripped** from a
+production build (the ads plugin, its `skAdNetworkItems`, the tracking privacy manifest and AD_ID all live on the lab
+lane: `plugins/withIosAdsPrivacyLane.js`, `plugins/withAndroidAdsPrivacyLane.js`, `scripts/laneAutolinking.js`).
+
+**R1 gates, in order:**
+1. **D12 rows 1-3 approved and published before submitting** (§12 D12 table): policy § 1/§ 4/§ 5 EN+FR, the
+   delete-account page EN+FR (photos 90 days from upload), Play Data safety (In-app search history; Photos retained),
+   App Store privacy label (Search History). These are true of R1 too: they have nothing to do with ads. Row 4 (the
+   analytics prune) can wait until 2027-03-03.
+2. **One code change in R1:** `app.json` `ios.privacyManifests` gains `NSPrivacyCollectedDataTypeSearchHistory`
+   (linked, not tracking, Analytics), so the binary matches the label (D12 row 2). Small PR, tests with it.
+3. **Mobile suite green on `main`, version bump, tag before building, build from the tag** (release rule).
+4. **Check the artifacts, not the config** before submitting: the `.aab` has no `io/invertase/googlemobileads` in its
+   dex and no `AD_ID` in its manifest; the iOS build's Info.plist has no `NSUserTrackingUsageDescription` and no
+   `SKAdNetworkItems`, and its privacy manifest has `NSPrivacyTracking` false or absent. Any of these present = stop.
+5. Submit both stores. The store build budget (15 a platform) applies: one build a platform.
+
+**R2 = the ads release, only after R1 is approved on both stores.** §10 is its checklist. Before it: D1-D9 answered,
+the banner device check with the kept APK, real unit ids in the EAS production env, `ADS_ENABLED` on the production
+profile, Play Console advertising-ID declaration + Data safety (advertising) the same day, iOS rule 0b steps if D9 is
+yes. The server `ADS_ENABLED` row is turned on only after R2 is live in the stores.
 
 ## 10. First-submission checklist for the ads release
 
