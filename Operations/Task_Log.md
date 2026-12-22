@@ -16,6 +16,35 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Run buttons on the harvest dashboard (#979 + Priceback-Admin #49); Same-Day "Low" re-checked: nothing missed
+
+- **Asked (Maxim):** *"i need to have the buttons on the harvest dashboard so i can restart a job if needed, also the
+  costco same day is still low and should have been fixed on monday, the new data for tuesday wont have the expected
+  results based on history numbers, i want to be sure to get the full savings in canada"*.
+- **Found (prod and the live site, read-only, 12-22 01:40–02:00 Toronto):**
+  - **The Same-Day harvest stores everything Same-Day publishes.** At Vaughan (1261), our live savings match
+    Same-Day's list by end date: 118 ending 01-17, 28 ending 01-03, 98 ending 12-27, 47 vs 46 ending 12-24. A scan of
+    every department (4,296 items) found 0 items with a saving badge outside Warehouse Savings. The 65 Warehouse
+    Savings items without a badge are ended savings Same-Day still lists (Activia ended 11-29, Pepcid 11-22, Toblerone
+    12-20).
+  - **All 107 Same-Day warehouses read**, 281–373 live savings each (median 349). The low counts are the 11 Business
+    Centres (smaller lists) and #156 Edmonton, which Same-Day has not listed since 11-18 (no receipt ever: no shopper
+    affected).
+  - **Costco made its holiday coupon book 4 weeks long.** On costco.ca's own coupon book, 33 of the 44 items starting
+    12-21 run to 01-17. Earlier books were mostly 2 weeks. On Same-Day: 4-week 128 (was 76 and 116), 2-week 44 (was
+    127–175), weekly 63. So the 2-week cycle reads Low. Products starting that Monday: 274, against 358 (10-26) and 428
+    (11-23) on the last two 4-week Mondays, and 268 and 272 on the 2-week Mondays.
+  - The 2-week launch keeps its Low until the next 2-week launch (2027-01-04): a launch keeps its verdict for its period.
+  - Every savings source's last run succeeded, except executive offers (Costco's page is empty: not a bug).
+- **Done:**
+  - Priceback #979 merged 2026-12-22 01:58 Toronto as 81df35f3, live. `POST /api/admin/harvest-jobs/:job/run` takes an
+    optional `source` (one savings or catalogue source alone), and `GET` lists each source's `runnable`.
+  - Priceback-Admin #49 merged as fddc21c2 and deployed. Each harvest line has Run (the source alone, confirmed first;
+    "Running" while it runs), Savings and Catalogue have Run all, and a night shard says Night.
+- **Open (Maxim's call):** how the dashboard should judge a launch when Costco moves savings between cycles, and
+  whether to add an automatic check that every saving Same-Day shows is stored (see the report).
+- **Status:** live.
+
 ### 2026-12-22 — Every 12-21 saving imported; a held tick had cost two sources 12-20: fixed live (#977)
 
 - **Asked (Maxim):** *"when you merge launch the failing same day harvest for savings right away"*, then *"but there is
@@ -89,7 +118,11 @@
      - The catalogue's 2 h / 3 tries rule folds into this one, so every harvest follows one rule.
   4. **Switch:** the alerts go live at once. The retries ship OFF, and the dashboard lists each run they would have
      retried; Maxim turns them on in Settings.
-- **Status:** building after #975 (Priceback, then Priceback-Admin).
+- **Status:** shipped.
+  - Priceback #978 merged 2026-12-22 01:28 Toronto as a615b25b (live).
+  - Priceback-Admin #48 merged as 5725be99 and deployed. Each harvest says what follows its last run, and Harvest
+    jobs has the retries switch (off).
+  - Rules: `Technical/Savings_Harvest_Schedule.md` §5d.
 
 ### 2026-12-21 — Harvest dashboard: every harvest on one line, the problems always on top
 

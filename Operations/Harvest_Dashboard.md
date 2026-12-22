@@ -49,6 +49,12 @@ Monday carries 162, on a 2-week-only Monday 81. Otherwise a quiet Monday reads a
 were compared with the same point of the 4-week cycle, which holds the 11-23 Black Friday week (162 and 142). The
 4-week launch (128) read Complete.
 
+**Re-checked 2026-12-22, against the live site: nothing is missed.** At Vaughan (1261), the stored savings match
+Same-Day's list by end date. A scan of every department (4,296 items) found no saving badge outside Warehouse Savings.
+All 107 Same-Day warehouses read 281–373 live savings each. Costco made the holiday coupon book 4 weeks long: on
+costco.ca's coupon book, 33 of the 44 items starting 12-21 run to 01-17. So the 2-week cycle shrank (44) and the 4-week
+grew (128). A launch keeps its verdict for its period, so this Low stays until the next 2-week launch (2027-01-04).
+
 A source's status is its worst judged cycle. A **thin** warehouse has under half the live Same-Day savings of its
 storefront's median (from `savings.flags.stock`, the warehouses each saving was read at). A **catalogue** read is
 fresh (read within 30 h for a night read, a week and a half for a weekly one, with ≥ 85 % of its usual items), partial,
@@ -72,11 +78,26 @@ visible on the dashboard always"*.
   `shared/harvestStatusText.intervalLine`.
 - **The problems banner** sits on top of every harvest page (Harvest dashboard, Harvest jobs). Every failed, stale or
   never-good harvest is named there, linked to its line. The **Need attention** count is the banner's.
+- **What follows a run that did not end at 100%** (2026-12-22, #978 + Priceback-Admin #48): a line under the status.
+  - *Would retry today 10:05 · retries are off*
+  - *Retry 1 of 2, today 10:35*
+  - *Running again*
+  - *No retry · the same error came back on the retry*
+
+  The banner shows the same line, and the details say it in full. The server decides (`lib/harvestRetry`); the desk
+  only words it.
+- **Run buttons** (2026-12-22, #979 + Priceback-Admin #49; Maxim: *"i need to have the buttons on the harvest
+  dashboard so i can restart a job if needed"*).
+  - Each line's **Run** starts that harvest alone, after a confirmation, and reads "Running" while it runs.
+  - **Run all** on the Savings and Catalogue headers starts the whole harvest.
+  - A night shard says **Night**: it runs in the night run.
+  - A button shows only where the server lists the source as `runnable`.
 
 ## Use it
 
-- On a launch Monday, after the morning runs: every official source should be **Complete**. Partial or Low → open
-  Harvest jobs and run that savings source again.
+- On a launch Monday, after the morning runs: every official source should be **Complete**. Partial or Low → read
+  that source's runs first: a Low with every run good is Costco's launch, not a missed read (above). Otherwise press its
+  **Run**.
 - A thin warehouse on a day the rest are complete → run the savings harvest for that warehouse (Harvest jobs, pick the
   warehouse).
 - Look ahead: the calendar says when the next 4-week launch comes and how many products it should bring.

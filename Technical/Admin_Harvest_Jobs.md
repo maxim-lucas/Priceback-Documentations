@@ -57,9 +57,17 @@ A run for one warehouse is **scoped**: its run row carries `details.scope = { wa
 - `GET /api/admin/harvest-jobs` — each source (code, name, type, enabled, storefront, byWarehouse, its open run with
   scope and progress, its last 3 runs), the stock read and "every harvest" state, the stock read's settings, the
   official warehouses.
-- `POST /api/admin/harvest-jobs/:job/run` `{ warehouse? }` — `harvestSavings` | `harvestCatalog` | `stockRead` |
+- `POST /api/admin/harvest-jobs/:job/run` `{ warehouse?, source? }` — `harvestSavings` | `harvestCatalog` | `stockRead` |
   `all`. 202 `{ started, running, skipped }`; 409 `already_running` or `nothing_to_run`; 400 for a warehouse that is
   not on the official list; 404 for any other job. Rate-limited per admin (`admin-harvest-jobs`, `-run`).
+  - `source` (2026-12-22, #979: the harvest dashboard's Run buttons) runs one savings or catalogue source alone, for
+    every warehouse or for the warehouse given.
+  - Its answers: 404 for an unknown source; 400 for a malformed one, or one sent with `stockRead` or `all`; 409
+    `nothing_to_run` with `skipped: [{ source, reason: "source_off" }]` for a switched-off one.
+  - The status lists each source's `runnable`: switched on and not a night shard.
+- `POST /api/admin/harvest-jobs/settings` `{ retries: boolean }` (2026-12-22, #978) — the automatic retries switch
+  (`HARVEST_RETRY_ENABLED`, off). 409 when an environment variable overrides it. The status carries
+  `jobs.retries.enabled` and each source's `retry` (what follows its last run).
 
 New, admin-only: no shipped shopper build calls them.
 

@@ -123,6 +123,37 @@ waits for an official slot source only while that source can still run today: it
 Why: on 2026-12-20 the night run held the tick until 09:05, past executive offers' 02:00 slot + 6 h + 1 h. It never
 ran that day, and yepsavings waited all evening for it (`waiting_for_official`) and lost its day too. Bugs #429.
 
+## 5d. Alerts and retries when a run does not end at 100% (2026-12-22, #978)
+
+Maxim, 2026-12-21: *"if a run is completed with a status not at 100% to be notified and also rescheduled
+automaticaly"*. One rule, `backend/lib/harvestRetry.js`, read by both harvests' ticks, the admin alerts, Harvest
+jobs and the dashboard.
+
+- **A problem** is a run that failed or was refused (`failed`, `blocked`), was partial (some warehouses failed), or
+  wrote nothing (`sanity_skipped`).
+  - A run cut on request (the stop switch, the night's end, a deploy) is not a problem: it saved what it read
+    (`harvestStop.stoppedOnRequest`).
+  - A run a restart killed is re-run by §5, never by this rule.
+- **The push** (Admin alerts switch, `harvest_alert`, opens Harvest jobs):
+  - When does it push? When a harvest goes wrong, when its retries give up, and once when it is back to normal. A
+    harvest that stays wrong does not push again; the banner stays.
+  - What does it say? The run's error in the source's own words.
+  - Quiet hours: nothing pushes 23:00–08:00 Toronto. At 08:00 the net change of the night is pushed.
+  - The first check after the deploy announces harvests already wrong (12-22 08:00: Executive offers empty).
+- **The retries** (`HARVEST_RETRY_ENABLED`, **off**; the switch is on Harvest jobs):
+  - **When:** 2 retries, 30 min and then 2 h after the run, inside the harvest's own hours.
+  - **Which tick:** each retry runs at the first tick of the harvest at least that long after the run (savings at :05,
+    catalogue at :35).
+  - **Scope:** a partial run re-reads only its failed warehouses.
+  - **Giving up:** the same error twice gives up early, with a "gave up" push.
+  - **Attempts:** a watched source's own hourly re-run counts as an attempt.
+  - **Night shards:** none; the night run owns them.
+  - **Old rule:** with retries on, it replaces the catalogue's 2 h / 3 tries. With retries off, the old behaviour runs
+    unchanged.
+  - **Off:** each harvest says when a retry would have run (`action: would_retry`).
+- **Replay** of production's runs 2026-12-08 → 12-22, checked every 5 min: 14 pushes in 14 days. With retries on, 20
+  retries would have run: 13 Executive offers, 6 costco.ca online, 1 Business Centre.
+
 ## 6. Page format drift (costco.ca)
 
 The reader accepts every window and amount shape listed in `costcoWebSource.js` (`parseValid`, `readSaving`).
