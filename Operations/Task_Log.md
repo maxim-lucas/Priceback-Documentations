@@ -16,6 +16,58 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Admin web desk: the scrambled screens rebuilt as one-line tables and tabs (Priceback-Admin #51, #52, #54–#58)
+
+- **Asked (Maxim):** *"the admin web dashboard some screen have scrambled partitionning like the price sweep, harvest
+  dashboard … anything having the same type of workflows shouldbe listed as this style or better for easier navigation
+  and overview, start fixing all screens having same problem starting by the price sweep. we also did another style for
+  the accounts different features using tabs"*, *"any action workflows should have a run button on the same line or
+  tab"* and *"merge everything once you finish"*. For the home page: *"a dashboard should only be measured and overview
+  not so much details, on click i go to the details"*, *"the growth is the most important for me then money"* and
+  *"admins are not blind so keep the basic colors"*.
+- **Done.** Each PR was merged, deployed to Cloudflare and checked live, view only:
+  - **#51 Price sweep:** the shared run table (`components/RunTable`), one line per job, Run on the line. The cadence
+    is picked among the server's choices only. The province picker the server refuses is gone.
+  - **#52 Harvest jobs:** two tabs (Run harvests, Settings). Run at one warehouse or at every one, over the dashboard's
+    one-line table.
+  - **#54 Incidents and Service health:**
+    - Incidents has three tabs: Jobs, Sign-in, Shoppers we can't reach. Service health has two: Checks, App version.
+      Each tab is a one-line table.
+    - Settings forms no longer offer `*Locked` flags or env-pinned fields as editable.
+  - **#55 Dashboard home:**
+    - Counters in ranked rows (growth, then money; row 3 on demand), coloured by family.
+    - Searches and screens charts sit beside the counters.
+    - Seven tabs of same-size tiles, details on click.
+  - **#56 Receipt reader and Tag reviews:**
+    - Receipt reader has three tabs: Readers, Photo quality check, Unsupported stores. Flagging an account asks first.
+    - Tag reviews opens on To review and gains a Settings tab.
+  - **#57 Quotas and Activity:**
+    - Quotas: one line per ceiling, in the app's words and at its 75 % / 90 % lines. Scan credits now show 51,288
+      outstanding, where the old screen showed "—".
+    - Activity: the raw counter dump is replaced by "Also counted", with links.
+  - **#58 Stores and Promo codes:**
+    - Stores are grouped by who can use them, with Off / Admins only / Everyone and the Coming soon switch on each line.
+    - Promo codes has two tabs, Codes and Home banner. Confirmations use the app's words.
+  - **Checked, no change:** the Segments "Totals" block shows only when the server sends a key that is not a list. It
+    sends none today.
+- **Found and fixed (#58).** Both bugs were dormant: nothing is wrong in production today.
+  - **Stores:** the Coming soon button read `comingSoonShown`, a field the server never sends. It always said "Hidden"
+    and could only switch the label on. No store shows Coming soon today.
+  - **Promo codes:** the Home banner button read a top-level `enabled`; the real field is `config.enabled`. It always
+    said "Turn on" and could never switch the banner off. The banner is off.
+- **My calls (stated in each PR):**
+  - No "late" or "stalled" threshold invented.
+  - Switching off a promo code in force (on and inside its dates, full or not) asks first, because an account that has
+    it loses its discount and bonus. The app's switch does not ask.
+  - The store-opening question carries a neutral reader caveat: the desk cannot tell which app builds carry a reader
+    for the store.
+- **Open:**
+  - The app's own admin dashboard keeps the old counter order and has no colours (needs an app build).
+  - Up/down colouring of the counters needs the previous period from the server. It is a business rule: ask first.
+  - Observed live 12-22: the Black Friday banner ended 12-01, but the code BLACK stays live until 2027-01-01.
+- **Rules for the next desk screen:** `Roadmap/Admin_Web_Desk.md` § Layout rules.
+- **Status:** done, live.
+
 ### 2026-12-22 — The completeness check's first morning: a run woken before Costco published, healed at 07:05; 3 Business Centre savings outside its list
 
 - **Asked (Maxim):** *"you monitor all the harvest during the full night and until 10 am in the morning and fix every
