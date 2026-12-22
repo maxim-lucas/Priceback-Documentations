@@ -16,6 +16,25 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Social media on the admin desk: followers, Facebook groups, tracked links, which channel brings payers (design approved, phase 1 in progress)
+
+- **Asked (Maxim):** *"i want to fully integrate the social media of priceback into the admin web portal, to have an
+  overview for the followers on all platforms, the groups related, the users downloading the app through the social
+  media, ...etc"*, then *"add tiktok, partners, ...etc"* and *"anything relevant for you to help the growth"*.
+- **Decided (Maxim):**
+  - Goals, in his order: see which platform brings payers; watch growth at a glance; run the Facebook groups from the
+    desk.
+  - Where a shopper came from = **tracked links only** (no "How did you hear about PriceBack?" question). The
+    per-shopper funnel exists on Android only; iPhone shows clicks and App Store downloads per link.
+  - Also in scope: TikTok (a TikTok developer app; typed numbers until TikTok approves it), partners, Meta ads results,
+    the publishing calendar, comments to answer.
+  - Each shopper counts once: partner code, then tracked link, then friend invite. The group 7-day rule is suggested
+    on the desk, never applied by itself. A comment unanswered for 1 hour (08:00–22:00 Toronto) shows under Problems.
+- **Design:** `Roadmap/Social_Media_Desk.md`. The backend collects and stores, the desk displays; links are
+  `priceback.ca/go/<slug>`; four phases; Maxim's setup steps (Meta token, YouTube key, TikTok app, App Store Connect
+  key). social-media-manager is public, so no metric or token is ever written there.
+- **Status:** design merged; phase 1 (groups, links, partners) in progress.
+
 ### 2026-12-22 — Admin web desk: the scrambled screens rebuilt as one-line tables and tabs (Priceback-Admin #51, #52, #54–#58)
 
 - **Asked (Maxim):** *"the admin web dashboard some screen have scrambled partitionning like the price sweep, harvest
