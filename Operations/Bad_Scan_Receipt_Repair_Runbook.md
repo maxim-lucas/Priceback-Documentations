@@ -125,6 +125,18 @@ gitignored photo/PDF and envelope). Parse every one with the word geometry, then
 - To compare with the shopper's binary, run the tagged version's parser from a worktree (`git worktree add --detach
   ..\pb-v<ver> v<ver>`, then junction its `node_modules` to the main checkout's).
 
+### 0c. One paper, several receipts? Merge them (added 2026-12-22)
+
+A shopper sometimes scans one paper as several receipts: a long receipt in two photos, two Costco app screenshots, or
+the pages of a PDF shot from the iPhone's print preview.
+- **The automatic merges** handle the app screenshots (RC-66b) and the print-preview pages (RC-89), but only when the
+  parts prove one receipt on the printed figures.
+- **For anything else,** open the web desk's Receipt review, tick the receipts and press *Merge N receipts…*. The drawer
+  previews the merge first, and nothing is written until you merge.
+
+The receipt kept takes every photo, and the others are deleted as `merged`. A line already claimed, notified, unlocked
+or reviewed refuses the whole merge: repair those by hand. How each merge decides: `Technical/Receipt_Merges.md`.
+
 ## 1. Pull the evidence (read-only)
 
 ```sql
@@ -137,9 +149,10 @@ select i.position, i.line_total, i.original_price, p.sku, p.display_name
 -- other price points the same submission wrote (same device, same minute), e.g. flyer_user_scan:
 select pp.id, pp.product_id, pp.current_unit_price, st.code, pp.source_ref, pp.device_hash, pp.created_at
   from priceback.price_points pp join priceback.price_source_types st on st.id = pp.source_type_id
- where pp.device_hash = (select device_hash from priceback.price_points where source_ref like '<receiptId>:%' limit 1)
+ where pp.device_hash = (select device_hash from priceback.price_points where starts_with(source_ref, '<receiptId>:') limit 1)
    and pp.created_at between <receipt created_at> - interval '1 minute' and <receipt created_at> + interval '1 minute'
-   and pp.source_ref not like '<receiptId>:%';
+   and not starts_with(pp.source_ref, '<receiptId>:');
+-- starts_with, never like '<receiptId>:%': the "_" in an id is LIKE's wildcard (Bugs_Common_Fixes #431).
 ```
 
 Download the photo (one object, nothing printed, nothing written):
@@ -290,8 +303,8 @@ The shopper's app picks the corrected receipt up on its next sync (the server co
 ```sql
 select total, tax, admin_reviewed_at, skip_parser_optimization from priceback.receipts where id = '<receiptId>';
 select sum(line_total) from priceback.receipt_items where receipt_id = '<receiptId>';           -- = subtotal
-select count(*) from priceback.price_points where source_ref like '<receiptId>:%';             -- = line count
-select count(*) from priceback.products where sku like 'ln:<receiptId>:%';                    -- 0
+select count(*) from priceback.price_points where starts_with(source_ref, '<receiptId>:');     -- = line count
+select count(*) from priceback.products where starts_with(sku, 'ln:<receiptId>:');            -- 0
 select jsonb_array_length(items), touched_at from priceback.watch_registrations
  where items @> '[{"receiptId":"<receiptId>"}]';   -- the receipt's entries = its watchable lines
 ```
@@ -423,3 +436,4 @@ Neither is ever sent to the shopper's app.
 | 2026-12-16 | `r_1797370197972_xq69r` | costco.ca order invoice PDF (Roborock #3064552) | Uploaded before #926: the line kept no original price, price points read regular 699.99 (RC-86) | SQL datafix after backups (`backup.roborock_fix_20261216_items/_pp/_cfg`): `receipt_items` 16168 original_price 999.99, watch_enabled false; `price_points` 831797/831798 regular 999.99, on sale. Verified by SELECT. |
 | 2026-12-16 | 10 receipts of `1106…6568` + 5 page-2 scans retired | Anjou BCTR #1447, Terrebonne #525, Trois-Rivières #518 (QC Business Centre) | NOT bad photos. **Long receipts flatbed-scanned as 2 pages and stored as 2 purchases** (RC-87, 5 pairs). Plus line misreads (RC-88): `N @` quantities lost, prices shifted a row, coupons and voids not applied, the TOTAL glued to a line after the items-sold count (8 265,31), a handwritten date read as an item | 9 specs in `backend/data/bad-scan-repairs/` (branch `fix/qcbc-receipts-2026-12-16`). Page 1 rewritten with every line first, then page 2 retired with `rejectReceipt()` called directly (no rescan push). 11 pending queue rows on misread lines removed first (the tool refuses `HAS_HISTORY`). Ledger 2026-12-16. |
 | 2026-12-16 | `r_1797459159475_m5h0c` | Boucherville #532 (QC, self-checkout) | NOT a bad photo: `AIRPODS 5 138,99` lost, its price moved onto `*ECOFRAIS`, `TAXE 20,90` read as an item `TAKE` (RC-88 b/i); 205,72 for 185,92 | Spec repair |
+| 2026-12-22 | `r_1797936221963_ye5cj` + `r_1797936253948_zmouu` + `r_1797936285220_gez0r` | Sherbrooke #1367 (QC, Costco PDF via the iPhone's print preview) | NOT bad photos: **one receipt screenshotted page by page from the print preview**, each screenshot two pages interleaved plus the page menu (RC-89). 75 lines, 1 857.15, tax 0.00 on each, coupon numbers stored as item numbers, 4 drops staged on misreads | One-off datafix (Maxim: "consolidate the receipt in 1 receipt only including all the media … do the datafix in prod now"; "should balance to the cent"), dry run then write, backups `backup.rcpt_merge_20261222_*`. `ye5cj` keeps the 50 lines read from the three photos (spec `backend/data/bad-scan-repairs/r_1797936221963_ye5cj.json`, mode `screenshot`): 1 209.89 + 115.17 = 1 325.06, 48 articles, savings 158.00; 43 price points; watch 28 entries; all 7 photos. `zmouu` and `gez0r` deleted `merged` with their 41 lines, 35 price points and 25 watch entries. In all, 6 misread crowd copies and 7 junk products removed. Marked reviewed; no notice. Root-cause fix: Priceback #981 (automatic merge) + Priceback-Admin #53 (the desk's Merge). |

@@ -124,7 +124,8 @@ header and item fields. No app action is needed.
 
 For each duplicate scan (soft-deleted or not):
 
-1. Delete its `price_points` (`source_ref LIKE '<id>:%'`). Soft-delete KEEPS
+1. Delete its `price_points` (`starts_with(source_ref, '<id>:')`; never
+   `LIKE '<id>:%'`, whose `_` is a wildcard: Bugs_Common_Fixes #431). Soft-delete KEEPS
    them, so a misparsed duplicate leaves wrong prices in the crowd pool.
 2. Delete the `receipts` row; items cascade.
 3. Delete its synthetic `ln:<id>:<n>` products once nothing references them.

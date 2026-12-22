@@ -16,6 +16,41 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — One receipt scanned as three print-preview screenshots: merged in prod; the server merges such pages itself; a Merge button on the web desk (Priceback #981, Priceback-Admin #53, RC-89)
+
+- **Asked (Maxim):** *"a shopper scanned a receipt in multiple times, i want you to consolidate the receipt in 1 receipt
+  only including all the media pointing to the one receipt and review it, do the datafix in prod now"*, *"should balance
+  to the cent"*, *"run the datafix, then do the root cause fix after"*, then *"3 and a button on admin web desk to select
+  multiple receipt to merge"* (3 = the server merges a print-preview receipt's pages by itself).
+- **Found:**
+  - Sherbrooke #1367, purchase 2026-11-26. The shopper screenshotted the Costco app's PDF receipt page by page from the
+    iPhone's print preview. That made three receipts: 75 lines, 1 857.15, tax 0.00 on each. The paper is 50 lines,
+    1 209,89 + 115,17 = 1 325,06.
+  - Each screenshot holds two pages interleaved plus the page menu. Coupon numbers were stored as item numbers (RC-89).
+  - The replay reproduces every part's stored lines exactly.
+  - Prod, 120 days: 3 of 941 receipts have this shape, all three of this case.
+- **Done:**
+  - **Datafix** (backups `backup.rcpt_merge_20261222_*`): `r_1797936221963_ye5cj` keeps 50 lines, proven to the cent,
+    with all 7 photos, marked reviewed. `zmouu` and `gez0r` deleted `merged`. No notice to the shopper.
+  - **Priceback #981:**
+    - the automatic print-preview merge (Admin `RECEIPT_PRINT_PREVIEW_MERGE`, **on**, Maxim's choice);
+    - the desk route `POST /api/admin/receipts/merge` (preview first);
+    - one fold rule for every merge (`lib/receiptPartsFold`): the two-screenshot merge now also moves photos, watch
+      entries, crowd copies and junk products, and deletes the top part's lines for good;
+    - repair mode `merge`;
+    - **from the security review of #981:** a receipt's price points are matched exactly (`lib/receiptPointRef`,
+      `starts_with`), never `LIKE '<id>:%'`. The `_` in an id is LIKE's wildcard, and the phone chooses the id. The
+      repair had this since it was written, and the fold copied it. A crafted id (`r_____…`) could have deleted every
+      other shopper's receipt prices. Prod: 0 such ids, 0 cross-matches (Bugs #431).
+  - **Priceback-Admin #53:** a checkbox per receipt, *Merge N receipts…*, and a drawer that previews before anything is
+    written.
+  - **Docs:** `Technical/Receipt_Merges.md`, RC-89, Bugs #430 and #431, the runbook, the playbook's SQL and the ledger.
+- **Open (Maxim's call):**
+  - Refund the two extra scan credits?
+  - Keep the merge switch on? Rule 6 ships new automation off. It is on because the automatic merge was the option
+    chosen; one switch turns it off.
+  - English print sheets are not yet seen in prod.
+
 ### 2026-12-22 — The completeness check's first morning: a run woken before Costco published, healed at 07:05; 3 Business Centre savings outside its list
 
 - **Asked (Maxim):** *"you monitor all the harvest during the full night and until 10 am in the morning and fix every

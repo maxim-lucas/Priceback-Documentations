@@ -15979,3 +15979,78 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Not a bug (same check):** Same-Day read "Low" on 12-21 with every run good (107 of 107 warehouses). Its weekly and
   2-week launches are compared with the same point of the 4-week cycle, which holds the 11-23 Black Friday week. The
   61 Same-Day items with only an Instacart brand coupon (`cpg_coupon`) are not Costco savings and are rightly skipped.
+
+## 430. One receipt became three: a Costco PDF screenshotted page by page from the iPhone's print preview (fixed by #981 + Admin #53, 2026-12-22)
+
+- **Date:** 2026-12-22 · **PR:** Priceback #981, Priceback-Admin #53 · **Area:** backend (upload chain, merges) + web desk
+- **Symptom:** three receipts of one shopper, scanned 30 s apart, same date and warehouse (Sherbrooke #1367,
+  2026-11-26). Each had part of the lines, some misread, tax 0.00, and junk products named after coupon numbers.
+  Together: 75 lines, 1 857.15, for a paper of 50 lines and 1 325.06. Three scans charged. Drops staged on misread lines.
+- **Root cause (RC-89):**
+  - Each scan was a screenshot of the iOS print preview: one page large, the page behind it small, and the page menu.
+    Read whole, the parser interleaved two pages and took coupon numbers for item numbers.
+  - Nothing joined the parts. The two-screenshot merge (RC-66b) knows the Costco app's screen only.
+  - The replay reproduces every stored line.
+- **Fix:**
+  1. `lib/printPreviewPages` reads each screenshot's large page only, with its number from the menu, and lays the pages
+     out as the PDF. The app's own parser reads it as a PDF.
+  2. `lib/printPreviewReceiptMerge` runs after each upload. It merges the same shopper's parts within an hour when pages
+     1…k, read together, prove on the paper and the page-1 part has the paper's date and warehouse. It is behind
+     Admin `RECEIPT_PRINT_PREVIEW_MERGE` (on).
+  3. `POST /api/admin/receipts/merge` and the web desk's *Merge N receipts…*: any 2 to 10 receipts of one shopper and one
+     store, previewed before anything is written.
+  4. `lib/receiptPartsFold`: one rule for every merge.
+     - The parts are deleted `merged` and their lines deleted for good.
+     - Staged drops and price points go. Photos and watch entries move to the kept receipt.
+     - Misread crowd copies are removed and junk products pruned.
+     - A line with history (a claim, a push, an unlock, an acted-on queue row) refuses the whole merge.
+- **Files:**
+  - Backend: `backend/lib/printPreviewPages.js`, `printPreviewReceiptMerge.js`, `deskReceiptMerge.js`,
+    `receiptPartsFold.js`, `screenshotReceiptMerge.js` (folds through it), `badScanRepair.js` (mode `merge`),
+    `server.js` (upload chain, route, `takeWatchRegistrations`), `config/defaults.js`.
+  - Web desk: Priceback-Admin `src/components/ReceiptMerge.tsx`, `src/lib/receiptMerge.ts`, `src/pages/Receipts.tsx`.
+- **Detect next time:**
+  - Railway log `[print-preview-merge]` (merged) and the reason it did not.
+  - Read-only SQL: receipts whose `raw_ocr` has two or more lines matching `page \d+$`.
+  - The desk: several receipts of one shopper, a minute apart, same purchase date.
+- **Prevent:**
+  - `printPreviewPages.test.js` (the 50 lines to the cent; no committed capture is a page);
+  - `printPreviewReceiptMerge.test.js`, `deskReceiptMerge.test.js`;
+  - `receiptMergeDb.test.js` (the fold on the database; a history line rolls back everything);
+  - Priceback-Admin `receiptMerge.test.ts`.
+- **Lesson:** a screenshot of a document viewer is two documents and a menu. Denoise to the page before reading, and file
+  one paper as one receipt.
+
+## 431. A receipt id read as a LIKE pattern: `_` matched any character, so a repair or a merge could delete other shoppers' prices (fixed by #981, 2026-12-22)
+
+- **Date:** 2026-12-22 · **PR:** Priceback #981 · **Area:** backend (receipt repair, merges)
+- **Symptom:** none in production. The security review of #981 found it before the merge. Over all 943 receipts, no
+  receipt's pattern ever matched another receipt's price points.
+- **Root cause:**
+  - `lib/badScanRepair` (since it was written) read a receipt's own price points with `source_ref LIKE '<receiptId>:%'`
+    and deleted the ones the repair did not keep. #981's `lib/receiptPartsFold` copied the pattern for the parts' points.
+  - A receipt id is the phone's. The upload checks it against `[A-Za-z0-9_-]{1,64}` only (`isSafeObjectIdSegment`), and
+    `_` is LIKE's one-character wildcard. An id made of underscores (`r_____…`, 22 characters) matches every app id of
+    its length. A repair of that receipt (the desk's, or an automatic one: the re-read, the quantity check, the
+    screenshot merge) or a merge would delete every other shopper's receipt prices, and the repair could take another
+    shopper's device for the corrected points.
+  - App ids are `r_<digits>_<suffix>`: the wildcards sit where every app id has `_`, so two app ids never match each
+    other. Only a crafted id could do it. All 943 prod ids have the app's shape.
+- **Fix:**
+  - `lib/receiptPointRef` (`ownRefSql`, `deviceDayRefSql`): `starts_with(source_ref, '<id>:')`, the prefix read as
+    text. The repair and the fold match through it.
+  - The crowd-copy removal is one function, `badScanRepair.removeCrowdCopies`, that both call.
+  - `lib/receiptRejection`, `receiptQuantityInference` and `receiptsRepo.adminEditHeader` already matched exactly.
+  - It costs nothing. The `source_ref` index of `price_points` is not in the C collation, so a LIKE prefix never used it
+    (EXPLAIN on prod: the same sequential scan, same cost, either way).
+  - The runbooks' hand-run SQL matches with `starts_with` too (`Bad_Scan_Receipt_Repair_Runbook.md`,
+    `Receipt_Repair_Playbook.md` step 5, which deletes).
+- **Detect next time:** `grep -rn 'LIKE ${' backend/`: a pattern built from a value. On prod,
+  `select count(*) from priceback.receipts where id !~ '^r_[0-9]+_[a-z0-9]+$'` (0 on 2026-12-22).
+- **Prevent:**
+  - `receiptPointRef.test.js`.
+  - `receiptMergeDb.test.js` and `badScanRepairDb.test.js` each plant another shopper's receipt whose id differs only
+    where the first one has `_`. With the old LIKE both fail: 2 points removed instead of 1, 4 instead of 3.
+- **Lesson:** a value is never a LIKE pattern. Match a prefix with `starts_with`, or escape `\ % _` and say `ESCAPE`
+  (`lib/productSearchSql`). Two copies of this match already knew it (the rejection, the header edit); the repair and
+  the fold did not. Same class as L-8 in `Security/Security_Audit_2026-09-17.md`.

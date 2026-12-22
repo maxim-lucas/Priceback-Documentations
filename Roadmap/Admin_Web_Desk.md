@@ -178,3 +178,19 @@ Cost: one light query over all matching accounts per list load (61 ms on prod fo
 **Account page**: sub menu Overview · Drops · Receipts · Credits · Subscription · Activity · Devices & sign-in · Profile ·
 Full report (`?tab=`; a ledger link `?item=` opens Credits). The report gains `subscription.period / product / trial /
 inForce` and `usage` (views per screen, all time and 30 days).
+
+## Receipt merge (built 2026-12-22, Priceback #981, Priceback-Admin #53)
+
+*"3 and a button on admin web desk to select multiple receipt to merge"* (Maxim). It came from a shopper's one Costco PDF
+receipt, scanned as three print-preview screenshots (RC-89).
+
+- **Receipt review:** a checkbox per row. Picking never opens the receipt, picks stay across filters and pages, and the
+  CSV leaves the column out. Then *Merge N receipts…*, which is off with the reason unless the picks are 2 to 10 live
+  receipts of one shopper and one store.
+- **The drawer** runs the server's preview: the whole merge, written nothing. It shows how the receipts are merged
+  (print-preview pages, two app screenshots, or the lines joined in scan order), the verdict, the figures to the cent,
+  the warnings, the receipt kept (a choice when the lines are joined) and the lines it will carry. *Merge N receipts*,
+  or the red *Merge anyway* when the lines do not add up. The kept receipt then opens for review.
+- **Route:** `POST /api/admin/receipts/merge` (additive, admin only, a preview unless `dryRun: false`).
+- **Rules:** `Technical/Receipt_Merges.md`. The server also merges print-preview pages by itself after an upload
+  (Admin `RECEIPT_PRINT_PREVIEW_MERGE`).
