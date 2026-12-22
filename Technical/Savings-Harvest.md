@@ -170,8 +170,10 @@ savings ending before they start remain.
    lifts `source_id` and clears `toConfirm`), any other is superseded
    (`supersededBy: <source>`, `details.thirdPartyReplaced`).
 
-The tick also **catches up** a slot a restart missed, the same day, within
-`config.catchUpHours` (default 6): `already_ran_this_slot` replaces `already_ran_this_hour`.
+The tick also **catches up** a slot it missed (a restart, or the night catalogue run holding the tick), the same day:
+a source with one slot a day at any hour of its day, one with several within `config.catchUpHours` (default 6); a
+`catchUpHours` that is set always wins (2026-12-22, #977, `Savings_Harvest_Schedule.md` §5c).
+`already_ran_this_slot` replaces `already_ran_this_hour`.
 
 ## Confidence and automatic approval (2026-10-27)
 
