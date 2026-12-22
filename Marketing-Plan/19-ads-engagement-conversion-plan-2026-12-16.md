@@ -73,6 +73,19 @@
   (§12 D12 table): the policy's § 4 sharing switch (removed 2026-11-20), searches declared nowhere, the
   delete-account page's photo promise (photos are kept 90 days by age), the 90-day analytics window (no prune). Recommendation and draft text in §12; nothing
   published. The app's own Privacy fallback text was also false; fixed in Priceback #945.
+- **2026-12-18 to 12-22, ads preview and submission checks (no build):** a clickable preview of every ad slot on an
+  Android phone (412 dp) and an iPhone (390 pt), with a table of the 14 slots and their sizes and the
+  first-submission checklist (a private Claude artifact, shared with Maxim). Checked 2026-12-22:
+  - **app-ads.txt is live:** `priceback.ca/app-ads.txt` returns 200, `google.com, pub-4663837040719790, DIRECT,
+    f08c47fec0942fa0`. That publisher matches both AdMob app ids in `app.json` on `main`. Done.
+  - **#915** (only Android links AdMob; iOS ignores `ADS_ENABLED`) and **#946** (the SKAdNetwork list, 50 ids) are
+    both merged. iOS ads now wait on D9 alone.
+  - `ADS_ENABLED: "true"` is set only on the `lab` EAS profile (Google test units, development backend). The
+    production profile does not carry it, which is right until the decisions below.
+  - Still open before the first ads submission: D12 (privacy policy and delete-account page), the device check of
+    the banners with the kept APK, Play Console (advertising ID declared, Data safety updated, at the same time as
+    the ads build), then the production ads build itself (real unit ids in EAS production env, a store build, then
+    the backend `ADS_ENABLED` row).
 - **Next for Maxim:** decisions D1-D13 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
