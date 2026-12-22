@@ -90,7 +90,8 @@
   of time of approval on submission this time, then we will publish ads." Two store releases, in order: **R1
   pre-ads** (every fix on `main` since v4.2.2, no ads, no new tracking, so the review has nothing new to question),
   then **R2 ads** (§10). Steps and gates: §9b. Nothing built yet.
-- **Next for Maxim:** D12 rows 1-3 (gate R1, §9b); then decisions D1-D11 and D13 (§12) for R2; a device check of the banners with the APK above; the iOS steps of rule
+- **D12 done 2026-12-22** (rows 1 and 3 live on priceback.ca, Website #44; row 2 not declared, Maxim's call; §9b).
+- **Next for Maxim:** go for the R1 pre-ads build (§9b gates 3-5); then decisions D1-D11 and D13 (§12) for R2; a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
 ---
@@ -432,12 +433,14 @@ production build (the ads plugin, its `skAdNetworkItems`, the tracking privacy m
 lane: `plugins/withIosAdsPrivacyLane.js`, `plugins/withAndroidAdsPrivacyLane.js`, `scripts/laneAutolinking.js`).
 
 **R1 gates, in order:**
-1. **D12 rows 1-3 approved and published before submitting** (§12 D12 table): policy § 1/§ 4/§ 5 EN+FR, the
-   delete-account page EN+FR (photos 90 days from upload), Play Data safety (In-app search history; Photos retained),
-   App Store privacy label (Search History). These are true of R1 too: they have nothing to do with ads. Row 4 (the
-   analytics prune) can wait until 2027-03-03.
-2. **One code change in R1:** `app.json` `ios.privacyManifests` gains `NSPrivacyCollectedDataTypeSearchHistory`
-   (linked, not tracking, Analytics), so the binary matches the label (D12 row 2). Small PR, tests with it.
+1. **D12 decided 2026-12-22 (Maxim):** row 1 option A and row 3 option A, **live on priceback.ca** (Website #44,
+   `90c09450`: § 4 rewritten EN+FR with the R3-6 referral sentence, "crowdsourced sharing" out of the opt-in lists,
+   photos "deleted within 90 days of upload, also after a receipt or account is deleted" in § 5 and on the
+   delete-account page EN+FR; checked against prod `app_config`: receipt photos 90, tag photos 30, OCR captures 90).
+   Row 2: **not declared, Maxim's decision ("this is a prototype")**; no manifest change, not raised again. Row 4 (the
+   analytics prune) can wait until 2027-03-03. **Left for the operator:** Play Console Data safety, Photos = collected
+   and retained (not processed ephemerally), with the R1 submission.
+2. **No code change for D12 in R1.**
 3. **Mobile suite green on `main`, version bump, tag before building, build from the tag** (release rule).
 4. **Check the artifacts, not the config** before submitting: the `.aab` has no `io/invertase/googlemobileads` in its
    dex and no `AD_ID` in its manifest; the iOS build's Info.plist has no `NSUserTrackingUsageDescription` and no
