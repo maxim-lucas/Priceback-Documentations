@@ -15946,3 +15946,36 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Not a bug (same check):** `costco_executive_offers` has written nothing since 11-29 because Costco's Executive
   Member Offers page shows only "Content is currently unavailable, please check back soon" (fetched 2026-12-21). The
   harvest reports it correctly.
+
+## 429. A held savings tick cost two sources their day: executive offers missed its catch-up, and yepsavings waited for it all evening (fixed by #977, 2026-12-22)
+
+- **Date:** 2026-12-22 · **PR:** Priceback #977 · **Area:** backend (savings harvest scheduling)
+- **Symptom:** on 2026-12-20, `costco_executive_offers` (daily 02:00) and `yepsavings` (daily 21:00) have no run at
+  all: no `savings_source_runs` row that day, no error, no alert. The `harvestSavings` ticks that day: the first at
+  09:05 (2,685 s), then 21:05 in 0.6 s with nothing run, then 22:05.
+- **Root cause:** two rules, each sound alone.
+  1. The night catalogue run holds every savings tick (`_nightBusy()`, `server.js`); on 12-20 until 09:05. The tick
+     catches a missed slot up only within `config.catchUpHours` (default 6) + 1 h, so executive offers' 02:00 slot
+     could run until 09:00. Five minutes late, the tick skipped it without a trace (a bare `continue`).
+  2. A third-party source waits until every official source scheduled today has finished its run
+     (`officialRunsFinished`). For a slot source it asked "has a run started since the first slot today?", never "can
+     it still run today?". Executive offers could not, so yepsavings answered `waiting_for_official` at 21:05, 22:05
+     and 23:05, and its 21:00 slot ended with the day.
+- **Fix:** one catch-up rule, `catchUpMsOf(source)` (`jobs/harvestSavings.js`), read by the tick and the gate. A
+  source with one slot a day catches it up at any hour of its day. One with several slots keeps 6 h, because its next
+  slot comes the same day. A `config.catchUpHours` that is set always wins: 0 means no catch-up, blank or null means not
+  set. `officialRunsFinished` waits for an official slot source only while it can still run today (`slotCatchable`,
+  `laterSlotToday`). Watched sources (Same-Day, the coupon book, the Business Centre page) are unchanged.
+- **Files:** `backend/jobs/harvestSavings.js`, `backend/tests/harvestSavingsJob.test.js`.
+- **Proof:** the evening of 12-20 replayed: executive offers and yepsavings at 21:05 now run both, in that order
+  (before: `ran = []`). Four new tests were red on `main` and are green after. Savings job files 59/59, related harvest
+  files 111/111, `harvestJobsDb` 8/8 on the dev database (0 skipped).
+- **Detect next time:** nothing reports a scheduled day with no run yet. The harvest alerts decided on 12-21 (Task_Log)
+  are to push it.
+- **Prevent:** six mutations, each red: one slot a day back to 6 h (4 fail); the gate ignores a catchable slot (2);
+  the gate ignores a later slot (1); the tick ignores the catch-up (3); a blank `catchUpHours` read as set (1); the
+  gate waits for a stuck run (1).
+- **Lesson:** a gate that waits for something must ask whether it can still happen, not only whether it has.
+- **Not a bug (same check):** Same-Day read "Low" on 12-21 with every run good (107 of 107 warehouses). Its weekly and
+  2-week launches are compared with the same point of the 4-week cycle, which holds the 11-23 Black Friday week. The
+  61 Same-Day items with only an Instacart brand coupon (`cpg_coupon`) are not Costco savings and are rightly skipped.

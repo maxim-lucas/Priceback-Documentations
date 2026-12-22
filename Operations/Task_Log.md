@@ -16,6 +16,37 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Every 12-21 saving imported; a held tick had cost two sources 12-20: fixed live (#977)
+
+- **Asked (Maxim):** *"when you merge launch the failing same day harvest for savings right away"*, then *"but there is
+  no savings, the status is low"*, then *"you take care of everything and make sure all the new savings are imported so
+  we can have the drops for the users"*.
+- **Found (prod, read-only):**
+  - **Same-Day is not failing.** The 12-21 18:05 run read 107 of 107 warehouses: 36,793 items, 3,499 confirmed, 2 new.
+    It says "2 new" because the 06:05 run had already imported the Monday launch: 1,922 rows starting 12-21.
+  - **"Low" compares with the same phase, and that phase holds Black Friday.** The 12-21 weekly launch (63 products)
+    and 2-week launch (44) sit under half of the same-phase average, which includes 11-23 (162 and 142). The 4-week
+    launch (128) is the biggest on record and reads Complete. `Operations/Harvest_Dashboard.md`.
+  - **Nothing is missed (Vaughan 1261, every department).** Warehouse Savings lists 414 items. 353 are Costco
+    promotions, all read. 61 are Instacart brand coupons (`cpg_coupon` only), not Costco savings. Of the 2,392 items
+    outside Warehouse Savings, 0 are Costco promotions.
+  - **A held tick cost two sources 12-20.** The night catalogue run held the savings tick until 09:05. That was past
+    `costco_executive_offers`' 02:00 slot and its 6 h catch-up, so it never ran. `yepsavings` (21:00) then waited all
+    evening for it and lost its day too. Bugs #429.
+- **Done:**
+  - `costco_ca_online` started by hand at 19:23 on 12-21, after #976. Success at 19:56: 16,005 items, 3,267 new,
+    4,716 confirmed.
+  - Every source has its 12-21 savings: Same-Day 274 products, Business Centre 48, coupon book 44, Business Centre web
+    5, costco.ca online 392 products running (online only), yepsavings 66 new. Executive offers: Costco's page is
+    still empty (not a bug).
+  - #977 merged 2026-12-22 00:31 Toronto as 9a37b5c3 (deploy gate passed, live 00:31). A source with one slot a day
+    catches its slot up at any hour of its day; yepsavings waits only for an official slot that can still run today.
+  - Drops created 12-21: 102 sent, 1 approved and held for the night until 09:00, 2 pending on the desk.
+    The 2 wait because the automatic approval (`SAVING_DROP_AUTO_APPROVE`) has been off since 12-21 11:37, switched
+    off from the desk by the admin account (Railway log). The 392 online-only products made 0 drops, correctly (rule 8h):
+    6 online receipts since 11-01, none for one of them.
+- **Status:** live. Next runs: executive offers 02:05, costco.ca online 04:05.
+
 ### 2026-12-21 — costco.ca online harvest failing every night: root cause found and fixed live (#976)
 
 - **Asked (Maxim):** *"find the root cause always and fix it live and merge it anyway because the harvest is failing"*.

@@ -32,7 +32,7 @@ yepsavings) stays on fixed hours even if `watch` is set.
 | `sameday_business_centre` | watched 06–20 | **1668** (Newmarket) and **1723** (Vancouver) — Business Centre storefront codes, not the Costco ones |
 | `costco_coupons` | watched 06–20 | the page (0.1 s); the probe's fetch is handed to the run, never fetched twice |
 | `costco_business_centre_web` | watched 06–20 | the page |
-| `yepsavings` | fixed: daily 21:00 | third party: waits until every official source has finished a run today |
+| `yepsavings` | fixed: daily 21:00 | third party: waits until every official source that can still run today has finished its run (§5c) |
 
 Why two warehouses and not one per province: six took 100 s per probe; 15 probes a day would put nearly a full
 run's worth of requests on Same-Day — the cost the change exists to avoid.
@@ -103,6 +103,25 @@ the new list was live at 13:13; Maxim saw it go up around 11:00. The costco.ca c
 Admin · Harvest jobs starts any source now, for every warehouse (counts as the day's run, like a scheduled one) or for
 one warehouse: a **scoped** run, never the day's run, the last run or the sanity baseline, and never resumed after an
 interruption. `Technical/Admin_Harvest_Jobs.md`.
+
+## 5c. A slot the tick missed (2026-12-22, #977)
+
+A fixed-hour source runs at the first tick of its slot. When the tick is held (a restart, or the night catalogue run:
+`_nightBusy()` skips every savings tick while it runs), the slot is caught up later the same day:
+
+| source | caught up | why |
+| --- | --- | --- |
+| one slot a day: `costco_executive_offers` 02:00, `costco_ca_online` 04:00, `yepsavings` 21:00 | at any hour of its day, until midnight | it has no other slot that day |
+| several slots a day: `costco_ca_online_watched` 10:00 and 22:00 | within 6 h, plus the slot's own hour | its next slot comes the same day |
+| `config.catchUpHours` set | within that many hours (0 = no catch-up) | a setting always wins; blank or null is not a setting |
+
+One rule, `catchUpMsOf` (`jobs/harvestSavings.js`), read by the tick and by the third-party gate. A third-party source
+waits for an official slot source only while that source can still run today: its slot can still be caught up
+(`slotCatchable`), or a later slot is ahead (`laterSlotToday`). Watched sources keep their own fallback run
+(`fallbackHour`).
+
+Why: on 2026-12-20 the night run held the tick until 09:05, past executive offers' 02:00 slot + 6 h + 1 h. It never
+ran that day, and yepsavings waited all evening for it (`waiting_for_official`) and lost its day too. Bugs #429.
 
 ## 6. Page format drift (costco.ca)
 

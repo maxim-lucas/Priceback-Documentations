@@ -44,6 +44,11 @@ Monday carries 162, on a 2-week-only Monday 81. Otherwise a quiet Monday reads a
 | Learning | cadence not known yet (one launch, or two an odd number of days apart): never judged, never decides |
 | Predicted | a future date: what the cycles say should come |
 
+**Low is a comparison, not a failure (2026-12-22).** Read the source's runs before calling a Low a broken harvest. On
+2026-12-21 Same-Day read Low with every run good (107 of 107 warehouses): its weekly (63) and 2-week (44) launches
+were compared with the same point of the 4-week cycle, which holds the 11-23 Black Friday week (162 and 142). The
+4-week launch (128) read Complete.
+
 A source's status is its worst judged cycle. A **thin** warehouse has under half the live Same-Day savings of its
 storefront's median (from `savings.flags.stock`, the warehouses each saving was read at). A **catalogue** read is
 fresh (read within 30 h for a night read, a week and a half for a weekly one, with ≥ 85 % of its usual items), partial,
