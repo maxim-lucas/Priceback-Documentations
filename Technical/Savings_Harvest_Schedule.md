@@ -154,6 +154,48 @@ jobs and the dashboard.
 - **Replay** of production's runs 2026-12-08 → 12-22, checked every 5 min: 14 pushes in 14 days. With retries on, 20
   retries would have run: 13 Executive offers, 6 costco.ca online, 1 Business Centre.
 
+## 5e. The completeness check after a good Same-Day run (2026-12-22, #980)
+
+Maxim, 2026-12-22: *"A and B, and keep the status of C as a separate status"* (A is this check;
+`Operations/Harvest_Dashboard.md` has all three). It is the savings tick's last step, after the retries:
+`jobs/savingsCompleteness.maybeCheck`, rules in `lib/savingsCompleteness`.
+
+- **Which sources:** each switched-on Same-Day source with a watch (`sameday_costco`, `sameday_business_centre`).
+  - Probe warehouses: `config.completeness.probeWarehouses`, else the watch's own (1261 and 163; 1668 and 1723), at
+    most 4.
+  - `config.completeness.enabled: false` leaves a source out.
+- **When:**
+  - Inside the source's watch hours (06:00–20:00), at most 4 checks a day.
+  - The day's first check: once a good run has ended today, else from 10:00.
+  - Again after a good run that added savings, and after any good run while suspects wait for their second sighting.
+  - Again 1 h after a check that could not read.
+  - Never in the 20 minutes before the 08:45 stock read. A check stops 2 minutes before it, and after 15 minutes in
+    any case. Why: the stock read skips its day when Same-Day is busy.
+- **What it reads, per probe warehouse:** the source's savings list and every department of the warehouse's in-store
+  shop, through the harvest's own client at its pace (400 ms). New-arrivals and popular rows are left out (they repeat
+  the departments).
+  - It compares what it reads with `savingsCompletenessRepo.storedSavingsAt`: the one-unit savings running that day
+    (the warehouse's province day) and linked to that warehouse, **whatever source filed them**.
+- **The second sighting:** a saving shown and not stored is a suspect (kept with the time it was first seen). It is
+  confirmed missing when a good run of the source (over every warehouse, not scoped) started after that time, finished,
+  and still did not store it.
+- **The alert:** a confirmed gap is a harvest problem in the admin alerts (kind `savingsCheck`, status `gap`, same
+  quiet hours as §5d). The push names the warehouse and two examples. It is back to normal once a check passes.
+- **Kept:** `kv_state` `savings_complete:<source>`. It holds the latest check (each warehouse's counts and up to 50
+  savings not stored, confirmed first), the suspects, and 30 days of results.
+- **Switch:** `SAVINGS_CHECK_ENABLED` (Admin · Config, `crowd_verification`), **on** as asked. Off, no check runs and
+  no alert is listed.
+
+**Cost**, measured live on 2026-12-22 02:40 with the same reads:
+- Per warehouse: about 130 requests and 3 minutes (1261: 137 requests; both Costco probes: 260).
+- Per round: two sources × two probes ≈ 520 requests and about 12 minutes of the tick.
+- Per day: at most 4 rounds, usually 1–2.
+- DB: 2 small queries per warehouse per round, plus one `kv_state` write per source.
+
+**First reading** (2026-12-22 02:40, before the check shipped): 1261 showed 349 savings and 163 showed 332, nothing
+outside the savings list. 5 were not linked to the warehouse, all newer than the last run (12-21 18:05). That is the
+case the second sighting exists for.
+
 ## 6. Page format drift (costco.ca)
 
 The reader accepts every window and amount shape listed in `costcoWebSource.js` (`parseValid`, `readSaving`).
