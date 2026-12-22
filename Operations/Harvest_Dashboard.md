@@ -43,6 +43,8 @@ Monday carries 162, on a 2-week-only Monday 81. Otherwise a quiet Monday reads a
 | Waiting | launch day, no good run since it began |
 | Learning | cadence not known yet (one launch, or two an odd number of days apart): never judged, never decides |
 | Predicted | a future date: what the cycles say should come |
+| Fewer published | the launch day came in short, and the completeness check found every saving Same-Day shows stored: Costco published fewer (grey, never a problem) |
+| Savings missing | the completeness check found a saving Same-Day shows still not stored after a later harvest run (red, a phone alert) |
 
 **Low is a comparison, not a failure (2026-12-22).** Read the source's runs before calling a Low a broken harvest. On
 2026-12-21 Same-Day read Low with every run good (107 of 107 warehouses): its weekly (63) and 2-week (44) launches
@@ -55,10 +57,53 @@ All 107 Same-Day warehouses read 281–373 live savings each. Costco made the ho
 costco.ca's coupon book, 33 of the 44 items starting 12-21 run to 01-17. So the 2-week cycle shrank (44) and the 4-week
 grew (128). A launch keeps its verdict for its period, so this Low stays until the next 2-week launch (2027-01-04).
 
-A source's status is its worst judged cycle. A **thin** warehouse has under half the live Same-Day savings of its
+A source's **cycle status** is its worst judged cycle (C, below). Its **launch status**, the one a line shows since
+2026-12-22, is the whole launch day read with the completeness check (A + B, below). A **thin** warehouse has under half the live Same-Day savings of its
 storefront's median (from `savings.flags.stock`, the warehouses each saving was read at). A **catalogue** read is
 fresh (read within 30 h for a night read, a week and a half for a weekly one, with ≥ 85 % of its usual items), partial,
 stale, failed or running.
+
+## The launch day, the completeness check, each cycle apart (2026-12-22, #980 + Priceback-Admin #50, live)
+
+Maxim, 2026-12-22: *"A and B, and keep the status of C as a separate status"*. Three options were offered after the
+12-21 Low: A, check against the live site; B, judge the whole launch day; C, keep each cycle's own verdict.
+
+- **B, the whole launch day** (`lib/savingsCycles.launchDay`, `harvestInsightsRepo.dailyTotals`).
+  - What it counts: every distinct product that started on the launch day, **whatever its length**.
+  - What it is compared with: the same launch day before. First the same point of the longest cycle; else the days
+    when the same lengths launch. The last 3 of them.
+  - The first harvest day is left out: it held every saving already running.
+  - Why: Costco moves savings between lengths (the holiday book went from 2 weeks to 4), and the total still says
+    whether a launch came in whole.
+  - 2026-12-21 reads: Costco 274 against 428 on 11-23 (partial, 64 %); Business Centre 48 against ~58 (partial).
+- **A, the completeness check** (`jobs/savingsCompleteness`, `lib/savingsCompleteness`,
+  `repos/savingsCompletenessRepo`). After a good Same-Day run, it reads every saving Same-Day shows at the watched
+  source's probe warehouses: Warehouse Savings and every department.
+  - The probe warehouses: 1261 Vaughan NW and 163 Abbotsford for Costco; 1668 East Gwillimbury and 1723 New
+    Westminster for the Business Centre.
+  - What counts as stored: a one-unit saving running that day and linked to that warehouse, **whatever source filed
+    it**. The savings row's key is not the source, so a Same-Day sighting can link a row the Business Centre or
+    costco.ca filed.
+  - A saving shown but not stored is a *suspect*. It is *missing* only when a later good harvest run has not stored it
+    either (the second sighting), so a saving Costco added after the last run is never an alarm.
+  - A confirmed missing saving is a phone alert through the harvest alerts (§5d of `Savings_Harvest_Schedule.md`).
+  - Schedule and cost: `Technical/Savings_Harvest_Schedule.md` §5e. Switch: `SAVINGS_CHECK_ENABLED`, on.
+- **Together** (`lib/savingsCompleteness.launchStatus`):
+  - **Savings missing**: the latest check confirmed a missing saving.
+  - **Fewer published**: the launch day came in short, and a passing check covers it (no run added savings after it).
+  - Otherwise, the launch day's own verdict.
+  - A source's own health (failed, stale, wrote nothing) still comes first.
+- **C, each cycle apart.** The cycle status (`savings[].status`, the worst cycle) is unchanged.
+  - On the desk it is a small **Cycles: Low** pill beside the line's status, in the line, the details and the
+    Launches tab.
+  - The app's admin screen (`DashboardInsights.js`) still reads it.
+- **On the desk:**
+  - The line shows the launch day's numbers ("Dec 21 launch: 274 of ~428 (64 %)").
+  - The details add the launch day and its reference days, then the check per warehouse: savings shown, stored, not
+    stored, departments read, and each saving not stored, confirmed first.
+  - Launches & coverage adds a "Launch day, every length" column and a Completeness check panel.
+- **API:** `/api/admin/harvest-insights` adds `launch`, `launchStatus`, `completeness` per source and
+  `overall.launches`. Every other field is unchanged.
 
 ## All harvests: every harvest on one line (2026-12-21, #975 + Priceback-Admin #47)
 
@@ -95,17 +140,20 @@ visible on the dashboard always"*.
 
 ## Use it
 
-- On a launch Monday, after the morning runs: every official source should be **Complete**. Partial or Low → read
-  that source's runs first: a Low with every run good is Costco's launch, not a missed read (above). Otherwise press its
-  **Run**.
+- On a launch Monday, after the morning runs: every official source should be **Complete** or **Fewer published**.
+  - **Savings missing:** open the line; it names each saving and its warehouse. Press **Run**, then check the line again.
+  - **Partial or Low with no check yet** (one runs after the day's first good run, from 10:00): read that source's runs
+    first. A Low with every run good is Costco's launch, not a missed read (above). Otherwise press its **Run**.
 - A thin warehouse on a day the rest are complete → run the savings harvest for that warehouse (Harvest jobs, pick the
   warehouse).
 - Look ahead: the calendar says when the next 4-week launch comes and how many products it should bring.
 
 ## Cost
 
-Read-only: four grouped queries (120 days of savings starts, the live savings per warehouse ≈ 0.4 s, today's runs, the
-catalogue's last runs), kept 5 minutes per day in the API process. No job, no write, no new table.
+The dashboard is read-only: five grouped queries (120 days of savings starts by cycle and in total, the live savings
+per warehouse ≈ 0.4 s, today's runs, the catalogue's last runs) and the kept checks (`kv_state`), cached 5 minutes per
+day in the API process. No write, no new table. The completeness check's own cost (Same-Day reads):
+`Technical/Savings_Harvest_Schedule.md` §5e.
 
 ## Also on 2026-12-07: usage by audience
 

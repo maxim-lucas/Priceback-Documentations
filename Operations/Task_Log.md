@@ -16,6 +16,36 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Savings completeness check and whole launch day status (#980 + Priceback-Admin #50); night watch
+
+- **Asked (Maxim):** *"A and B, and keep the status of C as a separate status"*, then *"you monitor all the harvest
+  during the full night and until 10 am in the morning and fix every obstacle needed"* and *"if limit hit, continue on
+  session restart at 5h21 am"*.
+- **Found:**
+  - **A Same-Day sighting can link a row another source filed.** The savings row's key is not the source, so
+    "stored" must be any source's row linked to the warehouse. A first query filtered on `sameday_costco` and falsely
+    flagged 3 savings filed by the Business Centre.
+  - **Live, 02:40, read-only:** 1261 showed 349 savings, 163 showed 332, nothing outside the savings list. 5 were not
+    linked to the warehouse, all newer than the 12-21 18:05 run. That is the case the second sighting is for.
+  - **The night run, 12-21 23:00 → 12-22 03:51: every shard succeeded.** Alberta ended last at 03:51, British Columbia
+    at 03:10. costco.ca online 04:05–04:39: 16,005 items. Executive offers was skipped again (Costco's expired-offers
+    banner).
+- **Done:**
+  - Priceback #980, merged 2026-12-22 05:41 Toronto as b4f51d25, live at 05:41:49 (/health healthy). It adds the
+    completeness check, the tick's last step behind `SAVINGS_CHECK_ENABLED` (on). A saving
+    Same-Day shows that is still not stored after a later run is a phone alert.
+  - It also adds the whole launch day verdict, the two together as `launchStatus` (gap, fewer_published, else the
+    launch day's), and `launch`, `launchStatus`, `completeness` on `/api/admin/harvest-insights`. The cycle
+    status (C) is unchanged.
+  - Priceback-Admin #50, merged as 726dd6eb and deployed (Cloudflare version ca27bddf): the line's status is the
+    launch status, with a "Cycles: …" pill beside it and the launch
+    day's numbers under it. The details and the Launches tab show the check per warehouse.
+  - Docs: `Operations/Harvest_Dashboard.md`, `Technical/Savings_Harvest_Schedule.md` §5e,
+    `Operations/Infrastructure_Cost_Rules.md`.
+- **Status:** live. The first check runs after the day's first good Same-Day run (else from 10:00).
+- **Open:** the catalogue worker does not run the changed files yet. It does not need them (the savings tick, the
+  dashboard and the alerts run in the API); `npm run deploy:worker` is Maxim's call, when no harvest runs.
+
 ### 2026-12-22 — Run buttons on the harvest dashboard (#979 + Priceback-Admin #49); Same-Day "Low" re-checked: nothing missed
 
 - **Asked (Maxim):** *"i need to have the buttons on the harvest dashboard so i can restart a job if needed, also the

@@ -88,6 +88,19 @@ watch, so once a day is the floor (rule 1). Measured from Maxim's PC: 4 items at
 session was open. A full read of every warehouse's shop (≈ 25,700 requests a day) was measured and refused (§7a of
 `Roadmap/Stock_Availability_Roadmap.md`).
 
+### Savings completeness check (2026-12-22, Priceback #980)
+
+`jobs/savingsCompleteness`, the savings tick's last step, behind `SAVINGS_CHECK_ENABLED` (on). After a good
+Same-Day run it reads every saving Same-Day shows at each watched source's probe warehouses and compares it with
+what is stored (`Technical/Savings_Harvest_Schedule.md` §5e).
+- **Per warehouse:** about 130 Same-Day requests and 3 minutes at the harvest's pace. Measured live on 2026-12-22:
+  137 requests for 1261, 260 for both Costco probes.
+- **Per round:** 2 sources × 2 probes ≈ **520 requests**, about 12 minutes added to that tick.
+- **Per day:** at most 4 rounds, usually 1–2, so about 500–1,000 requests a day.
+- **DB:** 2 small queries per warehouse per round, plus a `kv_state` write.
+- **When it runs (rule 1):** after a good run, and again only after a run that added savings or while a suspect waits
+  for its second sighting. Never on a blind clock.
+
 ### Ready warehouse price lists (2026-12-08, Priceback #891)
 
 The Prices tab's full list for a warehouse (about 6,000 rows) took 5.9 s to build (median of 46 cold builds over 48 h
