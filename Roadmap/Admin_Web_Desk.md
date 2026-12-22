@@ -178,3 +178,39 @@ Cost: one light query over all matching accounts per list load (61 ms on prod fo
 **Account page**: sub menu Overview · Drops · Receipts · Credits · Subscription · Activity · Devices & sign-in · Profile ·
 Full report (`?tab=`; a ledger link `?item=` opens Credits). The report gains `subscription.period / product / trial /
 inForce` and `usage` (views per screen, all time and 30 days).
+
+## Layout rules (2026-12-22, Priceback-Admin #51, #52, #54–#58)
+
+Maxim, 2026-12-22:
+- *"anything having the same type of workflows shouldbe listed as this style or better for easier navigation and overview"*
+- *"any action workflows should have a run button on the same line or tab so the admin can do his work easily"*
+- *"a dashboard should only be measured and overview not so much details, on click i go to the details"*
+
+| Page shape | Rule | Built on |
+|---|---|---|
+| A list of things of one kind (jobs, harvests, checks, ceilings, stores, codes) | One line each, grouped by type, with a status rail and a status word. Details open on a click. The action sits on the line: Run, a switch, a choice | `components/RunTable` (`CellText`, `StatusCell`, `DetailList`) |
+| A page that mixes features | Tabs, like the account page. `?tab=` opens one. Use `remember: false` when the first tab must always open first | `lib/usePageTab`, `.dash-tabs` |
+| A dashboard | Measures only, in tiles of one size; details open on a click. Growth first, then money | Home (#55), `lib/activityCounters` |
+| Settings | Only what the route accepts is editable. A `*Locked` flag or an env-pinned field is shown read-only, with where to change it | `SettingsEditor`, `lib/settingsLayout` |
+
+- **Colours: basic families only.**
+  - Rails in the run table:
+    - green: done, live, open to everyone;
+    - amber: needs a look, near a ceiling, full;
+    - red: failed, at a ceiling;
+    - grey: off, never run, not measured;
+    - blue: running, admins only, not started.
+  - Dashboard families: growth green, money gold, price drops blue, watch red, partners purple.
+- **Confirmations.**
+  - Ask before anything that reaches shoppers or takes something away: running a job, opening a store to everyone,
+    closing a live store, switching the Home banner on, switching off a promo code in force, flagging an account.
+  - Use the app's words wherever the app has the same action.
+  - Moving between two held states (store off and admins only) asks nothing.
+- **Read only the fields the server sends.** Check each field against the route before showing it. #58 found two
+  switches that never worked because of fields the server never sends.
+- **No invented thresholds.** Late, stalled and warning lines come from the app or the server, or from Maxim.
+- **Replacing a table keeps its CSV download.**
+- **Each rule module ships with tests.** `src/lib/*.ts` gets a `*.test.ts`, with mutation checks. Each route a page
+  reads has a demo fixture (`src/lib/demo.ts`, opened with `?demo`).
+- **After a deploy, the first live load can be blank** ("Failed to fetch dynamically imported module") while the new
+  files reach every Cloudflare location. A reload fixes it.
