@@ -2667,7 +2667,11 @@ merged lines add up to the printed SUBTOTAL to the cent and SUBTOTAL + TAX = TOT
 `merged` (migration 0065) with its price points and its staged-only drops, in one transaction. Runs after every upload
 (Admin switch `RECEIPT_SCREENSHOT_MERGE`, on). A drop the sweep only staged (pending, unreviewed, told nobody) is not
 history for this mode: it goes with its line and the sweep stages it once on the corrected line. Datafix CLI:
-`backend/scripts/fixScreenshotReceipts.js` (same proof, same apply path).
+`backend/scripts/fixScreenshotReceipts.js` (same proof, same apply path). **Since 2026-12-22 (Priceback #981)** the top
+part is folded by the rule every merge shares (`lib/receiptPartsFold`, `Technical/Receipt_Merges.md` §4):
+- its lines are deleted for good (before, only soft-deleted);
+- its photos and watch entries move to the bottom part;
+- its device's misread crowd copies and its junk products go.
 
 | Receipt | Store | Scanned | What | Status |
 |---|---|---|---|---|
@@ -3525,6 +3529,13 @@ Then join the lines, drop the repeated rows and attach the page-2 coupon to its 
 against page 2's SOUS-TOTAL / TAXE / TOTAL. Second step: a long-receipt hint on the camera screen ("too long? take two
 photos, we'll join them"), see `Technical/Receipt_Photo_Quality_Gate.md` §hint.
 
+**By hand since 2026-12-22: the desk's Merge** (Priceback-Admin #53, `Technical/Receipt_Merges.md` §3).
+- Pick the two pages on Receipt review, then *Merge 2 receipts…*. The lines are joined in scan order, method `joined`,
+  against page 2's printed TOTAL and TAXE.
+- The repeated rows are **not** dropped, so the preview reads "does not add up". Either delete them on page 2 first
+  (line editor), or *Merge anyway* and fix the lines on the merged receipt.
+- The automatic detection above is still open.
+
 **Cases (all repaired by hand 2026-12-16: lines on page 1, page 2 retired as `admin_rejected`).**
 
 | Page 1 (kept) | Page 2 (retired) | Store / date | Printed TOTAL | Overlap repeated on page 2 |
@@ -3568,3 +3579,57 @@ existing RC looks like the same mechanism, it is named, but it is unconfirmed.
 **Wrong evidence the misreads left behind:** crowd copies 839627 (Pepsi 0,96 at Trois-Rivières), 838962…838989,
 839038, 839046, 839382, removed by the repairs. Staged drops on misread lines (Dijon 50,94 → 48,94, PAILLE LEGUM
 counted twice) were removed before the repairs. Backups are listed in the ledger.
+
+## RC-89 · A Costco PDF receipt screenshotted page by page from the iPhone's print preview: three receipts, two pages interleaved on each (fixed, Priceback #981, 2026-12-22)
+
+**Printed shape.** The shopper opens the Costco app's PDF receipt, presses Print, and long-presses one page at a time
+in the iOS print preview. Each screenshot shows:
+- the page long-pressed, large;
+- the page behind it, about half the size, partly hidden;
+- the print sheet's page menu in the system font ("Commencer à la page 2", "Arrêter après la page 2", "Ignorer la
+  page 2", "Aller à la première page", "Aller à la dernière page");
+- a "Page 2 sur 4" pill, the phone's status bar and the sheet's own text ("Options", "Sélection automatique du flux").
+
+There is one scan per screenshot, so one receipt per page. No page carries the whole paper.
+
+**What goes wrong.** Read whole, a screenshot is two pages interleaved, plus a menu.
+- The parser paired prices with the wrong rows.
+- It took Costco coupon numbers (39xxxx / 40xxxx, RC-79) for item numbers. Each one became a junk product.
+- Every part was stored with its lines' sum as the total and a tax of 0.00. Pages 1 and 2 print no totals block. Page 3
+  prints the real TOTAL 1 325,06 and the TAX 115,17, far above its own 5 lines.
+- Overlapping rows were stored on two parts, because each part also read the page behind it. The three parts stored 75
+  lines worth 1 857.15 for a paper of 50 lines and 1 209.89.
+- Three scans were charged, three sets of price points and watched lines were written, crowd copies were filed from the
+  misreads, and 4 drops were staged on misread lines.
+
+**Proof.**
+1. **Replay:** each capture run through the app's own parser (`lib/appReceiptParser.bundle.js`, as on main `b4f51d25`)
+   reproduces its part's stored lines exactly, amount for amount and in order:
+   - `ye5cj`: 34 lines, 813.23, from its 1 200 px capture;
+   - `zmouu`: 36 lines, 917.05, from its 2 000 px capture;
+   - `gez0r`: 5 lines, 126.87, from either capture.
+
+   The item numbers match too, including the coupon numbers stored as item numbers: 402589, 401344, 399986, 402106,
+   403840, 401242.
+2. **Neutralise:** keep only the large page's words, laid out as the PDF (`lib/printPreviewPages`). Read as a PDF by the
+   same parser, the three pages give **50 lines, 1 209,89 + 115,17 = 1 325,06, 48 articles**. Those are the same 50 lines
+   a person read off the photos.
+
+**Code.** Nothing mishandles a known shape. The input was never handled: `parseReceiptText` reads whatever text it gets,
+and every scan is filed as its own receipt. There is no introducing commit. First seen 2026-12-22.
+
+**Blast radius.** Prod, last 120 days, read-only: 3 of 941 receipts carry two or more menu rows ending in "page N", and
+they are exactly this case. No committed capture is taken for a page (247 captures: 228 receipts, 4 refunds, 15 Best
+Buy).
+
+**Fix (Maxim, 2026-12-22: "3 and a button on admin web desk to select multiple receipt to merge").**
+- **Automatic merge** (`lib/printPreviewReceiptMerge`, Admin `RECEIPT_PRINT_PREVIEW_MERGE`, on). After an upload, the same
+  shopper's print-preview parts within an hour are merged only when their pages run 1…k and, read as the PDF, prove on
+  the paper. The part with page 1 keeps the receipt (repair mode `reparse`). The others are folded into it
+  (`lib/receiptPartsFold`): deleted `merged`, their photos moved over.
+- **The desk's Merge** (Priceback-Admin #53) for everything else.
+- No parser rule changed. Full description: `Technical/Receipt_Merges.md`.
+
+| Receipt | Store | Scanned | What | Status |
+|---|---|---|---|---|
+| `r_1797936221963_ye5cj` (page 1) + `r_1797936253948_zmouu` (page 2) + `r_1797936285220_gez0r` (page 3) | Sherbrooke #1367, purchase 2026-11-26 | 2026-12-22 05:43–05:44 Toronto | one receipt as three receipts: 75 lines, 1 857.15, tax 0.00 on each, coupon numbers as items, 4 drops staged on misreads | Merged 2026-12-22 into `ye5cj` by datafix (spec `backend/data/bad-scan-repairs/r_1797936221963_ye5cj.json`; backups `backup.rcpt_merge_20261222_*`): 50 lines, 1 209.89 + 115.17 = 1 325.06, 48 articles, 7 photos; `zmouu` and `gez0r` deleted `merged`; marked reviewed |

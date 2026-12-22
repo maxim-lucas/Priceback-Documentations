@@ -391,6 +391,12 @@ Root causes: `Technical/Receipt_Parser_Root_Causes.md` RC-87 (two-page scans) an
 | `r_1797457488570_lhz4r` | Trois-Rivières #518 · 2026-11-19 | photo ✅ | 2026-12-16 | **Repaired.** 488,99 → **492,83**. PEPSI 5 @ 16,09; crowd copy 839627 (Pepsi 0,96) removed. |
 | `r_1797457529109_uwulv` | Terrebonne #525 · 2026-11-17 | photo ✅ | 2026-12-16 | **Correct** (714,35). Line 16787 name `TOSTITOS R 104.86` → `TOSTITOS R`. |
 | `r_1797459159475_m5h0c` *(another shopper)* | Boucherville #532 · 2026-11-28 | photo ✅ | 2026-12-16 | **Repaired.** 205,72 → **185,92** (165,02 + 20,90). AIRPODS 5 138,99 restored, ECOFRAIS 0,55, `TAKE 20,90` removed. |
+| `r_1797936221963_ye5cj` | Sherbrooke #1367 · 2026-11-26 | photos ✅ (3 print-preview pages) + OCR (the pages read as the PDF) | 2026-12-22 | **Repaired + merged** (RC-89). 34 lines / 813.23 / tax 0.00 → **50 lines, 1 209.89 + 115.17 = 1 325.06**, 48 articles, savings 158.00; TPS 39.19 + TVQ 75.98 from the tax letters. All 7 photos. Stamped reviewed. Backups `backup.rcpt_merge_20261222_*`. |
+| `r_1797936253948_zmouu` | ″ page 2 | photo ✅ | 2026-12-22 | **Merged** into `ye5cj` (deleted `merged`; it stored 36 lines, 917.05). |
+| `r_1797936285220_gez0r` | ″ page 3 | photo ✅ | 2026-12-22 | **Merged** into `ye5cj` (deleted `merged`; it stored 5 lines, 126.87). |
 
 Owed (Maxim's call): the 5 retired page-2 scans each cost the shopper 1 credit (`credit_ledger` type 3, refs above); not
 refunded. Review queue (unreviewed, purchase + 30 ≥ today, not deleted): **0** after this pass.
+
+Owed (Maxim's call, 2026-12-22): `zmouu` and `gez0r` each cost the shopper 1 scan credit for a page of the receipt
+`ye5cj` keeps; not refunded.
