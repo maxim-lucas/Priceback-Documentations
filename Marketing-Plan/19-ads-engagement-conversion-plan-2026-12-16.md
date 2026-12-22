@@ -91,7 +91,7 @@
   pre-ads** (every fix on `main` since v4.2.2, no ads, no new tracking, so the review has nothing new to question),
   then **R2 ads** (§10). Steps and gates: §9b. Nothing built yet.
 - **D12 done 2026-12-22** (rows 1 and 3 live on priceback.ca, Website #44; row 2 not declared, Maxim's call; §9b).
-- **Next for Maxim:** go for the R1 pre-ads build (§9b gates 3-5); then decisions D1-D11 and D13 (§12) for R2; a device check of the banners with the APK above; the iOS steps of rule
+- **Next:** Maxim builds R1 the night of 2026-12-22; then Claude does §9b step 6 in Claude in Chrome (Data safety Photos, artifact checks); then decisions D1-D11 and D13 (§12) for R2; a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
 ---
@@ -438,14 +438,23 @@ lane: `plugins/withIosAdsPrivacyLane.js`, `plugins/withAndroidAdsPrivacyLane.js`
    photos "deleted within 90 days of upload, also after a receipt or account is deleted" in § 5 and on the
    delete-account page EN+FR; checked against prod `app_config`: receipt photos 90, tag photos 30, OCR captures 90).
    Row 2: **not declared, Maxim's decision ("this is a prototype")**; no manifest change, not raised again. Row 4 (the
-   analytics prune) can wait until 2027-03-03. **Left for the operator:** Play Console Data safety, Photos = collected
-   and retained (not processed ephemerally), with the R1 submission.
+   analytics prune) can wait until 2027-03-03. **Left:** Play Console Data safety, Photos = collected and retained
+   (not processed ephemerally): step 6 below, after the first build.
 2. **No code change for D12 in R1.**
 3. **Mobile suite green on `main`, version bump, tag before building, build from the tag** (release rule).
 4. **Check the artifacts, not the config** before submitting: the `.aab` has no `io/invertase/googlemobileads` in its
    dex and no `AD_ID` in its manifest; the iOS build's Info.plist has no `NSUserTrackingUsageDescription` and no
    `SKAdNetworkItems`, and its privacy manifest has `NSPrivacyTracking` false or absent. Any of these present = stop.
 5. Submit both stores. The store build budget (15 a platform) applies: one build a platform.
+6. **After Maxim's first R1 build (planned the night of 2026-12-22, by Maxim): Claude does the rest in the browser
+   (Claude in Chrome),** in this order:
+   - Step 4's artifact checks on the build Maxim made (from `eas build:list` / the downloaded artifacts).
+   - **Play Console → App content → Data safety:** Photos = collected, **retained** (not processed ephemerally),
+     purpose app functionality; save, then **re-load and read back** before saying it is done (Play Console stages
+     edits). EN and FR listings share this form.
+   - Whatever the store consoles still ask for that R1's submission needs (release notes EN/FR, the reviewer notes),
+     then the submission itself only with Maxim's go (`eas submit` / the Console's "Send for review").
+   - A login page: keep the tab, ask Maxim, wait. Nothing about ads in R1's forms (advertising ID stays "no").
 
 **R2 = the ads release, only after R1 is approved on both stores.** §10 is its checklist. Before it: D1-D9 answered,
 the banner device check with the kept APK, real unit ids in the EAS production env, `ADS_ENABLED` on the production
