@@ -16,6 +16,18 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-23 — Scheduled jobs: a tick is never lost to node-cron's drifting clock check
+
+- **Found (hourly production check, no request):** `harvestSavings` and `dropReminderEmails` never ran at 09:05
+  Toronto: no row, no log, the process healthy. About one run in 700 of every schedule was lost the same way over the
+  week before. node-cron 3.0.3 steps over a second now and then. Its own recovery switch would have doubled nearly
+  every run, so it is not used.
+- **Done (Priceback #984):** `backend/lib/cronSchedule.js` checks every second since the last check with node-cron's
+  matcher, and `server.js` schedules through it. Run times are unchanged; a lost tick now runs. `Operations/Bugs_Common_Fixes.md` #430.
+- **Status:** PR #984 open, tests green (14/14 new, 342/342 related on dev). Two quiet `/health` readings at 09:58.
+  The merge (an API deploy) was refused by the session's auto-mode check and waits for Maxim's OK. The catalogue worker
+  takes it at its next `deploy:worker`.
+
 ### 2026-12-22 — Shopping list: a cart in Prices, "Back in stock" alerts, and the admin restock push named and switched off
 
 - **Asked (Maxim):** *"finalize the add to shopping list button on the warehouse prices and deals pages, to be visible,
