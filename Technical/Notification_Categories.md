@@ -55,6 +55,7 @@ It is mirrored byte-for-byte into `backend/shared/` by
 | **`notifMonthlyRecap`** | on | explicitOnly | **monthly_recap** | Scans & updates |
 | **`notifScanResults`** | on | | tag_scans_ready, receipt_scans_ready, **scan_review_reminder** | Scans & updates |
 | `notifStoreLaunch` | on | | store_launch | Scans & updates |
+| **`notifRestockAlerts`** *(2026-12-22)* | on | | **restock_alert**: a product of the shopping list, sent only where the shopper tapped its bell (off by default). See `Technical/Shopping_List.md` | Shopping list |
 | **`notifProfileSetup`** *(2026-09-30)* | on | | **profile_location, profile_costco** (local) | Scans & updates — see `Technical/Profile_Completion_Reminders_And_Notification_History.md` |
 | **`notifGuarantee`** | on | explicitOnly | **guarantee_earned, guarantee_renewal_reminder, guarantee_ending** | Your plan |
 | `marketingPushConsent` | **off** | consent | **referral_nudge** | From PriceBack ("Tips & offers") |
@@ -65,6 +66,7 @@ plan (not marketing, so not behind the consent switch), `explicitOnly` because t
 shipped after binaries without the switch were installed. All three route to the
 app's `Guarantee` screen. See `Technical/Price_Drop_Guarantee.md`.
 | **`notifAdminAlerts`** | on | adminOnly | tag_review, **price_drop_review** *(2026-10-01)*, **receipt_review, new_user, notification_approval_review, potential_drop_review** *(2026-10-07)* | Admin (admins only) |
+| **`notifAdminRestock`** *(2026-12-22)* | **off** | adminOnly | **price_drop_restock**: a queued drop's item is in stock again. It rode `notifAdminAlerts` as `price_drop_review` until then | Admin (admins only) |
 
 The master switch is `notificationsEnabled`. **The one exempt type is `test`**,
 the admin console's "Send test" diagnostic. It is sent only on an explicit tap,
