@@ -15979,3 +15979,37 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Not a bug (same check):** Same-Day read "Low" on 12-21 with every run good (107 of 107 warehouses). Its weekly and
   2-week launches are compared with the same point of the 4-week cycle, which holds the 11-23 Black Friday week. The
   61 Same-Day items with only an Instacart brand coupon (`cpg_coupon`) are not Costco savings and are rightly skipped.
+
+## 430. Scheduled jobs lost about one run in 700, with no trace: node-cron's clock check stepped over their second (fixed by #984, 2026-12-23)
+
+- **Date:** 2026-12-23 · **PR:** Priceback #984 · **Area:** backend (every in-process schedule)
+- **Symptom:** on 2026-12-23, `harvestSavings` and `dropReminderEmails` (both `5 * * * *`) have no `job_runs` row at
+  09:05 Toronto, and no log line, while 08:05 and every other hour ran. The process had been up 8 hours and answered
+  `/health` in 60 ms at 09:04:44 and 09:05:14, so nothing was stalled. Over the 7 days before: `adminAlerts` lost 3 of
+  2,013 runs, `dropReminderEmails` 12-18 07:05, `pastReceiptsTipBackfill` 12-22 08:00.
+- **Root cause:** node-cron 3.0.3 (`src/scheduler.js`) checks the clock with a chained `setTimeout(1000)` and runs a
+  job only when the second it checks matches. Each wait lasts a few ms more than a second, so the checks drift along
+  the clock and now and then step over a whole second (14:04:59.998, then 14:05:01.004). The library counts the second
+  it stepped over but runs a job there only with `recoverMissedExecutions: true`, off by default.
+- **Why not that option:** it remembers the last run cut to the second (`setMilliseconds(0)`) but compares it with a
+  time that keeps its milliseconds, and it looks back one second on every check. So the check after a run sees the same
+  second again and runs the job a second time: nearly every run would be doubled.
+- **Fix:** `backend/lib/cronSchedule.js`, node-cron's call with node-cron's own matcher (`node-cron/src/time-matcher`:
+  the same expressions and time zones). Each check looks at every whole second after the last one it looked at, up to
+  now, and runs the job once when one matches. No second is stepped over or looked at twice. A start never runs a time
+  before it. A long pause runs a job once, for the latest time; only the last hour is looked at, and a longer gap is a
+  restart in all but name, which the boot catch-ups cover. Checks land 20 ms after each second begins. A job that throws
+  or rejects is logged (`[cron] <expression> failed:`) instead of dropped. `server.js` takes `cron` from it.
+- **Files:** `backend/lib/cronSchedule.js`, `backend/server.js` (the `cron` import), `backend/tests/cronSchedule.test.js`.
+- **Proof:** node-cron's skip and its double run are each pinned by a test. Three hours of every expression shape in
+  `server.js` give the same run times as node-cron's on-time checks. `cronSchedule` 14/14. 20 scheduling files
+  342/342 on the dev database, 0 skipped.
+- **Detect next time:** a job's hourly or 5-minute series in `job_runs` with a hole and no boot near it: `lag(started_at)`
+  per job over 7 days, gaps of two periods (`with a as (select job_name, started_at, lag(started_at) over (partition by job_name order by started_at) prev from priceback.job_runs where started_at > now() - interval '7 days') select job_name, prev from a where extract(epoch from started_at - prev) between 7000 and 7400` for an hourly job). Each job's own gap rules don't see a lost
+  tick: the job never started.
+- **Prevent:** four mutations, each red: only the current second checked (3 fail); the last second never advanced (7);
+  a start that includes its own second (1); one run per matched second instead of one per check (1). A scan test fails
+  on any `require("node-cron")` in `backend/` outside `lib/cronSchedule.js`.
+- **Not covered yet:** the catalogue worker runs the same `server.js` from `worker-production` and takes the fix at its
+  next `npm run deploy:worker`.
+- **Lesson:** a library's "recover" switch is code too: test it on time before trusting it late.
