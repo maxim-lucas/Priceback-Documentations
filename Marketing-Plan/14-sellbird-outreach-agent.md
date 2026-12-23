@@ -1,6 +1,7 @@
 # Sellbird: the outreach agent (two campaigns)
 
-**Status (2026-12-01):** configured and checked, **not installed yet**. Sellbird must run on Maxim's own PC
+**Status (2026-12-20):** configured, filled and checked, **not installed yet**: sender `marketing@priceback.ca`, postal
+address set, warmup from 2026-12-20 (no cold email before 2027-01-03). Sellbird must run on Maxim's own PC
 (it runs a loop every 30 minutes, a local dashboard, and uses the Claude sign-in and the mailbox sign-in, which open a
 browser). A cloud Claude session can't host it. Files in this folder: [`sellbird/`](sellbird/).
 
@@ -111,13 +112,30 @@ Every Sellbird command for a home runs with that home's `SELLBIRD_HOME` set. Its
 already there (checked).
 
 Then, in each home:
-1. **Fill the placeholders** in `sellbird.local.yaml`: `persona.email`, `compliance.postal_address`, and
-   `channels.email.warmup.start_date`. `sellbird status` prints `Postal address: MISSING` until it's set. Don't send
-   until it's filled: CASL requires it.
-2. **Mailbox.** Use a **separate sending domain** (never priceback.ca, to keep the app's own email out of spam), with
-   **one mailbox per home** (e.g. `partners@` and `maxim@`). Both homes read their inbox for replies, and two homes on one
-   inbox would both pick up the same replies. Warm each mailbox for 14 days first (TrulyInbox is the one Sellbird
-   recommends). Gmail: put the OAuth client in `.env`, then `sellbird gmail auth`.
+1. **Already filled (2026-12-20)** in both `sellbird.local.yaml`: sender `marketing@priceback.ca`, postal address
+   `PriceBack, 128 Crevasse Road, Orleans, ON K1W 0P9, Canada` (printed under every cold email, as CASL requires), warmup
+   from 2026-12-20. Sellbird's own ramp, checked: 0 cold emails until 2027-01-02, 5 on 2027-01-03, 19 by 2027-01-10,
+   then the cap of 20. Replies are never held.
+2. **Mailbox: `marketing@priceback.ca`, Maxim's choice (2026-12-20), on the main domain.** Two consequences:
+   - **Run one home at a time.** Both homes read the same inbox for replies, so two running homes would both pick up
+     the same replies. Business runs first (Maxim, 2026-12-20); add a second mailbox (e.g. `partners@priceback.ca`) to run partners too.
+   - **Spam complaints on cold email count against priceback.ca**, the domain the app's own email comes from (partner
+     invites, account email). Keep volumes low, approve every email, and watch the bounce rate (sending pauses itself
+     at 3%). SPF, DKIM and DMARC must be set on priceback.ca for this mailbox.
+   - **It is a Zoho mailbox**, like `support@priceback.ca` (the app sends through Zoho, `backend/lib/supportMailer.js`),
+     so both homes use Sellbird's `smtp` provider, not Gmail. In each home's `.env`:
+     ```
+     SMTP_HOST=smtp.zoho.com
+     SMTP_PORT=465
+     SMTP_USERNAME=marketing@priceback.ca
+     SMTP_PASSWORD=<a Zoho app password for marketing@: Zoho Mail > Settings > Security > App Passwords>
+     IMAP_HOST=imap.zoho.com
+     IMAP_PORT=993
+     ```
+     Use the hosts Zoho shows in Zoho Mail > Settings > Mail Accounts (an organisation account may show `smtppro.zoho.com`
+     and `imappro.zoho.com`, another data centre `smtp.zohocloud.ca`). Turn IMAP access on there too: Sellbird reads
+     replies over IMAP. Port 465 is SSL, which Sellbird supports (`smtp_mail.py`).
+   Warm it for 14 days first (TrulyInbox is the one Sellbird recommends).
 3. **Address checker** (required: without one, every address is a guess and nothing is sent): `REOON_API_KEY` in
    `.env` (free, 600 a month).
 4. **Search provider (required: the free source finds none of our targets).** Sellbird's free source, OpenStreetMap,
@@ -134,32 +152,37 @@ Then, in each home:
 
 ## 5. Link it to Claude
 
-**partners** (the standard link, named `sellbird`):
+**business first (Maxim, 2026-12-20).** The business home runs first, on `marketing@priceback.ca`. The partners home
+is installed and configured but not started (no `sellbird run`, no dashboard) until it has its own mailbox, because
+both homes would read the same inbox.
+
+**business** (the standard link, named `sellbird`):
 ```powershell
-$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\partners"
+$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\business"
 sellbird connect
 ```
 It shows the line it adds to Claude Code, Claude desktop and Codex and asks once.
 
-**business**: `sellbird connect` always uses the name `sellbird`, so it would replace the partners link. Add it by
-hand under its own name instead. Git Bash:
+**partners, later**: `sellbird connect` always uses the name `sellbird`, so it would replace the business link. Add it
+by hand under its own name instead. Git Bash:
 ```bash
-claude mcp add-json --scope user sellbird-business '{"command":"E:/StudioProjects/sellbird/.venv/Scripts/python.exe","args":["-P","-m","sellbird","mcp"],"env":{"SELLBIRD_HOME":"E:/StudioProjects/sellbird-homes/business"}}'
+claude mcp add-json --scope user sellbird-partners '{"command":"E:/StudioProjects/sellbird/.venv/Scripts/python.exe","args":["-P","-m","sellbird","mcp"],"env":{"SELLBIRD_HOME":"E:/StudioProjects/sellbird-homes/partners"}}'
 ```
-Claude desktop: add the same entry under `"mcpServers"` in its `claude_desktop_config.json` as `"sellbird-business"`,
+Claude desktop: add the same entry under `"mcpServers"` in its `claude_desktop_config.json` as `"sellbird-partners"`,
 then quit Claude desktop completely and reopen it. This is exactly the entry `sellbird connect` writes
-(`server_entry()` in `sellbird/mcp_install.py`), with the business home.
+(`server_entry()` in `sellbird/mcp_install.py`), with the partners home.
 
 ## 6. Run it
 
+Business, now:
 ```powershell
-# window 1: partners
-$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\partners"; sellbird dashboard
-# window 2: business, on its own port
-$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\business"; sellbird dashboard --port 5556
+$env:SELLBIRD_HOME = "E:\StudioProjects\sellbird-homes\business"
+sellbird dashboard          # window 1: prints the private link to http://127.0.0.1:5555
+sellbird run                # window 2, same SELLBIRD_HOME: the loop
 ```
-Then `sellbird run` in each (same `SELLBIRD_HOME`). In Claude: "What needs me?" Each home writes its dashboard address
-to its own `data/dashboard.json`, so each link opens its own dashboard.
+In Claude: "What needs me?" Partners, once it has its own mailbox: the same two commands with the partners home, and
+`sellbird dashboard --port 5556` so both dashboards can run together. Each home writes its dashboard address to its own
+`data/dashboard.json`, so each link opens its own dashboard.
 
 Limits set in both homes: 20 cold emails a day per home after warmup (5 a day at first, +2 a day), weekdays 9:00 to
 17:00 in the recipient's time zone, quiet hours 21:00 to 08:00 Toronto, at most 40% of the Claude plan, LinkedIn off
@@ -167,9 +190,11 @@ Limits set in both homes: 20 cold emails a day per home after warmup (5 a day at
 
 ## 7. What was checked (2026-12-01, Sellbird at its `main`, in a throwaway environment)
 
-- Both `sellbird.local.yaml` files load with Sellbird's own `load_config`: sender, industries, cities, provider Gmail,
-  approval on, cold cap, send window, Precleared CA, do-not-contact list. The only notice is the blank postal address,
-  expected until it's filled.
+- Both `sellbird.local.yaml` files load with Sellbird's own `load_config`: sender, industries, cities, provider SMTP (Zoho),
+  approval on, cold cap, send window, Precleared CA, do-not-contact list. No notice since the postal address was filled
+  (2026-12-20); the warmup ramp gives 0 cold emails until 2027-01-02 and 5 on 2027-01-03.
+- With the Zoho values in `.env` (a dummy password), `sellbird status` runs and Sellbird's SMTP client reads host, port
+  465 and IMAP host as written (re-checked 2026-12-20).
 - `sellbird status` runs in each home. Two homes on one install keep separate databases, and each home's agent link
   points at its own folder.
 - The writer in each home loads that home's `product_knowledge.md`, PriceBack rules included. Sellbird's first run
@@ -177,7 +202,7 @@ Limits set in both homes: 20 cold emails a day per home after warmup (5 a day at
 - The four sample emails pass Sellbird's own draft checker (`email_style.style_problems`, email 1: 60 words at most). The
   first French drafts ran over and were shortened.
 - The free OpenStreetMap source can't search any of our industries (above).
-- Not checked here: sending, the Gmail sign-in, discovery results, real drafts. All need the PC, the Claude sign-in and
+- Not checked here: sending, the Zoho sign-in, discovery results, real drafts. All need the PC, the Claude sign-in and
   the mailbox.
 
 ## 8. Costs
