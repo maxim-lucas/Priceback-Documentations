@@ -59,6 +59,8 @@ routeForNotification(data) -> { route, params } | null
 | `profile_costco` *(2026-09-30)* | `CostcoProfile` (warehouse + membership tier) | — |
 | `tag_review` (admin) | `AdminTagReview` | `reviewId` |
 | `price_drop_review` (admin) *(2026-10-01)* | `AdminPriceDropQueue` | `pending` |
+| `price_drop_restock` (admin) *(2026-12-22)* | `AdminPriceDropQueue` | `warehouseCode`, `queueIds` |
+| `restock_alert` *(2026-12-22)* | `WarehousePriceHistory` at the list's warehouse; `ShoppingList` when it speaks of several | `productId`, `warehouse`; or `count` |
 | `receipt_review` (admin) *(2026-10-07)* | `AdminReceiptsReview` | `count` |
 | `new_user` (admin) *(2026-10-07)* | `AdminAccounts` | `count` |
 | `notification_approval_review` (admin) *(2026-10-07)* | `AdminNotificationApprovals` | `count` |

@@ -1,11 +1,14 @@
-# Deals: add a product to a watchlist (later, not started)
+# Deals: add a product to a watchlist
 
-**Status:** documented for later (Maxim, 2026-11-10). Not built. The "+" button on each Deals row in the
-Store Spaces v2 design (`redesign/spaces2-deals.jsx`, `SpDealRow`) is **hidden** until this ships.
+**Status (2026-12-22): the button and the list are built, as the shopping list** (Priceback #983, first in the build
+after v4.2.2): a cart on every Costco row of Prices and on the product page, **My shopping list**, and a "Back in stock"
+alert. Rules, API and switches: `Technical/Shopping_List.md`.
+
+**Not built: a push when a listed product's price drops or a new saving starts.** The rest of this page is about that.
 
 ## The idea
 
-A shopper browsing Deals taps "+" on a product to watch it: PriceBack tells them when that product's price
+A shopper browsing Deals puts a product on their list: PriceBack tells them when that product's price
 drops or a new saving starts, even if they have not bought it yet.
 
 ## What exists
@@ -16,9 +19,10 @@ drops or a new saving starts, even if they have not bought it yet.
 
 ## To decide before building
 
-- What is watched: the product (SKU) at the shopper's warehouse, or nationally.
+- What is watched: the list keeps the warehouse a product was added at, so the price there. Or nationally.
 - What triggers a push: any new saving, a price under a target, or both.
-- Limits per plan (Pay as you go / Unlimited).
+- Limits per plan (Pay as you go / Unlimited). The restock alert launched free and unlimited (Maxim, 2026-12-22), with a
+  server switch for a limit later; the same choice is open here.
 
 Design reference: `Technical/Store_Spaces_v2_Design.md` §12 Q9.
 

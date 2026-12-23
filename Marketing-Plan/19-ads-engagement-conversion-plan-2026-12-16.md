@@ -428,7 +428,8 @@ nothing new for review. R2 then changes only the ads.
 (2026-12-16), app-side: #940 lowest price in n days, #941 "No paper receipt?", #942 store review prompt
 (`expo-store-review`, native), #943 paywall door views, #944 share card after a claim, #945 Privacy fallback text,
 #966 duplicate receipt stopped at Start tracking, #974 notifications optional on Android, plus the backend fixes
-that are already live. #934's ad code and #946's SKAdNetwork ids are in the source and are **stripped** from a
+that are already live. **Added by Maxim 2026-12-22:** #983 the shopping list (a cart in Prices) and its "Back in stock"
+alert. No new permission, SDK or tracking. #934's ad code and #946's SKAdNetwork ids are in the source and are **stripped** from a
 production build (the ads plugin, its `skAdNetworkItems`, the tracking privacy manifest and AD_ID all live on the lab
 lane: `plugins/withIosAdsPrivacyLane.js`, `plugins/withAndroidAdsPrivacyLane.js`, `scripts/laneAutolinking.js`).
 
@@ -451,7 +452,8 @@ lane: `plugins/withIosAdsPrivacyLane.js`, `plugins/withAndroidAdsPrivacyLane.js`
    - Step 4's artifact checks on the build Maxim made (from `eas build:list` / the downloaded artifacts).
    - **Play Console → App content → Data safety:** Photos = collected, **retained** (not processed ephemerally),
      purpose app functionality; save, then **re-load and read back** before saying it is done (Play Console stages
-     edits). EN and FR listings share this form.
+     edits). EN and FR listings share this form. The shopping list's row and policy line (`Play_Data_Safety_Answers.md`,
+     top) go in the same visit **if Maxim says yes**.
    - Whatever the store consoles still ask for that R1's submission needs (release notes EN/FR, the reviewer notes),
      then the submission itself only with Maxim's go (`eas submit` / the Console's "Send for review").
    - A login page: keep the tab, ask Maxim, wait. Nothing about ads in R1's forms (advertising ID stays "no").

@@ -6,6 +6,16 @@ Last updated: 2026-07-24 · App version 2.8.1 · Package `com.priceback`
 > **Photos** (receipt photos are now retained 90 days by age, also after account deletion: not "processed then
 > discarded") and **App activity** (searches are stored with their words since 2026-12-03: add **In-app search
 > history**, collected, not shared, Analytics). Fix the live form with D12, then this sheet.
+>
+> **To add with the first build that has the shopping list** (the build after v4.2.2, Priceback #983; **waits for Maxim's
+> yes**): **App activity → Other user-generated content**: collected, not shared, optional, App functionality (the
+> products a shopper puts on their list, their warehouse and their back in stock alerts, saved to the account; deleted
+> with it). App Store: nothing to change, "Other User Content" is already on the label and in the manifest. Privacy
+> policy, § 1 "Information you provide", one line (same yes):
+> - EN: **Shopping list**: the products you add to it, the warehouse they were added at and the back in stock alerts you
+>   turn on. Saved to your account, deleted with it or when you reset your data.
+> - FR : **Liste d'achats** : les produits que vous y ajoutez, l'entrepôt où ils ont été ajoutés et les alertes de retour
+>   en stock que vous activez. Enregistrée dans votre compte, supprimée avec lui ou quand vous réinitialisez vos données.
 
 This is a fill-in-the-blanks sheet for the two Play Console screens that most
 often draw review remarks: **App content → Data safety** and **App content →

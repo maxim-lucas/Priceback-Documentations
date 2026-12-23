@@ -16,6 +16,27 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Shopping list: a cart in Prices, "Back in stock" alerts, and the admin restock push named and switched off
+
+- **Asked (Maxim):** *"finalize the add to shopping list button on the warehouse prices and deals pages, to be visible,
+  use a representative icon … i want to publish it in the next version tonight"*, *"with another option to renotify the
+  user when restocked if possible"*; then, about an admin push "Back in stock at warehouse 55": *"it should always mention
+  the warehouse name not number, also i didnt activate this notification, it should work in a separate type of
+  notifications for users"*.
+- **Decided (Maxim):** *"1-approved, 2-off by default"*: alerts free and unlimited for everyone for now, with a server
+  limit ready for later; the bell is off until tapped. *"yes merge everything tonight"*.
+- **Done (Priceback #983, migration 0099):** a cart on every Costco row of On sale and All prices and on the product
+  page, a cart with a count at the top of Prices, My shopping list, the bell and its push (hourly, 09:00–21:00 the
+  shopper's time, from the stock already read: no request to Costco). The admins' restock push has its own type and
+  switch, off until turned on, and every notification names the place (warehouse 55 = Costco Surrey).
+- **Rules, API, switches:** `Technical/Shopping_List.md`. **Not built:** a push when a listed product's price drops
+  (`Roadmap/Deals_Watchlist.md`).
+- **Waits for Maxim:** one row in Play's Data safety and one line in the privacy policy for the shopping list (drafts at
+  the top of `Publishing-Compliance/Play_Data_Safety_Answers.md`).
+- **Status:** merged to `main` (#983) and live on production 2026-12-23 00:59 Toronto; migration 0099 applied there first (ledger
+  id 111). The app part ships with the next store build. Tests: mobile suite and every backend file it touches green on
+  dev; the screens were seen in a browser, not on a phone. The catalogue worker takes its part at its next deploy.
+
 ### 2026-12-22 — Review queue emptied; parser: lost-Â age stamp, split coupon number, voided fee (RC-90, RC-91)
 
 - **Asked (Maxim):** *"fix the receipt in the review queue now in prod and run the datafix"*, *"Do the remaining
