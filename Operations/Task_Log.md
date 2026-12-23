@@ -24,9 +24,10 @@
   every run, so it is not used.
 - **Done (Priceback #984):** `backend/lib/cronSchedule.js` checks every second since the last check with node-cron's
   matcher, and `server.js` schedules through it. Run times are unchanged; a lost tick now runs. `Operations/Bugs_Common_Fixes.md` #430.
-- **Status:** PR #984 open, tests green (14/14 new, 342/342 related on dev). Two quiet `/health` readings at 09:58.
-  The merge (an API deploy) was refused by the session's auto-mode check and waits for Maxim's OK. The catalogue worker
-  takes it at its next `deploy:worker`.
+- **Status:** merged to `main` (#984, `604dccdd`) on Maxim's OK and live on production 2026-12-23 ~10:03 Toronto
+  (two quiet `/health` readings first). Verified: at 10:05:00 `harvestSavings`, `dropReminderEmails` and `adminAlerts`
+  each ran once on the new scheduler, and the boot catch-ups ran on time. The catalogue worker takes it at its next
+  `deploy:worker`.
 
 ### 2026-12-22 — Shopping list: a cart in Prices, "Back in stock" alerts, and the admin restock push named and switched off
 
