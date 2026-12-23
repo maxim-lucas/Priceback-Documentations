@@ -16,6 +16,18 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-22 — Review queue emptied; parser: lost-Â age stamp, split coupon number, voided fee (RC-90, RC-91)
+
+- **Asked (Maxim):** *"fix the receipt in the review queue now in prod and run the datafix"*, *"Do the remaining
+  receipts"*, *"fix the three parser bugs"*; *"when you fix always mark it reviewed"*; app screenshots with no totals
+  are kept as full receipts.
+- **Done:** every receipt in the review queue repaired or decided, backed up first, marked reviewed: the queue is at 0
+  (runbook log, 2026-12-22). Parser fixes in Priceback #982 (RC-90, RC-91).
+- **Not a parser bug:** the duplicate scan (`yyflj`). #966's duplicate lock stops it once the next store build ships.
+- **Also:** a cashier's name left unmasked in one new capture's word list (photo tilt) was masked, the scrubber follows
+  the row's slope now, and a corpus guard fails on any unmasked cashier word.
+- **Status:** #982 opened, tests green (the `reviewPrompt` failures are on `main` too); the merge waits on Maxim's go.
+
 ### 2026-12-22 — Social media on the admin desk: followers, Facebook groups, tracked links, which channel brings payers (design approved, phase 1 in progress)
 
 - **Asked (Maxim):** *"i want to fully integrate the social media of priceback into the admin web portal, to have an

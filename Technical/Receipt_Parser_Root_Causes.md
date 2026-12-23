@@ -3568,3 +3568,59 @@ existing RC looks like the same mechanism, it is named, but it is unconfirmed.
 **Wrong evidence the misreads left behind:** crowd copies 839627 (Pepsi 0,96 at Trois-Rivières), 838962…838989,
 839038, 839046, 839382, removed by the repairs. Staged drops on misread lines (Dijon 50,94 → 48,94, PAILLE LEGUM
 counted twice) were removed before the repairs. Backups are listed in the ledger.
+
+
+## RC-90 · An age stamp read without its Â, and a coupon number split in two words (fixed, Priceback #982, 2026-12-22)
+
+**Printed shape.** St-Hubert #1359, French paper: `BULLES NUIT 24,99` with the register's `ÂGE VÉRIFIÉ` stamp on its
+row, and its coupon `0000405835 / 1882439 5,00-`. Vision read the stamp `GE VÉRIFIÉ` (the Â lost) and the coupon number
+as two words, `0000405 835 / 1882439 5,00-`.
+
+**What goes wrong.**
+- **The stamp:** the banner scrub's age-stamp entry (`shared/ocrCleanup` `BANNER_NOISE_RES`, `(?:\bAGE|ÂGE)\s+V[ÉE]RIF…`)
+  needs the A or the Â. `GE VÉRIFIÉ` stayed and welded into the name: `BULLES NUIT GE VÉRIFIÉ`.
+- **The coupon:** no coupon rule reads a padded number split in two, so the row folded into nothing and the $5.00 was
+  never taken off.
+
+`r_1797966311011_f5fhy` was stored with lines 267.87 for SOUS-TOTAL 262.87, BULLES NUIT at 24.99 under that name.
+
+**Proof.** Captures c2343/c2344 replayed on `main` reproduce the stored lines. Each shape neutralised alone moves only its
+own part: joining the number folds the coupon, and restoring the Â fixes the name. Both together: 262.87 + 13.98 = 276.85,
+to the cent, 21 articles. On `main`, c2344 also lost LE PAULIN's coupon to the same split; that is fixed too.
+
+**Fix** (Costco parser + shared cleanup, Maxim's go, "fix the three parser bugs"):
+- **`shared/ocrCleanup` (+ backend copy):** a bare `GE` followed by the WHOLE stamp word (`VÉRIFIÉ`/`VERIFIE`/`VERIFIED`)
+  is the stamp. `GE LIGHT BULB`, `BRIDGE VERIFIED` and `GE VERIF` stay.
+- **`costcoReceiptParser.joinSplitCouponNumber`:** joins the two parts only when the joined number is the padded coupon
+  shape, a slash and an item number follow, and a minus amount is on the row or under it.
+- **`shared/costcoReceiptNoise.fr`:** the same paper's basket-count misreads (`Corpte`, `Corate`, a row cut to
+  `mpte total bas du panier-3`).
+
+**Blast radius (committed corpus).** 3 lines moved, all `PEPITO 5L äGE VÉRIFIÉ` → `PEPITO 5L` (oqqbn c1314–c1316, the same
+stamp). No price moved.
+
+| Receipt | Store | RC | Status |
+| --- | --- | --- | --- |
+| `r_1797966311011_f5fhy` | St-Hubert #1359 (QC) | RC-90 | covered by #982; repaired by hand 2026-12-22 (line 18996 19.99, original 24.99, name BULLES NUIT; price point 913349 19.99/24.99 on sale; crowd copy 913342 deleted; product 438791 renamed) |
+| `r_1795902684598_oqqbn` | Costco (QC) | RC-90 (stamp only) | covered by #982 (name only) |
+
+## RC-91 · A voided fee was still billed (fixed, Priceback #982, 2026-12-22)
+
+**Printed shape.** Surrey #55: the shopper voided `1998022 BRAUN HAND B 89.99` at the till. The paper prints the void
+block `VOID / 1998022 BRAUN HAND B 89.99-`, its coupon `0000406482/1998022`, and `VOID / ECO FEE ADS 0.85 -` against the
+original `ECO FEE ROS 0.85 GP` (the same label read two ways).
+
+**What goes wrong.** `cancelAnnulledLines` cancels a voided item and a voided coupon, but has no fee-row void. The eco
+fee stayed on the receipt: `r_1797991567139_b4g6q` was stored with lines 320.68 for SUBTOTAL 319.83.
+
+**Fix** (`cancelVoidedFee`, called from `cancelAnnulledLines`): a voided fee cancels the most recent earlier fee row of the
+same amount, on one row or as a label row over an amount row. Fees are matched by the one fee-word list
+(`shared/feeLines` `FEE_WORDS`), never by the words after it. With no amount read or no such row, nothing is cancelled.
+c2380 now reads 319.83 + 3.00 = 322.83, 19 items.
+
+**Open.** c2379 is the same paper at 1200 px: the middle of the item column scrambles (BRAUN's 89.99 lands on its eco fee,
+339.87 of lines). It stays a flagged parser gap (confidence 0.55). The server re-parse proves with c2380.
+
+| Receipt | Store | RC | Status |
+| --- | --- | --- | --- |
+| `r_1797991567139_b4g6q` | Surrey #55 (BC) | RC-91 | covered by #982 (c2380); repaired by hand 2026-12-22 (eco fee line 19103 soft-deleted, marked reviewed) |
