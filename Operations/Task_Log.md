@@ -36,10 +36,12 @@
 - **Decide before switching on:**
   - **Decided (Maxim, 2026-12-26):** a locked shopper never sees the exact last day, *"just few days left and hurry"*.
     #962's push and email now say only that, whatever the day; an account whose balance cannot be read is not messaged.
-  - Open: the live Mon/Wed/Fri recap email still prints "Earliest claim deadline" with the date to locked shoppers.
-  - #962 can reach a shopper in the same week as that recap email.
-  - The French of #962 and #964 is a draft for Maxim to read.
-  - #965: the privacy policy must name Meta, and the Law 25 transfer assessment must be done. Check the events in Meta's
+  - Open: the live recap email still prints "Earliest claim deadline" with the date to locked shoppers.
+  - **Decided (Maxim, 2026-12-26):** #962 keeps push and email for everyone; the recap email goes twice a week, Monday and
+    Friday (`DROP_REMINDER_EMAILS_DAYS`, changed on production the same day, #988).
+  - The French of #962 was reviewed by Maxim, two edits (#988). None asked for on #964.
+  - #965: Maxim approved preparing it. What is missing: `Publishing-Compliance/PIA/meta-conversions-api.md` (a Profile
+    switch, hashing the event id, no Meta dataset yet). The privacy policy must name Meta, and the Law 25 transfer assessment must be done. Check the events in Meta's
     Test Events first: the server sends no phone OS version, and Meta may refuse app events without it.
 - **Catalogue worker:** shipped on `223e321a` the same day at 16:20 Toronto, once the harvest was idle.
 
