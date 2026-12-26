@@ -22,7 +22,7 @@ One definition: `backend/lib/usageEvents.js` (`createUsageTracker`), writes in `
 
 ### Rules
 
-- **A word typed letter by letter is one search.** "chi" → "chick" → "chicken" within 20 s on the same screen is
+- **A word typed letter by letter is one search.** "chi" → "chick" → "chicken" within 90 s of the last keystroke (20 s before #963, 2026-12-26) on the same screen is
   one row, in its last form (`SEARCH_MERGE_MS`). Backspacing is the same search too.
 - **Later pages are not searches** (offset > 0). The first page of each place is.
 - **The same screen twice in a row counts once** on the phone (a re-render, a param change); coming back to the app
