@@ -16,6 +16,32 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-26 — Every waiting PR merged, the four revenue-plan drafts finished first (Priceback #962–#965, #981, #986, Admin #53, docs #457, #469)
+
+- **Asked (Maxim):** *"merge all waiting PRs and resolve conflicts"*, then *"for the drafts, check if there any work left
+  to be done and complete and merge them all"*.
+- **Done:** all merged and the API live on `223e321a`. Final tree tested together: backend 6,752 pass, 0 fail, 3 skipped.
+  Mobile: only `reviewPrompt` failed (`expo-store-review` is not installed on this PC), plus two timezone cases when the
+  PC was overloaded; they pass 8/8 alone.
+- **The drafts, all behind switches that are OFF, except #963:**
+  - **#962 claim-deadline messages** (`CLAIM_DEADLINE_MESSAGES_ENABLED`). Finished: the plan offer is in the push only,
+    never in the email (an email with an offer is commercial under CASL, and ours has no unsubscribe); the account is read
+    again before each send; who was messaged is saved after each shopper.
+  - **#963 search log:** a pause of up to 90 s is still one search, so only the final words are kept. Live on merge.
+  - **#964 first scan / free first email import / yearly plan first at $20** (`FIRST_SCAN_PROMPT_ENABLED`,
+    `FREE_FIRST_EMAIL_IMPORT_ENABLED`, `PAYWALL_ANNUAL_FIRST_AT_DROPS_ENABLED`). The app part needs the next store build.
+    Tests added for the screen, its flags, the paywall and the route.
+  - **#965 Meta Conversions API** (`META_CAPI_ENABLED`, plus `META_DATASET_ID` and `META_CAPI_ACCESS_TOKEN` on Railway).
+    Test added for its query.
+- **Decide before switching on:**
+  - #962 tells a LOCKED shopper the exact last day. The 2026-11-07 rule says a locked drop shows only "only a few days
+    left". Which one holds? It can also reach a shopper in the same week as the Mon/Wed/Fri recap email.
+  - The French of #962 and #964 is a draft for Maxim to read.
+  - #965: the privacy policy must name Meta, and the Law 25 transfer assessment must be done. Check the events in Meta's
+    Test Events first: the server sends no phone OS version, and Meta may refuse app events without it.
+- **Catalogue worker:** ships apart (`npm run deploy:worker`) once the harvest is idle. #986's night price pass starts
+  only after that.
+
 ### 2026-12-23 — Scheduled jobs: a tick is never lost to node-cron's drifting clock check
 
 - **Found (hourly production check, no request):** `harvestSavings` and `dropReminderEmails` never ran at 09:05
