@@ -36,13 +36,16 @@
 - **Decide before switching on:**
   - **Decided (Maxim, 2026-12-26):** a locked shopper never sees the exact last day, *"just few days left and hurry"*.
     #962's push and email now say only that, whatever the day; an account whose balance cannot be read is not messaged.
-  - Open: the live recap email still prints "Earliest claim deadline" with the date to locked shoppers.
+  - **Decided (Maxim, 2026-12-26):** *"hide date everywhere on locked drops except when i unlock them"*. #989: the recap
+    email and the "saving was extended" push no longer say the date of a locked drop. One definition,
+    `backend/lib/lockedAccounts.js`; a new sender that writes a claim date must use it.
+  - **#962 is ON since 2026-12-26** (Maxim: yes). First run 2026-12-27 at 17:00 UTC (noon in Toronto).
   - **Decided (Maxim, 2026-12-26):** #962 keeps push and email for everyone; the recap email goes twice a week, Monday and
     Friday (`DROP_REMINDER_EMAILS_DAYS`, changed on production the same day, #988).
   - The French of #962 was reviewed by Maxim, two edits (#988). None asked for on #964.
-  - #965: Maxim approved preparing it. What is missing: `Publishing-Compliance/PIA/meta-conversions-api.md` (a Profile
-    switch, hashing the event id, no Meta dataset yet). The privacy policy must name Meta, and the Law 25 transfer assessment must be done. Check the events in Meta's
-    Test Events first: the server sends no phone OS version, and Meta may refuse app events without it.
+  - **#965 is ON HOLD (Maxim, 2026-12-26):** *"document meta and skip it for now. i cant add these to the privacy and
+    website for now"*. It stays OFF, nothing is sent to Meta. Do not switch it on, and do not edit the privacy policy or
+    the website for it, until Maxim reopens it. What it needs: `Publishing-Compliance/PIA/meta-conversions-api.md`, §8.
 - **Catalogue worker:** shipped on `223e321a` the same day at 16:20 Toronto, once the harvest was idle.
 
 ### 2026-12-23 — Scheduled jobs: a tick is never lost to node-cron's drifting clock check
