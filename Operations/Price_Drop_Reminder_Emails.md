@@ -53,7 +53,7 @@ Sent from support@priceback.ca through Zoho (`lib/supportMailer`), Reply-To supp
 
 ## When it runs
 
-**Monday, Wednesday and Friday at 19:00 on each shopper's own clock, in hourly packages, since 2026-12-12** (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend"*, *"we can do monday, wednesday, friday instead"*, then for the cap: *"send one per timezone one hour later continue the same timezone if still missing then go for the timezone to the west of canada to respect the timezone timing always and no limit per evening, check zoho limitations so you can do the best without getting blocked"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:
+**Monday and Friday at 19:00 on each shopper's own clock, in hourly packages, since 2026-12-26** (Maxim: *"2 times a week instead including friday"*). Monday, Wednesday and Friday from 2026-12-12 to then (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend"*, *"we can do monday, wednesday, friday instead"*, then for the cap: *"send one per timezone one hour later continue the same timezone if still missing then go for the timezone to the west of canada to respect the timezone timing always and no limit per evening, check zoho limitations so you can do the best without getting blocked"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:
 
 1. `DROP_REMINDER_EMAILS_ENABLED` is not off;
 2. at least one Canadian time zone is at its send time: a send day **on that zone's clock** (`DROP_REMINDER_EMAILS_DAYS` or `DROP_REMINDER_EMAILS_EXTRA_DATES`), from `DROP_REMINDER_EMAILS_HOUR` (19:00) to 22:59 there (`zonesDue`), never later at night;
@@ -71,7 +71,7 @@ A run that sent nothing it had to send (query failed, no mailbox, every email re
 |---|---|---|
 | `DROP_REMINDER_EMAILS_ENABLED` | `true` | Kill switch for the schedule. A manual run still works. |
 | `DROP_REMINDER_EMAILS_SEND` | **`false`** | **HOLD.** While false, every run (scheduled or manual) only prepares the list and the recap and sends nothing. Turn it on only after approving the list. |
-| `DROP_REMINDER_EMAILS_DAYS` | `["mon","wed","fri"]` | Send days, on each shopper's own clock. Weekday names; none valid falls back to Monday, Wednesday, Friday. |
+| `DROP_REMINDER_EMAILS_DAYS` | `["mon","fri"]` | Send days, on each shopper's own clock. Weekday names; none valid falls back to Monday, Friday. |
 | `DROP_REMINDER_EMAILS_HOUR` | `19` | Send hour on each shopper's own clock (0 to 23). A zone's packages go until 3 hours after it there. |
 | `DROP_REMINDER_EMAILS_EXTRA_DATES` | `[]` | One-off send days (`"YYYY-MM-DD"`, on each shopper's own clock), e.g. before a holiday. A past date does nothing; leave it or empty it. 2026-12-12 was the first. |
 | `DROP_REMINDER_EMAILS_INTERVAL_DAYS` | `3` | **Not read since 2026-12-12** (it was the days between runs). |
