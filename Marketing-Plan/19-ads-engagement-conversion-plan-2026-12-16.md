@@ -73,7 +73,25 @@
   (§12 D12 table): the policy's § 4 sharing switch (removed 2026-11-20), searches declared nowhere, the
   delete-account page's photo promise (photos are kept 90 days by age), the 90-day analytics window (no prune). Recommendation and draft text in §12; nothing
   published. The app's own Privacy fallback text was also false; fixed in Priceback #945.
-- **Next for Maxim:** decisions D1-D13 (§12; **D12 first**: it blocks both stores); a device check of the banners with the APK above; the iOS steps of rule
+- **2026-12-18 to 12-22, ads preview and submission checks (no build):** a clickable preview of every ad slot on an
+  Android phone (412 dp) and an iPhone (390 pt), with a table of the 14 slots and their sizes and the
+  first-submission checklist (a private Claude artifact, shared with Maxim). Checked 2026-12-22:
+  - **app-ads.txt is live:** `priceback.ca/app-ads.txt` returns 200, `google.com, pub-4663837040719790, DIRECT,
+    f08c47fec0942fa0`. That publisher matches both AdMob app ids in `app.json` on `main`. Done.
+  - **#915** (only Android links AdMob; iOS ignores `ADS_ENABLED`) and **#946** (the SKAdNetwork list, 50 ids) are
+    both merged. iOS ads now wait on D9 alone.
+  - `ADS_ENABLED: "true"` is set only on the `lab` EAS profile (Google test units, development backend). The
+    production profile does not carry it, which is right until the decisions below.
+  - Still open before the first ads submission: D12 (privacy policy and delete-account page), the device check of
+    the banners with the kept APK, Play Console (advertising ID declared, Data safety updated, at the same time as
+    the ads build), then the production ads build itself (real unit ids in EAS production env, a store build, then
+    the backend `ADS_ENABLED` row).
+- **2026-12-22, release order decided by Maxim:** "build a pre-ads version first to publish all fixes with no risk
+  of time of approval on submission this time, then we will publish ads." Two store releases, in order: **R1
+  pre-ads** (every fix on `main` since v4.2.2, no ads, no new tracking, so the review has nothing new to question),
+  then **R2 ads** (§10). Steps and gates: §9b. Nothing built yet.
+- **D12 done 2026-12-22** (rows 1 and 3 live on priceback.ca, Website #44; row 2 not declared, Maxim's call; §9b).
+- **Next:** Maxim builds R1 the night of 2026-12-22; then Claude does §9b step 6 in Claude in Chrome (Data safety Photos, artifact checks); then decisions D1-D11 and D13 (§12) for R2; a device check of the banners with the APK above; the iOS steps of rule
   0b (c-e) and A7.
 
 ---
@@ -399,6 +417,51 @@ Measured gaps: 47 % of new shoppers open Scan, 40 % of them scan. The moves are 
   `Paywall.<door>` after `Paywall` (§13 Q13). From the next store build.
 - Store console installs per day (Play, App Store Connect) against new accounts per day, to know install → account.
 - Per-slot AdMob units (A9).
+
+## 9b. Release order: R1 pre-ads first, then R2 ads (Maxim, 2026-12-22)
+
+**Why.** 2.8.8 sat 10 days in Apple's review, and the ads release brings things a reviewer questions (ATT, tracking
+label, advertising ID). If both come in one submission, an ads question holds back every fix. R1 ships the fixes with
+nothing new for review. R2 then changes only the ads.
+
+**R1 = `main` as it is (v4.2.2 → next version), production profile, ads lane OFF.** On `main` since v4.2.2
+(2026-12-16), app-side: #940 lowest price in n days, #941 "No paper receipt?", #942 store review prompt
+(`expo-store-review`, native), #943 paywall door views, #944 share card after a claim, #945 Privacy fallback text,
+#966 duplicate receipt stopped at Start tracking, #974 notifications optional on Android, plus the backend fixes
+that are already live. **Added by Maxim 2026-12-22:** #983 the shopping list (a cart in Prices) and its "Back in stock"
+alert. No new permission, SDK or tracking. #934's ad code and #946's SKAdNetwork ids are in the source and are **stripped** from a
+production build (the ads plugin, its `skAdNetworkItems`, the tracking privacy manifest and AD_ID all live on the lab
+lane: `plugins/withIosAdsPrivacyLane.js`, `plugins/withAndroidAdsPrivacyLane.js`, `scripts/laneAutolinking.js`).
+
+**R1 gates, in order:**
+1. **D12 decided 2026-12-22 (Maxim):** row 1 option A and row 3 option A, **live on priceback.ca** (Website #44,
+   `90c09450`: § 4 rewritten EN+FR with the R3-6 referral sentence, "crowdsourced sharing" out of the opt-in lists,
+   photos "deleted within 90 days of upload, also after a receipt or account is deleted" in § 5 and on the
+   delete-account page EN+FR; checked against prod `app_config`: receipt photos 90, tag photos 30, OCR captures 90).
+   Row 2: **not declared, Maxim's decision ("this is a prototype")**; no manifest change, not raised again. Row 4 (the
+   analytics prune) can wait until 2027-03-03. **Left:** Play Console Data safety, Photos = collected and retained
+   (not processed ephemerally): step 6 below, after the first build.
+2. **No code change for D12 in R1.**
+3. **Mobile suite green on `main`, version bump, tag before building, build from the tag** (release rule).
+4. **Check the artifacts, not the config** before submitting: the `.aab` has no `io/invertase/googlemobileads` in its
+   dex and no `AD_ID` in its manifest; the iOS build's Info.plist has no `NSUserTrackingUsageDescription` and no
+   `SKAdNetworkItems`, and its privacy manifest has `NSPrivacyTracking` false or absent. Any of these present = stop.
+5. Submit both stores. The store build budget (15 a platform) applies: one build a platform.
+6. **After Maxim's first R1 build (planned the night of 2026-12-22, by Maxim): Claude does the rest in the browser
+   (Claude in Chrome),** in this order:
+   - Step 4's artifact checks on the build Maxim made (from `eas build:list` / the downloaded artifacts).
+   - **Play Console → App content → Data safety:** Photos = collected, **retained** (not processed ephemerally),
+     purpose app functionality; save, then **re-load and read back** before saying it is done (Play Console stages
+     edits). EN and FR listings share this form. The shopping list's row and policy line (`Play_Data_Safety_Answers.md`,
+     top) go in the same visit **if Maxim says yes**.
+   - Whatever the store consoles still ask for that R1's submission needs (release notes EN/FR, the reviewer notes),
+     then the submission itself only with Maxim's go (`eas submit` / the Console's "Send for review").
+   - A login page: keep the tab, ask Maxim, wait. Nothing about ads in R1's forms (advertising ID stays "no").
+
+**R2 = the ads release, only after R1 is approved on both stores.** §10 is its checklist. Before it: D1-D9 answered,
+the banner device check with the kept APK, real unit ids in the EAS production env, `ADS_ENABLED` on the production
+profile, Play Console advertising-ID declaration + Data safety (advertising) the same day, iOS rule 0b steps if D9 is
+yes. The server `ADS_ENABLED` row is turned on only after R2 is live in the stores.
 
 ## 10. First-submission checklist for the ads release
 

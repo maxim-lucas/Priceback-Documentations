@@ -21,6 +21,11 @@ create rules to be followed for harvests or any other workflow."*
 5. **Fix at the source, never at display.** No screen strips a number out of a name. A bad name is a write-path bug.
 6. **Guarded**: `backend/tests/warehouseName.test.js` scans backend for warehouse writes. One that sets a name without
    `lib/warehouseName` fails the suite.
+7. **A notification names the place, the admins' included** (Maxim, 2026-12-22, about "Back in stock at warehouse 55":
+   *"it should always mention the warehouse name not number"*). One definition: `backend/lib/officialWarehouses.js`,
+   `warehousePlace(code)` for a title or a body, `namingPlaces(text)` for an error in a source's own words ("warehouse
+   55: timeout" is said "Costco Surrey: timeout"). For a number the official list does not have, the push says "a Costco
+   warehouse".
 
 ## A new warehouse (a new club opens)
 

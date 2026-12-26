@@ -25,9 +25,10 @@ How it works today: `Technical/Savings-Harvest.md` § Stock per warehouse.
 | 1 | "Check stock now" under a drop's claim buttons, **admins only** (renders nothing for a shopper); in stock / out of stock / couldn't check, with the time; labels already EN + FR | `src/components/StockCheckButton.js`, `src/services/stockCheckService.js`, `DetailScreen` |
 | 2 | Every savings drop carries its saving's stock across the linked warehouses; the queue card says "In stock at 18 of 63 linked warehouses · out at 30 · 15 not read" (readings older than 48 h say nothing). On the queue, not on Saving dates: Saving dates lists prices without an end date, not savings | `stockStatus.stockAcross`, `dropVerifier` → `stockAcross`, `AdminPriceDropQueueScreen.stockAcrossText` |
 | 3 | **Admin view only, no change to drops** (Maxim's pick): the lines every drop rule accepts except the warehouse link, and a "Check stock" tap that reads the item at those warehouses (≤ 40 reads a tap, kept in `savings.flags.unlinkedChecks`, never read by a drop rule) | `savingDropRepo.findSavingDrops({ unlinked: true })`, `services/savings/unlinkedStock.js`, `GET /api/admin/savings/unlinked`, `POST /api/admin/savings/unlinked/check`, Admin · Unlinked warehouses |
-| 6 | **Back in stock → admin push** (admins only): the queue's live re-read (every 6 h) finding in stock what the reading before it found out of stock pushes each admin, typed `price_drop_review` (a tap opens the queue). No extra request | `dropVerifier.setRestockListener` / `restockEvents`, `server.js sendRestockAlerts` |
+| 6 | **Back in stock → admin push** (admins only): the queue's live re-read (every 6 h) finding in stock what the reading before it found out of stock pushes each admin (a tap opens the queue). No extra request. **Since 2026-12-22 (#983):** its own type `price_drop_restock` and switch "Queued drops back in stock", off until the admin turns it on, and it names the place ("Back in stock at Costco Surrey") | `dropVerifier.setRestockListener` / `restockEvents`, `server.js sendRestockAlerts` |
 
-Still open: 1 and 6 for shoppers (Maxim's switch, not built); 3's decision (link a warehouse found in stock, or not), once the
+6 for shoppers: **built 2026-12-22** as the shopping list's "Back in stock" alert (`Technical/Shopping_List.md`).
+Still open: 1 for shoppers (Maxim's switch, not built); 3's decision (link a warehouse found in stock, or not), once the
 admin view has shown how often it happens; 4 and 5 below.
 
 ## Built 2026-11-21, second part (Priceback #619; Maxim: "continue the rest points")

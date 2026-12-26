@@ -16,6 +16,123 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-23 — Scheduled jobs: a tick is never lost to node-cron's drifting clock check
+
+- **Found (hourly production check, no request):** `harvestSavings` and `dropReminderEmails` never ran at 09:05
+  Toronto: no row, no log, the process healthy. About one run in 700 of every schedule was lost the same way over the
+  week before. node-cron 3.0.3 steps over a second now and then. Its own recovery switch would have doubled nearly
+  every run, so it is not used.
+- **Done (Priceback #984):** `backend/lib/cronSchedule.js` checks every second since the last check with node-cron's
+  matcher, and `server.js` schedules through it. Run times are unchanged; a lost tick now runs. `Operations/Bugs_Common_Fixes.md` #430.
+- **Status:** merged to `main` (#984, `604dccdd`) on Maxim's OK and live on production 2026-12-23 ~10:03 Toronto
+  (two quiet `/health` readings first). Verified: at 10:05:00 `harvestSavings`, `dropReminderEmails` and `adminAlerts`
+  each ran once on the new scheduler, and the boot catch-ups ran on time. The catalogue worker takes it at its next
+  `deploy:worker`.
+
+### 2026-12-22 — Shopping list: a cart in Prices, "Back in stock" alerts, and the admin restock push named and switched off
+
+- **Asked (Maxim):** *"finalize the add to shopping list button on the warehouse prices and deals pages, to be visible,
+  use a representative icon … i want to publish it in the next version tonight"*, *"with another option to renotify the
+  user when restocked if possible"*; then, about an admin push "Back in stock at warehouse 55": *"it should always mention
+  the warehouse name not number, also i didnt activate this notification, it should work in a separate type of
+  notifications for users"*.
+- **Decided (Maxim):** *"1-approved, 2-off by default"*: alerts free and unlimited for everyone for now, with a server
+  limit ready for later; the bell is off until tapped. *"yes merge everything tonight"*.
+- **Done (Priceback #983, migration 0099):** a cart on every Costco row of On sale and All prices and on the product
+  page, a cart with a count at the top of Prices, My shopping list, the bell and its push (hourly, 09:00–21:00 the
+  shopper's time, from the stock already read: no request to Costco). The admins' restock push has its own type and
+  switch, off until turned on, and every notification names the place (warehouse 55 = Costco Surrey).
+- **Rules, API, switches:** `Technical/Shopping_List.md`. **Not built:** a push when a listed product's price drops
+  (`Roadmap/Deals_Watchlist.md`).
+- **Waits for Maxim:** one row in Play's Data safety and one line in the privacy policy for the shopping list (drafts at
+  the top of `Publishing-Compliance/Play_Data_Safety_Answers.md`).
+- **Status:** merged to `main` (#983) and live on production 2026-12-23 00:59 Toronto; migration 0099 applied there first (ledger
+  id 111). The app part ships with the next store build. Tests: mobile suite and every backend file it touches green on
+  dev; the screens were seen in a browser, not on a phone. The catalogue worker takes its part at its next deploy.
+
+### 2026-12-22 — Review queue emptied; parser: lost-Â age stamp, split coupon number, voided fee (RC-90, RC-91)
+
+- **Asked (Maxim):** *"fix the receipt in the review queue now in prod and run the datafix"*, *"Do the remaining
+  receipts"*, *"fix the three parser bugs"*; *"when you fix always mark it reviewed"*; app screenshots with no totals
+  are kept as full receipts.
+- **Done:** every receipt in the review queue repaired or decided, backed up first, marked reviewed: the queue is at 0
+  (runbook log, 2026-12-22). Parser fixes in Priceback #982 (RC-90, RC-91).
+- **Not a parser bug:** the duplicate scan (`yyflj`). #966's duplicate lock stops it once the next store build ships.
+- **Also:** a cashier's name left unmasked in one new capture's word list (photo tilt) was masked, the scrubber follows
+  the row's slope now, and a corpus guard fails on any unmasked cashier word.
+- **Status:** #982 opened, tests green (the `reviewPrompt` failures are on `main` too); the merge waits on Maxim's go.
+
+### 2026-12-22 — Social media on the admin desk: followers, Facebook groups, tracked links, which channel brings payers (design approved, phase 1 in progress)
+
+- **Asked (Maxim):** *"i want to fully integrate the social media of priceback into the admin web portal, to have an
+  overview for the followers on all platforms, the groups related, the users downloading the app through the social
+  media, ...etc"*, then *"add tiktok, partners, ...etc"* and *"anything relevant for you to help the growth"*.
+- **Decided (Maxim):**
+  - Goals, in his order: see which platform brings payers; watch growth at a glance; run the Facebook groups from the
+    desk.
+  - Where a shopper came from = **tracked links only** (no "How did you hear about PriceBack?" question). The
+    per-shopper funnel exists on Android only; iPhone shows clicks and App Store downloads per link.
+  - Also in scope: TikTok (a TikTok developer app; typed numbers until TikTok approves it), partners, Meta ads results,
+    the publishing calendar, comments to answer.
+  - Each shopper counts once: partner code, then tracked link, then friend invite. The group 7-day rule is suggested
+    on the desk, never applied by itself. A comment unanswered for 1 hour (08:00–22:00 Toronto) shows under Problems.
+- **Design:** `Roadmap/Social_Media_Desk.md`. The backend collects and stores, the desk displays; links are
+  `priceback.ca/go/<slug>`; four phases; Maxim's setup steps (Meta token, YouTube key, TikTok app, App Store Connect
+  key). social-media-manager is public, so no metric or token is ever written there.
+- **Status:** design merged; phase 1 (groups, links, partners) in progress.
+
+### 2026-12-22 — Admin web desk: the scrambled screens rebuilt as one-line tables and tabs (Priceback-Admin #51, #52, #54–#58)
+
+- **Asked (Maxim):** *"the admin web dashboard some screen have scrambled partitionning like the price sweep, harvest
+  dashboard … anything having the same type of workflows shouldbe listed as this style or better for easier navigation
+  and overview, start fixing all screens having same problem starting by the price sweep. we also did another style for
+  the accounts different features using tabs"*, *"any action workflows should have a run button on the same line or
+  tab"* and *"merge everything once you finish"*. For the home page: *"a dashboard should only be measured and overview
+  not so much details, on click i go to the details"*, *"the growth is the most important for me then money"* and
+  *"admins are not blind so keep the basic colors"*.
+- **Done.** Each PR was merged, deployed to Cloudflare and checked live, view only:
+  - **#51 Price sweep:** the shared run table (`components/RunTable`), one line per job, Run on the line. The cadence
+    is picked among the server's choices only. The province picker the server refuses is gone.
+  - **#52 Harvest jobs:** two tabs (Run harvests, Settings). Run at one warehouse or at every one, over the dashboard's
+    one-line table.
+  - **#54 Incidents and Service health:**
+    - Incidents has three tabs: Jobs, Sign-in, Shoppers we can't reach. Service health has two: Checks, App version.
+      Each tab is a one-line table.
+    - Settings forms no longer offer `*Locked` flags or env-pinned fields as editable.
+  - **#55 Dashboard home:**
+    - Counters in ranked rows (growth, then money; row 3 on demand), coloured by family.
+    - Searches and screens charts sit beside the counters.
+    - Seven tabs of same-size tiles, details on click.
+  - **#56 Receipt reader and Tag reviews:**
+    - Receipt reader has three tabs: Readers, Photo quality check, Unsupported stores. Flagging an account asks first.
+    - Tag reviews opens on To review and gains a Settings tab.
+  - **#57 Quotas and Activity:**
+    - Quotas: one line per ceiling, in the app's words and at its 75 % / 90 % lines. Scan credits now show 51,288
+      outstanding, where the old screen showed "—".
+    - Activity: the raw counter dump is replaced by "Also counted", with links.
+  - **#58 Stores and Promo codes:**
+    - Stores are grouped by who can use them, with Off / Admins only / Everyone and the Coming soon switch on each line.
+    - Promo codes has two tabs, Codes and Home banner. Confirmations use the app's words.
+  - **Checked, no change:** the Segments "Totals" block shows only when the server sends a key that is not a list. It
+    sends none today.
+- **Found and fixed (#58).** Both bugs were dormant: nothing is wrong in production today.
+  - **Stores:** the Coming soon button read `comingSoonShown`, a field the server never sends. It always said "Hidden"
+    and could only switch the label on. No store shows Coming soon today.
+  - **Promo codes:** the Home banner button read a top-level `enabled`; the real field is `config.enabled`. It always
+    said "Turn on" and could never switch the banner off. The banner is off.
+- **My calls (stated in each PR):**
+  - No "late" or "stalled" threshold invented.
+  - Switching off a promo code in force (on and inside its dates, full or not) asks first, because an account that has
+    it loses its discount and bonus. The app's switch does not ask.
+  - The store-opening question carries a neutral reader caveat: the desk cannot tell which app builds carry a reader
+    for the store.
+- **Open:**
+  - The app's own admin dashboard keeps the old counter order and has no colours (needs an app build).
+  - Up/down colouring of the counters needs the previous period from the server. It is a business rule: ask first.
+  - Observed live 12-22: the Black Friday banner ended 12-01, but the code BLACK stays live until 2027-01-01.
+- **Rules for the next desk screen:** `Roadmap/Admin_Web_Desk.md` § Layout rules.
+- **Status:** done, live.
+
 ### 2026-12-22 — One receipt scanned as three print-preview screenshots: merged in prod; the server merges such pages itself; a Merge button on the web desk (Priceback #981, Priceback-Admin #53, RC-89)
 
 - **Asked (Maxim):** *"a shopper scanned a receipt in multiple times, i want you to consolidate the receipt in 1 receipt
@@ -41,10 +158,10 @@
     - **from the security review of #981:** a receipt's price points are matched exactly (`lib/receiptPointRef`,
       `starts_with`), never `LIKE '<id>:%'`. The `_` in an id is LIKE's wildcard, and the phone chooses the id. The
       repair had this since it was written, and the fold copied it. A crafted id (`r_____…`) could have deleted every
-      other shopper's receipt prices. Prod: 0 such ids, 0 cross-matches (Bugs #431).
+      other shopper's receipt prices. Prod: 0 such ids, 0 cross-matches (Bugs #432).
   - **Priceback-Admin #53:** a checkbox per receipt, *Merge N receipts…*, and a drawer that previews before anything is
     written.
-  - **Docs:** `Technical/Receipt_Merges.md`, RC-89, Bugs #430 and #431, the runbook, the playbook's SQL and the ledger.
+  - **Docs:** `Technical/Receipt_Merges.md`, RC-89, Bugs #431 and #432, the runbook, the playbook's SQL and the ledger.
 - **Open (Maxim's call):**
   - Refund the two extra scan credits?
   - Keep the merge switch on? Rule 6 ships new automation off. It is on because the automatic merge was the option

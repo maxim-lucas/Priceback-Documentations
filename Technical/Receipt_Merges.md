@@ -199,7 +199,7 @@ history: pending or superseded, never reviewed, never told. This is the repair's
   could not remove it;
 - loses its receipt price points: the same paper's observations now belong to the kept receipt. They are matched
   exactly, `starts_with(source_ref, '<partId>:')` (`lib/receiptPointRef`), never `LIKE '<partId>:%'`: an id holds
-  `_`, LIKE's wildcard, and the phone chooses the id (Bugs_Common_Fixes #431);
+  `_`, LIKE's wildcard, and the phone chooses the id (Bugs_Common_Fixes #432);
 - has its OCR captures (the photos and Vision's answers) moved to the kept receipt;
 - leaves every watch registration. The registration is touched now, so a stale copy cannot put the entries back. The
   rewritten list goes to the server's registry once committed (`server.js`, `takeWatchRegistrations`);
