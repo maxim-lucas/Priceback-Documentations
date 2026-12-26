@@ -34,13 +34,14 @@
   - **#965 Meta Conversions API** (`META_CAPI_ENABLED`, plus `META_DATASET_ID` and `META_CAPI_ACCESS_TOKEN` on Railway).
     Test added for its query.
 - **Decide before switching on:**
-  - #962 tells a LOCKED shopper the exact last day. The 2026-11-07 rule says a locked drop shows only "only a few days
-    left". Which one holds? It can also reach a shopper in the same week as the Mon/Wed/Fri recap email.
+  - **Decided (Maxim, 2026-12-26):** a locked shopper never sees the exact last day, *"just few days left and hurry"*.
+    #962's push and email now say only that, whatever the day; an account whose balance cannot be read is not messaged.
+  - Open: the live Mon/Wed/Fri recap email still prints "Earliest claim deadline" with the date to locked shoppers.
+  - #962 can reach a shopper in the same week as that recap email.
   - The French of #962 and #964 is a draft for Maxim to read.
   - #965: the privacy policy must name Meta, and the Law 25 transfer assessment must be done. Check the events in Meta's
     Test Events first: the server sends no phone OS version, and Meta may refuse app events without it.
-- **Catalogue worker:** ships apart (`npm run deploy:worker`) once the harvest is idle. #986's night price pass starts
-  only after that.
+- **Catalogue worker:** shipped on `223e321a` the same day at 16:20 Toronto, once the harvest was idle.
 
 ### 2026-12-23 — Scheduled jobs: a tick is never lost to node-cron's drifting clock check
 
