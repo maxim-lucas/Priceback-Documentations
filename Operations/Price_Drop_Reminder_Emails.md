@@ -51,6 +51,13 @@ One language: the saved app language (`user_preferences.language`) when it is `e
 
 Sent from support@priceback.ca through Zoho (`lib/supportMailer`), Reply-To support, **normal importance**. "High" stays for the hand-run support campaign.
 
+## A locked shopper never reads the date
+
+Since 2026-12-26 (Maxim, #989): an account whose drops are locked (balance below zero, no plan) reads *"Time left to claim:
+Hurry, only a few days left"*, with no date, no day count and no "final reminder". The account is read at the moment of
+sending (`backend/lib/lockedAccounts.js`); one that cannot be read gets no date either. A drop an admin unlocked keeps its
+date in its own push and in the app: this email adds up every drop, so it says none.
+
 ## When it runs
 
 **Monday and Friday at 19:00 on each shopper's own clock, in hourly packages, since 2026-12-26** (Maxim: *"2 times a week instead including friday"*). Monday, Wednesday and Friday from 2026-12-12 to then (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend"*, *"we can do monday, wednesday, friday instead"*, then for the cap: *"send one per timezone one hour later continue the same timezone if still missing then go for the timezone to the west of canada to respect the timezone timing always and no limit per evening, check zoho limitations so you can do the best without getting blocked"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:

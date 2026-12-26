@@ -1,8 +1,9 @@
 # Privacy Impact Assessment (draft): Meta Conversions API
 
 **Project:** server-side app events sent to Meta (`backend/jobs/metaConversions.js`, Priceback #965)
-**Date:** 2026-12-26 · **Status:** DRAFT, for the Privacy Officer to complete and sign. The feature is OFF and has never sent
-anything. Maxim approved preparing it on 2026-12-26.
+**Date:** 2026-12-26 · **Status:** ON HOLD (Maxim, 2026-12-26), draft not signed. The
+feature is OFF and has never sent anything. It stays off until every step of §8 is done; the privacy policy and the
+website are not changed for it meanwhile.
 
 ## 1. Data sent
 Per event: its name (sign up, first scan, first price drop found, paywall view), its time, an event id, the platform
