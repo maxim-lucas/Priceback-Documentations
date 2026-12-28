@@ -220,6 +220,8 @@ A reading that does not close is worked on, in a fixed and bounded order, each t
 exactly on the printed figures**:
 
 1. re-cluster the rows at other tolerances (a tilted or curled photo merges or splits rows);
+   Costco also reads the item table as two columns, labels and amounts each in printed order (`costcoColumnPairing.js`,
+   RC-95): height plays no part, and it answers only when the paper's figures prove the pairing;
 2. faint-glyph tier 2: a single-glyph edit of one amount (bounded number of candidates);
 3. the store's own arithmetic repairs (a tax misread by one digit when the printed rate × base and the total agree);
 4. the pipeline's second pass (high-resolution OCR), then the AI readers **where the store is opened to them**
