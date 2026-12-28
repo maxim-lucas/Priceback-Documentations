@@ -6,6 +6,10 @@ to renotify the user when restocked if possible"*, and, about the admin push of 
 the warehouse name not number, also i didnt activate this notification, it should work in a separate type of
 notifications for users"*. Priceback #983, migration 0099.
 
+**Then (Maxim, 2026-12-27):** *"all items should be managed by unit we want to manage all the products in the shopping
+list using a select (item, multiple or all), clearing the full shopping list, adding quantity if needed or any possible
+feature that can help the shopper in the app"*. Migration 0100, app 4.2.4. Plan: `Roadmap/Shopping_List_4.2.4_Plan.md`.
+
 ## What the shopper sees
 
 - **A cart on every Costco row** of Prices, On sale and All prices, and on the product page ("Add to my shopping list").
@@ -18,6 +22,19 @@ notifications for users"*. Priceback #983, migration 0099.
   phone). A tap opens the product; a push that speaks of several opens the list.
 - A bell that would not be heard says so: "Back in stock" or all notifications off in the app, or the phone's permission
   off.
+
+### From 4.2.4
+
+- **How many**: − and + on each line, 1 to 99. − stops at one; taking a product off is always the Remove button.
+- **What it adds up to**: products, units and an estimated total before tax, at the prices the rows show. What is not in
+  it is said: a product with no price at its warehouse, or sold by weight.
+- **In my cart**: a tick on each line. Ticked products go to the bottom, under "In my cart (n)" with "Remove these".
+- **Select**: one, several or all; then in the cart or not, alerts on or off, or remove.
+- **Clear list**: removes what is on the screen. A product added on another phone meanwhile stays.
+- Every bulk removal asks first, and says the alerts go too when one is on.
+- **Share**: the list as text (what is not in the cart yet, or everything once it all is).
+- **Finding it**: "Added to your shopping list · See my list" for 5 seconds after a cart is tapped; a row on Home (under
+  the stores and receipts) and on the Costco page while something is left to buy.
 
 ## Decided
 
@@ -34,6 +51,10 @@ notifications for users"*. Priceback #983, migration 0099.
 | A bell at a warehouse whose stock is not read (no reading in 7 days; today only #156 Edmonton) is refused, and the app says why | Built so, 2026-12-22 |
 | "Reset all data" and a deletion request erase the list at once | Built so, 2026-12-22 |
 | Costco products only (Costco is apart: price and stock are by warehouse). At most 200 products | Built so, 2026-12-22 |
+| Quantity, total, Select, Clear, the cart ticks, Share, "See my list" and the Home row | Maxim, 2026-12-27 |
+| 1 to 99 of a product; the total counts what is in the cart too (it is what the till will ask) | Built so, 2026-12-27 |
+| A number or a tick made with no signal is kept and sent later; it never goes back | Built so, 2026-12-27 |
+| The Home row sits under the stores and receipts, which keep the first screen (Maxim's 2026-11-28 rule) | Built so, 2026-12-27 |
 
 ## Where each rule lives
 
@@ -45,8 +66,11 @@ notifications for users"*. Priceback #983, migration 0099.
 | A line's price and stock | the functions All prices uses (`server.js _shoppingListRows`), never a second pricing |
 | The place in a push | `backend/lib/officialWarehouses.js` (`warehousePlace`, `namingPlaces`) |
 | Switches | `shared/notificationCategories.js`: `notifRestockAlerts` (type `restock_alert`), `notifAdminRestock` (type `price_drop_restock`) |
+| What a line and the list add up to | `src/utils/shoppingListTotal.js`, read by the rows, the summary and the shared text |
+| Why a bell is refused, one or several | `server.js _restockAlertsAllowed`, one rule for both routes |
+| What the server does not have yet | `shoppingListService` `_edits`: laid over whatever is read, saved on the phone, sent in one request at the next change or read |
 | The list on the phone | `src/services/shoppingListService.js`, one list in memory for every screen |
-| Buttons and screen | `src/components/spaces/AddToListButton.js`, `ShoppingListCart.js`, `RestockBell.js`, `src/screens/ShoppingListScreen.js` |
+| Buttons and screen | `src/components/spaces/AddToListButton.js`, `ShoppingListCart.js`, `RestockBell.js`, `QuantityStepper.js`, `ListAddedBar.js`, `ListShortcut.js`, `src/screens/ShoppingListScreen.js` |
 
 **No new request to Costco.** The job reads `warehouse_stock_reads`, which the harvests already write about once a day
 per product and warehouse. That table keeps the newest reading only, so "it was out" is kept on the line
@@ -62,6 +86,11 @@ the send fails.
 | `POST /api/me/shopping-list { productId, warehouse? }` | 201 new, 200 already there; 404 no such product; 409 `shopping_list_full` |
 | `DELETE /api/me/shopping-list/:productId` | `{ removed }` |
 | `PUT /api/me/shopping-list/:productId/restock-alert { on }` | 409 `restock_alerts_off`, `warehouse_needed`, `no_stock_updates`, `restock_alert_limit` |
+| `PATCH /api/me/shopping-list { items: [{ productId, quantity?, inCart? }] }` | `{ saved: [ids] }`; an id not in it is no longer on the list |
+| `POST /api/me/shopping-list/remove { productIds }` | `{ removed: [ids], restockAlerts }` |
+| `PUT /api/me/shopping-list/restock-alerts { productIds, on }` | `{ items, refused: [{ productId, reason, limit }], restockAlerts }`: the others are changed |
+
+The last three, and `quantity` and `inCart` on every line, are 4.2.4's. 4.2.3 calls none of them and ignores both fields.
 
 ## Changing it without a build
 

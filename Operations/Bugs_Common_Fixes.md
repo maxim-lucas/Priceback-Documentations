@@ -16089,7 +16089,22 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   (`lib/productSearchSql`). Two copies of this match already knew it (the rejection, the header edit); the repair and
   the fold did not. Same class as L-8 in `Security/Security_Audit_2026-09-17.md`.
 
-## 433. Readable Costco receipts stored with a wrong total or wrong quantities (RC-92, fix in #991, 2026-12-27)
+## 433. A button's last word was sometimes missing: "Voir les" for "Voir les prix" (Priceback #992, 2026-12-27)
+
+- **Area:** mobile, Android. **Ships in:** 4.2.4.
+- **Symptom:** on the empty shopping list the French button "Voir les prix" sometimes shows without "prix". The label in
+  `i18n.js` is complete, and the same button is right on another opening.
+- **Root cause (from React Native's source; not reproduced on a phone):** a label as wide as its own text is measured, then
+  drawn again at that width rounded down to a whole pixel (`TextLayoutManager.kt`, `createLayout`: the width "may be sized
+  smaller by a subpixel"). Where the button sits decides whether a pixel is lost. When it is, the last word wraps to a
+  second line, outside the height that was measured. Any label drawn by `labelChildren` can lose its last word.
+- **Fix:** `src/components/spaces/labelChildren.js` puts a space after a label on Android. It is measured with the text and
+  never makes a line wrap, so the lost pixel comes off the space. iOS labels are unchanged.
+- **Detect next time:** a label cut at a word, on Android, with no "…", while its key is complete: it is this, not the
+  translation.
+- **Prevent:** `__tests__/labelChildren.test.js`. A new pill or button draws its label through `labelChildren`.
+
+## 434. Readable Costco receipts stored with a wrong total or wrong quantities (RC-92, fix in #991, 2026-12-27)
 
 - **Symptom:** a 52.87 receipt stored as 152.87; a 110.75 receipt stored with its tax (6.16) as the total; multi-buy rows
   with the wrong price; another receipt's prices on this one.
