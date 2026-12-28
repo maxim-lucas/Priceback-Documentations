@@ -3726,7 +3726,7 @@ for `4vbj5` (one line). The shapes above are proven; the exact stored lines are 
 squashed on the paper, so Vision read 99.04 as 93.01, 0.95 as 0.93, 26.99 as 26.37 and 8.49 as 8.19, and the 7.00 Splenda
 coupon's item number as 333360. Repaired: 190.31 + 10.48 = 200.79, 9 items, savings 46.00. Not replayed.
 
-## RC-93 · A coupon amount read without its decimal point: `300-` for `3.00-` (replayed from the stored text; parser fix in Priceback #997, 2026-12-28)
+## RC-93 · A coupon amount read without its decimal point: `300-` for `3.00-` (excerpt replayed; parser fix in Priceback #997, live 2026-12-28)
 
 **Shape.** Under `5000195 CA.BS COOKIE 11.99`, the coupon row `0000404659 TPD/5000195` with its amount read `300-`.
 
@@ -3735,10 +3735,11 @@ instead of 8.99, and the lines close $3.00 above the printed subtotal (354.17 fo
 pre-coupon price, also looked like a price drop: the sweep queued the shopper's own coupon as a drop to 8.99 (queue 18314).
 It was superseded when the desk corrected the line; nobody was told and nothing was charged.
 
-**Proof.** Replayed from the stored text (`receipts.raw_ocr`) through the parser of `main` (`9f183c72`, build 82): the coupon
-is lost. The same rows with `3.00-` close to the cent. 14 ways to print the amount (`3,00-`, `3 00-`, `3. 00-`, …) through
+**Proof.** An excerpt of the stored text (`receipts.raw_ocr`), four items and their coupons with totals made up to match,
+through the parser of `main` (`9f183c72`, build 82): the coupon is lost. The same rows with `3.00-` close to the cent. 14 ways to print the amount (`3,00-`, `3 00-`, `3. 00-`, …) through
 `shared/ocrCleanup` and `shared/receiptLocale`: none comes out as `300-`, so the point was most likely already missing in the
-text Vision returned. **Still owed:** the exact captures (c2476, c2477) were not exported, so the word geometry was not replayed.
+text Vision returned. **Still owed:** the whole receipt was not replayed to its
+stored lines (22 lines, 354.17), and the captures (c2476, c2477) were not exported, so the word geometry was not replayed.
 
 **Blast radius.** 1 of 926 Costco receipts with stored text.
 

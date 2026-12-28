@@ -24,8 +24,10 @@
   #799 and #801. The 12-25 scan is a new shape, RC-93: fix and tests in Priceback #997 (Bugs #437).
 - **Measured:** 18 % of Costco first readings miss the printed subtotal (79 of 441 in 30 days). 66 of the 79 match now,
   40 of them only because the desk corrected them. Table at the end of `Technical/Receipt_Parser_Root_Causes.md`.
-- **Open:** #997 was not merged yet when this was written: the server applies the fix only after that merge deploys. The
-  12-18 scan (`az5f3`) needs its captures exported from production, which needs Maxim's go-ahead.
+- **Live:** #997 merged and deployed 2026-12-28, 12:44 Toronto (API commit `7eea93c7`, `/health` ok). The phone's own
+  reading gets it with the next store build.
+- **Open:** the 12-18 scan (`az5f3`) needs its captures exported from production, which needs Maxim's go-ahead. RC-93 was
+  replayed on an excerpt only.
 
 ### 2026-12-28 — 4.2.4 (82) submitted to both stores, no ads
 
