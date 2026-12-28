@@ -16172,3 +16172,15 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Prevent:** `costcoColumnPairing.test.js`, 19 new captures in `receiptProdCaptures.test.js`, a before/after dump of every capture.
 - **Lesson:** test a cause by changing the input only. Straightening the rows repaired 1 of 47 scans, so tilt was not the whole
   cause; setting the rows apart as well repaired 16, and the rest had a damaged row.
+
+## 440. A misread receipt stayed in the review queue although the server's parser reads it right (RC-96, Priceback #1000 + #1001, 2026-12-28)
+
+- **Symptom:** the desk holds a Costco receipt with `items_sold:fail` and every other check green. Lines and prices do not match the photo.
+  `auto_review` has no `reparsedWith`, so the server never read it again.
+- **Root cause:** `receiptServerParse.reparseReceipt` left alone any reading whose sums are right. Prices swapped between lines keep
+  every sum; the printed count is the only figure that shows it.
+- **Fix:** sums right but count failed = read again; adopted only when the new reading makes the sums and the count. #1001: a product
+  once misfiled as a fee is watched again after its repair (`badScanRepair`).
+- **Detect:** `select id from priceback.receipts where deleted_at is null and admin_reviewed_at is null and auto_review->'blockers' ? 'items_sold:fail' and auto_review->>'reparsedWith' is null`
+  should be empty an hour after a scan.
+- **Files:** `backend/lib/receiptServerParse.js`, `backend/lib/badScanRepair.js`; tests `receiptServerParse.test.js`, `badScanRepairDb.test.js`.
