@@ -3689,28 +3689,39 @@ c2380 now reads 319.83 + 3.00 = 322.83, 19 items.
 | --- | --- | --- | --- |
 | `r_1797991567139_b4g6q` | Surrey #55 (BC) | RC-91 | covered by #982 (c2380); repaired by hand 2026-12-22 (eco fee line 19103 soft-deleted, marked reviewed) |
 
-## RC-92 · Desk queue of 2026-12-27: five readable receipts stored wrong (open, not yet replayed, 2026-12-27)
+## RC-92 · Desk queue of 2026-12-27: readable receipts stored wrong (replayed; parser fix in Priceback #991, 2026-12-27)
 
 Eight receipts waited on the desk. Three were right as stored (`ko6rd`, `msern`, `fsx70`). Five were not. Every repair was
 read from the photo and closes to the printed total to the cent, with the printed item count where the photo shows one.
 
-**Not yet proven.** The shapes below come from the photo and the stored OCR text. They have **not** been replayed through
-the shopper's build. Replay is the first step of any parser work. Where an existing RC looks like the same mechanism it is
-named, unconfirmed.
+**Replayed 2026-12-27** from the stored Vision answers, through the parser of `main` (`e05070b7`, build 81).
 
-| # | Shape on the paper | Stored as | Receipt | Looks like |
+| # | Shape on the paper | What the parser did (proven) | Fix (#991) | Receipt |
 |---|---|---|---|---|
-| a | `**** TOTAL 52,87` printed white on a black bar | OCR `152.87`; total 152.87 for lines 45.98 + tax 6.89. The slip below prints 52.87 (exactly SUBTOTAL + TAX) | `86ln5` | RC-56 |
-| b | `**** TOTAL 110,75` on the black bar; the rows curl and the amounts sit one row below their labels | OCR `11075` (point lost); total 6.16 (the TAXE). KASHI QUINOA and OEUFS lost, "KASHI", "QUINOA" and "11.49" welded into LAIT CHOCO's name | `7x13i` | RC-57 / RC-12 |
-| c | `2 @` cut off at the left edge: a bare `14,99`, `17,99`, `4,00`, `0,96`, `3,20` above each multi-buy row | QUALICAT 29.98 as 14.00, PEPSI DIETE 27.98 as 17.00 × 1, `*ECOFRAIS` 1.92 and CONSIGNE 6.40 lost | `hbbzl` | RC-62 family |
-| d | `4788 SANS LACT 2L 5,79` on three rows, the third far below | quantity 2 with the total of 3 (17.37): 8.69 a unit, and **a false drop 8.69 → 5.79 staged** | `hbbzl` | new |
-| e | A second receipt's right edge in the photo, its amounts beside this one's | 1 line of 6, item number 625201 for 6262016, a foreign `4.00-` in the name | `4vbj5` | RC-23 |
-| f | `1068183` smudged | item 108183, a product that does not exist (the catalogue has 1068183, Barbera Extra Virgin Olive Oil) | `97pqq` | RC-82 family |
+| a | `**** TOTAL 52,87` in white on a black bar; Vision reads `152.87` / `552.87` | `total` was right, but the **printed** total kept the extra digit, and the review screen locks it | The amount paid replaces a TOTAL with one extra digit in front, only when it is SUBTOTAL + TAX (`costcoReceiptSections`, `extraLeadingDigit`) | `86ln5` |
+| b | The totals block sits one row below its labels, and TOTAL loses its point (`11075`) | The TAX (6.16) was read as the TOTAL | The block is read one row up, only when the sum is printed below it (`digitsBelow`) | `7x13i` |
+| c | `2 @` cut off at the left edge | The unit price stayed inside the row, so quantities and prices were wrong. The cut banner `BRE TOTAL / ARTICLES PRÉ-LECTURE` also ended the item block, and coupon `00408327` lost its slash | `restoreCutMultiBuyRows` (only when 2 to 20 whole units close the row exactly), `dropPreScanCountRows`, `unweldSkuSlashName` | `hbbzl` |
+| d | A second receipt's right edge in the photo | Its amounts were paired with this receipt's rows | `dropNeighbourPaperWords`: words left of every item number, never on a row with `@`, 3+ foreign amounts | `4vbj5` |
+
+Corpus: the 232 older captures parse identically, line for line. Tests: `__tests__/costcoRc92.test.js`.
+
+**Not reproduced.** The replay gives other wrong lines than the ones stored for `hbbzl` (QUALICAT 14.00, PEPSI 17.00) and
+for `4vbj5` (one line). The shapes above are proven; the exact stored lines are not explained.
+
+**Not parser faults, left open:**
+- `97pqq`: `108183` for `1068183` is Vision's reading of a smudge. It belongs to the server's catalogue check (RC-82 family).
+- `msern`: the header is smeared. The receipt reads right when Costco is picked, and wrong without the pick.
+- `ko6rd`: one frame has an unread white-on-black price, another reads TOTAL as `774,777` (RC-57 shows 774.77).
+- `hbbzl`: one capture is a partial frame.
 
 | Receipt | Store | Status |
 | --- | --- | --- |
-| `r_1798403791568_86ln5` | Sainte-Foy #516 | repaired 2026-12-27: total 52.87 |
-| `r_1798410558056_7x13i` | Quebec BC #1775 | repaired 2026-12-27: 8 lines, 104.59 + 6.16 = 110.75, 9 items |
-| `r_1798420781767_hbbzl` | Boucherville #532 | repaired 2026-12-27: 25 lines, 432.71 + 27.16 = 459.87, 32 items; queue row 18577 superseded |
-| `r_1798421418201_97pqq` | Anjou #1446 | repaired 2026-12-27: item number only. The photo stops at the TOTAL, so its date (2026-12-24) is not verifiable |
-| `r_1798423140889_4vbj5` | Terrebonne #525 | repaired 2026-12-27: 6 lines, 88.94 + 9.73 = 98.67, 6 items |
+| `r_1798403791568_86ln5` | Sainte-Foy #516 | repaired 2026-12-27: total 52.87. *Covered by #991* |
+| `r_1798410558056_7x13i` | Quebec BC #1775 | repaired 2026-12-27: 8 lines, 104.59 + 6.16 = 110.75, 9 items. *Covered by #991* |
+| `r_1798420781767_hbbzl` | Boucherville #532 | repaired 2026-12-27: 25 lines, 432.71 + 27.16 = 459.87, 32 items; queue row 18577 superseded. *Covered by #991* |
+| `r_1798421418201_97pqq` | Anjou #1446 | repaired 2026-12-27: item number only. The photo stops at the TOTAL, so its date (2026-12-24) is not verifiable. Not covered |
+| `r_1798423140889_4vbj5` | Terrebonne #525 | repaired 2026-12-27: 6 lines, 88.94 + 9.73 = 98.67, 6 items. *Covered by #991* |
+
+**A bad print, same evening (not a parser case):** `r_1798425562065_r9g4a`, Drummondville #1127. The first six rows are
+squashed on the paper, so Vision read 99.04 as 93.01, 0.95 as 0.93, 26.99 as 26.37 and 8.49 as 8.19, and the 7.00 Splenda
+coupon's item number as 333360. Repaired: 190.31 + 10.48 = 200.79, 9 items, savings 46.00. Not replayed.

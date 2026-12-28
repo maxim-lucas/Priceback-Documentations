@@ -16088,3 +16088,16 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Lesson:** a value is never a LIKE pattern. Match a prefix with `starts_with`, or escape `\ % _` and say `ESCAPE`
   (`lib/productSearchSql`). Two copies of this match already knew it (the rejection, the header edit); the repair and
   the fold did not. Same class as L-8 in `Security/Security_Audit_2026-09-17.md`.
+
+## 433. Readable Costco receipts stored with a wrong total or wrong quantities (RC-92, fix in #991, 2026-12-27)
+
+- **Symptom:** a 52.87 receipt stored as 152.87; a 110.75 receipt stored with its tax (6.16) as the total; multi-buy rows
+  with the wrong price; another receipt's prices on this one.
+- **Root cause:** four paper shapes the Costco parser did not know. Full table: `Technical/Receipt_Parser_Root_Causes.md`, RC-92.
+- **Fix:** each shape is read only when the paper proves it (the sum printed below, or a whole number of units closing the
+  row). No printed figure is guessed.
+- **Detect next time:** on the desk, a low reading confidence with `reconciles:fail` on a photo you can read by eye. Replay
+  its stored Vision answer first.
+- **Prevent:** `costcoRc92.test.js`, seven new captures with their ground truth, and a before/after dump of every capture.
+- **Lesson:** the parser's `total` can be right while the **printed** total is wrong, and the screen shows the printed one.
+  Check both.
