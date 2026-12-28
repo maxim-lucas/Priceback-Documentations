@@ -16,6 +16,14 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-28 — Member number masked when "Membre" is misread (Bugs #436)
+
+- **Asked (Maxim):** *"fix the member number masking when "Membre" is misread"*.
+- **Done:** one rule on the phone and on the server (`shared/memberNumber.js`). No price, item or total moved on the 239
+  captures. Two more test captures held a real number (app screenshots, printed alone under the barcode): masked.
+- **Open, Maxim's call:** 17 receipts already stored still hold a number. The scan photos and their stored Vision answers show
+  it too, as before.
+
 ### 2026-12-28 — 4.2.4 (82) submitted to both stores, no ads
 
 - **Asked (Maxim):** *"create the new version 4.2.4 … include everything except the ads and meta tracking for now or anything
@@ -45,7 +53,7 @@
 - **Done:** four shapes proven by replay and fixed (`86ln5`, `7x13i`, `hbbzl`, `4vbj5`). 232 older captures unchanged.
   Mobile 17,570 pass; only `reviewPrompt` fails (`expo-store-review` is not installed on this PC). `r9g4a` repaired: 200.79.
 - **Open:** `97pqq` (a Vision misread), `msern` without a picked store, two `ko6rd` frames, one partial `hbbzl` frame. The
-  phone's cleanup does not mask a member number when "Membre" is misread ("Mentre", "embre"): not fixed.
+  phone's cleanup does not mask a member number when "Membre" is misread ("Mentre", "embre"): fixed 2026-12-28 (Bugs #436).
 
 ### 2026-12-27 — Shopping list by the unit, Select, Clear, cart ticks, total, Share (4.2.4)
 
