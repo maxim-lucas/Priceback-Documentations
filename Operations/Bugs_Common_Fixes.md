@@ -16116,3 +16116,16 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Prevent:** `costcoRc92.test.js`, seven new captures with their ground truth, and a before/after dump of every capture.
 - **Lesson:** the parser's `total` can be right while the **printed** total is wrong, and the screen shows the printed one.
   Check both.
+
+## 435. "Add discount" lowered a price that was already what was paid (Priceback #994, 2026-12-28)
+
+- **Area:** mobile, receipt review and receipt detail. **Ships in:** 4.2.4.
+- **Symptom:** adding a discount to a line whose price was already after the discount took it off a second time, so the paid
+  price was too low.
+- **Root cause:** both screens always read the line's price as the price before the discount.
+- **Fix:** `src/utils/addedDiscount.js`. When the lines plus tax add up to the printed total (within 2 cents), the paid price
+  is proven: it stays, and the regular price is worked out from the discount. A regular price below the paid one is refused.
+- **Known limits:** when the lines do not add up, for any reason, the discount still comes off the price shown. Prices typed by
+  hand are not checked against the paper.
+- **Detect next time:** a receipt that closed to its total before an edit and no longer does after "Add discount".
+- **Prevent:** `addedDiscount.test.js`, `scanScreenAddDiscount.test.js`, the "+ Add discount" block in `detailScreenEditor.test.js`.

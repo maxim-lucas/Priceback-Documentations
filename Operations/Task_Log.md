@@ -16,6 +16,20 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-28 — 4.2.4 (82) submitted to both stores, no ads
+
+- **Asked (Maxim):** *"create the new version 4.2.4 … include everything except the ads and meta tracking for now or anything
+  that might block the review"*, *"find all the remaining changes that wasnt merged yet and include them if finished"*,
+  *"fix the add discount bug and include it too"*, *"submit both for review"*.
+- **Done:** tag `v4.2.4` (`9f183c72`), code 82 on both. In it: #991 (RC-92), #992 (shopping list), #993 (Q7), #994 (Add
+  discount, Bugs #435). Both files checked before upload: no AdMob or Meta SDK, no AD_ID permission, no tracking text.
+  Play: approved and live the same day (11:13). App Store: Waiting for Review, releases by itself once approved.
+- **Same as 4.2.3:** Play's advertising ID error, answered with "Release without permission"; the declaration still says yes
+  for the ads version. `expo-tracking-transparency` is still linked, never called in this build.
+- **Left out, unfinished:** `feat/costco-ca-categories-map` (server only) and the credit-sources branch with its Admin half
+  (no PR, untested).
+- **Open:** this exact build was not run on a phone; check "Voir les prix" on Android. The ads version comes after Apple approves too.
+
 ### 2026-12-28 — RC-92 fix live (Priceback #991); the last two waiting receipts repaired
 
 - **Asked (Maxim):** *"fix the remaining 2 receipts in the waiting queue"*.
@@ -33,7 +47,7 @@
 - **Open:** `97pqq` (a Vision misread), `msern` without a picked store, two `ko6rd` frames, one partial `hbbzl` frame. The
   phone's cleanup does not mask a member number when "Membre" is misread ("Mentre", "embre"): not fixed.
 
-### 2026-12-27 — Shopping list by the unit, Select, Clear, cart ticks, total, Share (4.2.4, NOT built yet)
+### 2026-12-27 — Shopping list by the unit, Select, Clear, cart ticks, total, Share (4.2.4)
 
 - **Asked (Maxim):** *"the new add to shopping list feature needs optimization and a new build. the first problem is a
   french translation is missing one last word. another thing is all items should be managed by unit … using a select
@@ -42,7 +56,7 @@
 - **Decided:** 4.2.4 ships on its own, before the ads version. Not in it, offered as separate work: the empty On sale
   searches, the paywall right after Scan.
 - **Done:** Priceback #992. Migration 0100. `Technical/Shopping_List.md`; the clipped label is Bugs #433.
-- **Open:** version bump, tag and builds wait for Maxim's word. At the build, check "Voir les prix" on an Android phone:
+- **Open:** built and submitted 2026-12-28 (entry above). Still to check: "Voir les prix" on an Android phone:
   the clipped word was explained from React Native's source, never reproduced.
 
 ### 2026-12-27 — Desk receipt queue reviewed: 8 receipts, 5 repaired (RC-92)
