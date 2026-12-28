@@ -3688,3 +3688,29 @@ c2380 now reads 319.83 + 3.00 = 322.83, 19 items.
 | Receipt | Store | RC | Status |
 | --- | --- | --- | --- |
 | `r_1797991567139_b4g6q` | Surrey #55 (BC) | RC-91 | covered by #982 (c2380); repaired by hand 2026-12-22 (eco fee line 19103 soft-deleted, marked reviewed) |
+
+## RC-92 · Desk queue of 2026-12-27: five readable receipts stored wrong (open, not yet replayed, 2026-12-27)
+
+Eight receipts waited on the desk. Three were right as stored (`ko6rd`, `msern`, `fsx70`). Five were not. Every repair was
+read from the photo and closes to the printed total to the cent, with the printed item count where the photo shows one.
+
+**Not yet proven.** The shapes below come from the photo and the stored OCR text. They have **not** been replayed through
+the shopper's build. Replay is the first step of any parser work. Where an existing RC looks like the same mechanism it is
+named, unconfirmed.
+
+| # | Shape on the paper | Stored as | Receipt | Looks like |
+|---|---|---|---|---|
+| a | `**** TOTAL 52,87` printed white on a black bar | OCR `152.87`; total 152.87 for lines 45.98 + tax 6.89. The slip below prints 52.87 (exactly SUBTOTAL + TAX) | `86ln5` | RC-56 |
+| b | `**** TOTAL 110,75` on the black bar; the rows curl and the amounts sit one row below their labels | OCR `11075` (point lost); total 6.16 (the TAXE). KASHI QUINOA and OEUFS lost, "KASHI", "QUINOA" and "11.49" welded into LAIT CHOCO's name | `7x13i` | RC-57 / RC-12 |
+| c | `2 @` cut off at the left edge: a bare `14,99`, `17,99`, `4,00`, `0,96`, `3,20` above each multi-buy row | QUALICAT 29.98 as 14.00, PEPSI DIETE 27.98 as 17.00 × 1, `*ECOFRAIS` 1.92 and CONSIGNE 6.40 lost | `hbbzl` | RC-62 family |
+| d | `4788 SANS LACT 2L 5,79` on three rows, the third far below | quantity 2 with the total of 3 (17.37): 8.69 a unit, and **a false drop 8.69 → 5.79 staged** | `hbbzl` | new |
+| e | A second receipt's right edge in the photo, its amounts beside this one's | 1 line of 6, item number 625201 for 6262016, a foreign `4.00-` in the name | `4vbj5` | RC-23 |
+| f | `1068183` smudged | item 108183, a product that does not exist (the catalogue has 1068183, Barbera Extra Virgin Olive Oil) | `97pqq` | RC-82 family |
+
+| Receipt | Store | Status |
+| --- | --- | --- |
+| `r_1798403791568_86ln5` | Sainte-Foy #516 | repaired 2026-12-27: total 52.87 |
+| `r_1798410558056_7x13i` | Quebec BC #1775 | repaired 2026-12-27: 8 lines, 104.59 + 6.16 = 110.75, 9 items |
+| `r_1798420781767_hbbzl` | Boucherville #532 | repaired 2026-12-27: 25 lines, 432.71 + 27.16 = 459.87, 32 items; queue row 18577 superseded |
+| `r_1798421418201_97pqq` | Anjou #1446 | repaired 2026-12-27: item number only. The photo stops at the TOTAL, so its date (2026-12-24) is not verifiable |
+| `r_1798423140889_4vbj5` | Terrebonne #525 | repaired 2026-12-27: 6 lines, 88.94 + 9.73 = 98.67, 6 items |

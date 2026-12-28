@@ -16,6 +16,13 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-27 — Desk receipt queue reviewed: 8 receipts, 5 repaired (RC-92)
+
+- **Asked (Maxim):** *"run the full review for all waiting receipts and review them, if good quality label them as good quality too"*.
+- **Done:** each photo read; 3 right as stored, 5 repaired; all 8 marked reviewed, 6 labelled Good (hbbzl and 97pqq left
+  unlabelled). One false drop superseded before it was sent. Queue at 0. Backup `backup.rcpt_queue4_20261227`.
+- **Open:** RC-92's shapes are not replayed; no parser change made.
+
 ### 2026-12-26 — Every waiting PR merged, the four revenue-plan drafts finished first (Priceback #962–#965, #981, #986, Admin #53, docs #457, #469)
 
 - **Asked (Maxim):** *"merge all waiting PRs and resolve conflicts"*, then *"for the drafts, check if there any work left
