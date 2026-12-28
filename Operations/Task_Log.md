@@ -16,6 +16,17 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-28 — RC-93: a coupon amount without its decimal point; 5-star review reply templates
+
+- **Asked (Maxim):** *"save the templates in priceback documentations, then start analyzing his scan problems and fix the root
+  cause"* (three Costco scans of one shopper, all misread).
+- **Done:** `Marketing-Plan/24-store-review-reply-templates.md`. The 11-28 scan was RC-59 / RC-70 / RC-71, already covered by
+  #799 and #801. The 12-25 scan is a new shape, RC-93: fix and tests in Priceback #997 (Bugs #437).
+- **Measured:** 18 % of Costco first readings miss the printed subtotal (79 of 441 in 30 days). 66 of the 79 match now,
+  40 of them only because the desk corrected them. Table at the end of `Technical/Receipt_Parser_Root_Causes.md`.
+- **Open:** #997 was not merged yet when this was written: the server applies the fix only after that merge deploys. The
+  12-18 scan (`az5f3`) needs its captures exported from production, which needs Maxim's go-ahead.
+
 ### 2026-12-28 — 4.2.4 (82) submitted to both stores, no ads
 
 - **Asked (Maxim):** *"create the new version 4.2.4 … include everything except the ads and meta tracking for now or anything

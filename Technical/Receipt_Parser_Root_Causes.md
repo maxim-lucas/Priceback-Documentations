@@ -3725,3 +3725,43 @@ for `4vbj5` (one line). The shapes above are proven; the exact stored lines are 
 **A bad print, same evening (not a parser case):** `r_1798425562065_r9g4a`, Drummondville #1127. The first six rows are
 squashed on the paper, so Vision read 99.04 as 93.01, 0.95 as 0.93, 26.99 as 26.37 and 8.49 as 8.19, and the 7.00 Splenda
 coupon's item number as 333360. Repaired: 190.31 + 10.48 = 200.79, 9 items, savings 46.00. Not replayed.
+
+## RC-93 · A coupon amount read without its decimal point: `300-` for `3.00-` (replayed from the stored text; parser fix in Priceback #997, 2026-12-28)
+
+**Shape.** Under `5000195 CA.BS COOKIE 11.99`, the coupon row `0000404659 TPD/5000195` with its amount read `300-`.
+
+**Effect.** Without a decimal point no rule takes `300-` for money, so the coupon is never applied: the line stays at 11.99
+instead of 8.99, and the lines close $3.00 above the printed subtotal (354.17 for 351.17). The line, stored at its
+pre-coupon price, also looked like a price drop: the sweep queued the shopper's own coupon as a drop to 8.99 (queue 18314).
+It was superseded when the desk corrected the line; nobody was told and nothing was charged.
+
+**Proof.** Replayed from the stored text (`receipts.raw_ocr`) through the parser of `main` (`9f183c72`, build 82): the coupon
+is lost. The same rows with `3.00-` close to the cent. 14 ways to print the amount (`3,00-`, `3 00-`, `3. 00-`, …) through
+`shared/ocrCleanup` and `shared/receiptLocale`: none comes out as `300-`, so the point was most likely already missing in the
+text Vision returned. **Still owed:** the exact captures (c2476, c2477) were not exported, so the word geometry was not replayed.
+
+**Blast radius.** 1 of 926 Costco receipts with stored text.
+
+**Fix.** `restorePointlessCouponAmount` (`costcoReceiptParser.js`, in `preprocess`). 3 or 4 digits are read as cents only under
+their own coupon row (`<coupon> TPD/<sku>` or `<coupon> / <sku>`), with a discount's trailing minus, and with the item the
+coupon names above it, priced over the amount. Anything else stays as printed. The server re-reads with the same parser
+(RC-78), so installed builds get it with the backend deploy. Corpus: the 239 stored fixtures parse identically before and
+after. Tests: `__tests__/costcoRc93.test.js`.
+
+| Receipt | Store | Status |
+| --- | --- | --- |
+| `r_1798165196866_54hyf` | Vaudreuil #1213, 2026-12-22 | corrected on the desk 2026-12-25: 351.17 + 27.16 = 378.33, 21 items. *Covered by #997* |
+
+**Open, not replayed: `r_1797560718969_az5f3`** (Vaudreuil #1213, 2026-11-28, scanned 2026-12-18). Read as 14 lines, 17 units,
+284.28; the paper prints 18 items and 282.64. Corrected on the desk 2026-12-18 (15 lines). The stored text shows one digit
+misread, `89.99` for the 39.99 of 2034221 MIU BOLS 14. The rest of the gap adds up to the cent if one of the two POITRINE DÉS
+packs (27.38) was lost and two of the three FROM CREME units were not billed (20.98): 282.64 + 50.00 − 27.38 − 20.98 = 284.28.
+That is arithmetic, not a replay: the stored text alone does not reproduce the stored lines, so it needs captures c2149 and
+c2150 with their word positions before a root cause is named.
+
+## Measure · How often the phone's first reading misses the printed subtotal (2026-12-28)
+
+`receipt_quality_checks`, first check per receipt, Costco, 30 days, printed subtotal read: **441 receipts, 362 close to the
+cent (82 %), 79 do not (18 %)**. By size: 1–5 lines 85 %, 6–15 84 %, 16–30 77 %, 31+ 74 %. No clear trend over two months
+(74 to 91 % a week). Of the 79: 26 were corrected without a person, 40 by the desk (median 0.9 h after the scan), 5 were deleted
+and 8 still differ from the subtotal read (not looked at: the subtotal itself may be the misread figure).
