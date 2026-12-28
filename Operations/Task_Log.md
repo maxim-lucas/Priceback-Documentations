@@ -19,7 +19,7 @@
 ### 2026-12-28 — RC-92 fix live (Priceback #991); the last two waiting receipts repaired
 
 - **Asked (Maxim):** *"fix the remaining 2 receipts in the waiting queue"*.
-- **Done:** `j90av` (one lost quantity, labelled Good) and `yybrh` (seven misread lines, two missing). Both close to the cent;
+- **Done:** `j90av` (one lost quantity, labelled Good) and `yybrh` (six misread lines, two missing). Both close to the cent;
   0 waiting. Neither is a fault of #991: one came from the server's Gemini re-read, the other from an installed phone parser.
 - **Watch:** a drop alert already sent on a misread line keeps the misread price. Correct that price in the same transaction
   (runbook, 2026-12-28 row), or the next sweep sees a lower price and charges again.
