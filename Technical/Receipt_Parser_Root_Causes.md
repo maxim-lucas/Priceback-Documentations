@@ -3760,6 +3760,13 @@ packs (27.38) was lost and two of the three FROM CREME units were not billed (20
 That is arithmetic, not a replay: the stored text alone does not reproduce the stored lines, so it needs captures c2149 and
 c2150 with their word positions before a root cause is named.
 
+**Ink over the paper, no parser change: `r_1798487428074_30o3m`** (Sherbrooke #1367, 2026-12-20, scanned 2026-12-28).
+Replayed on its 8 captures through the parser of `main` (`eba444cc`). On the 4 captures of 2026-12-27 it applies all the coupons
+and both SALADE LONG; only CREME 10% stays wrong (2.98 for 2,95, a pen line through the last digit). On the stored scan's
+captures Vision lost the first wiper coupon's minus (`4,00 FP`, pink ink) and the slash of `0000401453 / 100778`, so those coupons
+are not applied. **Open:** capture c2734 also gives one SALADE LONG for the two printed (columns read apart); the cause is not named.
+Repaired by hand 2026-12-28.
+
 ## Measure · How often the phone's first reading misses the printed subtotal (2026-12-28)
 
 `receipt_quality_checks`, first check per receipt, Costco, 30 days, printed subtotal read: **441 receipts, 362 close to the
