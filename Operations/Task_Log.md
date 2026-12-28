@@ -16,6 +16,18 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-27 — Shopping list by the unit, Select, Clear, cart ticks, total, Share (4.2.4, NOT built yet)
+
+- **Asked (Maxim):** *"the new add to shopping list feature needs optimization and a new build. the first problem is a
+  french translation is missing one last word. another thing is all items should be managed by unit … using a select
+  (item, multiple or all), clearing the full shopping list, adding quantity if needed or any possible feature that can
+  help the shopper"*, then *"yes approved, go ahead with 4.2.4 but dont build yet"*.
+- **Decided:** 4.2.4 ships on its own, before the ads version. Not in it, offered as separate work: the empty On sale
+  searches, the paywall right after Scan.
+- **Done:** Priceback #992. Migration 0100. `Technical/Shopping_List.md`; the clipped label is Bugs #433.
+- **Open:** version bump, tag and builds wait for Maxim's word. At the build, check "Voir les prix" on an Android phone:
+  the clipped word was explained from React Native's source, never reproduced.
+
 ### 2026-12-27 — Desk receipt queue reviewed: 8 receipts, 5 repaired (RC-92)
 
 - **Asked (Maxim):** *"run the full review for all waiting receipts and review them, if good quality label them as good quality too"*.
