@@ -16129,3 +16129,14 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   hand are not checked against the paper.
 - **Detect next time:** a receipt that closed to its total before an edit and no longer does after "Add discount".
 - **Prevent:** `addedDiscount.test.js`, `scanScreenAddDiscount.test.js`, the "+ Add discount" block in `detailScreenEditor.test.js`.
+
+## 437. A Costco coupon was not taken off when its amount lost its decimal point (RC-93, fix in Priceback #997, 2026-12-28)
+
+- **Area:** Costco receipt parser, phone and server.
+- **Symptom:** one line stored at its price before the coupon, and lines that add up to exactly one coupon more than the
+  printed subtotal ($3.00).
+- **Root cause:** the text came back with `300-` for `3.00-`. An amount without a decimal point is not money to any rule.
+- **Fix:** read as cents only under its own coupon row, with the trailing minus and the item it names above it, priced over
+  it. Details: `Technical/Receipt_Parser_Root_Causes.md`, RC-93.
+- **Detect next time:** `reconciles:fail` with a gap equal to one printed coupon.
+- **Prevent:** `costcoRc93.test.js`, and a before/after dump of every stored capture.
