@@ -16,6 +16,23 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-28 — RC-92 fix live (Priceback #991); the last two waiting receipts repaired
+
+- **Asked (Maxim):** *"fix the remaining 2 receipts in the waiting queue"*.
+- **Done:** `j90av` (one lost quantity, labelled Good) and `yybrh` (six misread lines, two missing). Both close to the cent;
+  0 waiting. Neither is a fault of #991: one came from the server's Gemini re-read, the other from an installed phone parser.
+- **Watch:** a drop alert already sent on a misread line keeps the misread price. Correct that price in the same transaction
+  (runbook, 2026-12-28 row), or the next sweep sees a lower price and charges again.
+
+### 2026-12-27 — RC-92 scans replayed, Costco parser fixed (Priceback #991); one more receipt repaired
+
+- **Asked (Maxim):** *"replay the RC-92 scans and fix the parser"*, then *"there is new receipt with lower quality needs
+  review once you finish your optimization"*.
+- **Done:** four shapes proven by replay and fixed (`86ln5`, `7x13i`, `hbbzl`, `4vbj5`). 232 older captures unchanged.
+  Mobile 17,570 pass; only `reviewPrompt` fails (`expo-store-review` is not installed on this PC). `r9g4a` repaired: 200.79.
+- **Open:** `97pqq` (a Vision misread), `msern` without a picked store, two `ko6rd` frames, one partial `hbbzl` frame. The
+  phone's cleanup does not mask a member number when "Membre" is misread ("Mentre", "embre"): not fixed.
+
 ### 2026-12-27 — Shopping list by the unit, Select, Clear, cart ticks, total, Share (4.2.4, NOT built yet)
 
 - **Asked (Maxim):** *"the new add to shopping list feature needs optimization and a new build. the first problem is a
@@ -33,7 +50,7 @@
 - **Asked (Maxim):** *"run the full review for all waiting receipts and review them, if good quality label them as good quality too"*.
 - **Done:** each photo read; 3 right as stored, 5 repaired; all 8 marked reviewed, 6 labelled Good (hbbzl and 97pqq left
   unlabelled). One false drop superseded before it was sent. Queue at 0. Backup `backup.rcpt_queue4_20261227`.
-- **Open:** RC-92's shapes are not replayed; no parser change made.
+- **Open:** nothing; RC-92 was replayed the same day (entry above).
 
 ### 2026-12-26 — Every waiting PR merged, the four revenue-plan drafts finished first (Priceback #962–#965, #981, #986, Admin #53, docs #457, #469)
 
