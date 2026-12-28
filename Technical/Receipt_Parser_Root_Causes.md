@@ -3924,6 +3924,37 @@ entries were rejected or superseded. `lz1hk` counts one false missed drop of 0.5
 | `r_1797180415700_f8fle` | Lévis #1186, 2026-11-29 | 447.53 + 47.82 = 495.35 | c1855 |
 | `r_1797991567139_b4g6q` | Surrey #55, 2026-12-22 | 319.83 + 3.00 = 322.83 | c2379 |
 
+## RC-96 · Swapped prices that make the total were "already proven", so the newest parser was never asked (fixed, Priceback #1000 and #1001, live 2026-12-28)
+
+**Shape.** A receipt with prices on the wrong lines whose sums are all right: lines = SUBTOTAL, + TAX = TOTAL. Only the printed
+items-sold count disagrees, because a fee's price is on a product or a product is filed as a fee.
+
+**Cause, in order** (`y2sds`, replayed on its captures):
+1. The phone's parser (v4.2.4, before RC-95) read six lines of eight on the curled slip (c2754): MACARONS 0.75 and CONSIGNE QC 18.99
+   swapped, BIO FT BANAN with KS TOM SOUP's 11.99, PAUL BRASSAC and its ECOFRAIS glued together.
+2. The server's AI re-read added the two missing amounts (0.12, 3.39) around the swapped ones. The count only informs that proof.
+3. `backend/lib/receiptServerParse.reparseReceipt` (#919) then stopped at `already_proven`: `provesItself` judges the sums. The
+   parser on the server, which had RC-95 and reads this receipt right, was never run. The desk showed `items_sold:fail`.
+
+**Fix.** A stored reading that adds up and **fails** the printed count is read again, and replaced only by a reading that proves
+itself and makes the count. An unread count changes nothing. `provesItself` and the parser are unchanged.
+**Second fix (#1001).** `badScanRepair` carried a fee line's "not watched" onto the product it became, as if the shopper had turned
+the watch off: PAUL BRASSAC came back without price-drop tracking. A fee's "off" is no longer carried.
+
+**Proof.** Replay test on c2754 with the real parser and the real desk checks: `already_proven` before, the paper's eight lines after.
+On production the sweep that follows the deploy corrected the receipt by itself: 18 of 18 checks, approved, queue empty.
+
+**Blast radius.** Three other receipts of 2026-12-28 waited with `items_sold:fail` and had not been re-read: `j90av`, `6ua5k`,
+`hwg5n`. All three were already reviewed by hand; whether the re-read would have corrected them was not replayed.
+
+**Open, not fixed (parser).** c2755, the same slip at 2000 px: every amount is right, but the SUBTOTAL stays in the last name
+("BIO FT BANAN 86.55") and no TAX is read. The column pairing reads it cleanly and is not chosen, because both readings
+make the same lines. The server skips that capture (it does not prove). Needs Maxim's go-ahead: it is the Costco parser.
+
+| Receipt | Store | Paper | Stored → corrected |
+| --- | --- | --- | --- |
+| `r_1798495608933_y2sds` | Lévis #1186, 2026-12-28 | 86.55 + 1.52 = 88.07, 6 articles | 9.99 (as a fee), MACARONS 0.75, CONSIGNE 18.99, KS TOM SOUP 3.39, BIO FT BANAN 11.99 → 9.99, 18.99, 0.75, 11.99, 3.39 |
+
 ## Measure · How often the phone's first reading misses the printed subtotal (2026-12-28)
 
 `receipt_quality_checks`, first check per receipt, Costco, 30 days, printed subtotal read: **441 receipts, 362 close to the
