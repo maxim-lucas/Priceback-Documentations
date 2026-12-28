@@ -16,6 +16,28 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-28 — Good Costco scans refused or misread: limits widened (RC-94), item table read by columns (RC-95)
+
+- **Asked (Maxim):** *"i saw the refused in app receipt scans and i am really disappointed, most of them are good and high quality
+  and can be accepted and parsed corretly, find why was these refused and fix it too, change the receipt rejection configuration
+  if needed"*, then *"you can also check the trial on the last 90 days for a better decision on what to refuse and what to accept"*.
+- **Decided on the 90 days:** photo refusal stays on, with wider limits (tilt 15°, faint words 20 %, angle 30 %). A reading that
+  proves itself is never refused for its photo. The other refusals stay off.
+- **Done:** RC-94, limits on production and Priceback #998 (Bugs #438). RC-95, Priceback #999 (Bugs #439). The two reviews still
+  open below, `az5f3` and the whole replay of `54hyf`, are done: RC-95 and RC-93.
+- **Measured:** 15 of the 32 photo refusals had been read right to the cent. Of 108 exported scans, 25 read right before RC-95 and
+  83 after, none worse. On production's never-saved scans: 6 more read right at the first hourly run, none worse.
+- **Live:** the limits since 13:00 Toronto (no deploy), #998 at 13:53, #999 at 16:16 (API commit `5c206446`, `/health` ok). The phone's
+  own code gets both with the next store build; until then it follows the new limits only.
+- **Open:**
+  - Three stored receipts have wrong prices (`pjx21`, `szwwr`, `lz1hk`: RC-95, *Stored receipts found wrong*). Not corrected.
+  - 80 receipts of 63 shoppers read right and were never saved (20 of them have no receipt at all; 22 receipts are under 30 days
+    old). The server cannot tell why. Not the warehouse confirmation: the share is 7.7 % before v4.0.5 and 9.0 % since. Saving them is
+    `UNSAVED_SCAN_AUTO_SAVE`, still off: Maxim's switch. It never ran on production: save a few by hand first.
+  - 187 never-saved Costco scans of 111 people still do not read, and nobody has seen why (RC-95, *Still not read*). Looking at them
+    needs an export from production: Maxim's OK.
+  - Priceback #996 (member numbers) also rebuilds the parser bundle: rebase it and build the bundle again before merging.
+
 ### 2026-12-28 — RC-93: a coupon amount without its decimal point; 5-star review reply templates
 
 - **Asked (Maxim):** *"save the templates in priceback documentations, then start analyzing his scan problems and fix the root
@@ -26,8 +48,7 @@
   40 of them only because the desk corrected them. Table at the end of `Technical/Receipt_Parser_Root_Causes.md`.
 - **Live:** #997 merged and deployed 2026-12-28, 12:44 Toronto (API commit `7eea93c7`, `/health` ok). The phone's own
   reading gets it with the next store build.
-- **Open:** the 12-18 scan (`az5f3`) needs its captures exported from production, which needs Maxim's go-ahead. RC-93 was
-  replayed on an excerpt only.
+- **Closed the same day:** the 12-18 scan (`az5f3`) is RC-95 (entry above), and RC-93 was replayed on the whole receipt.
 
 ### 2026-12-28 — 4.2.4 (82) submitted to both stores, no ads
 

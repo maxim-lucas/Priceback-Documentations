@@ -3719,14 +3719,14 @@ for `4vbj5` (one line). The shapes above are proven; the exact stored lines are 
 | `r_1798403791568_86ln5` | Sainte-Foy #516 | repaired 2026-12-27: total 52.87. *Covered by #991* |
 | `r_1798410558056_7x13i` | Quebec BC #1775 | repaired 2026-12-27: 8 lines, 104.59 + 6.16 = 110.75, 9 items. *Covered by #991* |
 | `r_1798420781767_hbbzl` | Boucherville #532 | repaired 2026-12-27: 25 lines, 432.71 + 27.16 = 459.87, 32 items; queue row 18577 superseded. *Covered by #991* |
-| `r_1798421418201_97pqq` | Anjou #1446 | repaired 2026-12-27: item number only. The photo stops at the TOTAL, so its date (2026-12-24) is not verifiable. Not covered |
+| `r_1798421418201_97pqq` | Anjou #1446 | repaired 2026-12-27: item number only. The photo stops at the TOTAL, so its date (2026-12-24) is not verifiable. Not covered. Its sideways photo (c2610) also had six prices one row off: RC-95 |
 | `r_1798423140889_4vbj5` | Terrebonne #525 | repaired 2026-12-27: 6 lines, 88.94 + 9.73 = 98.67, 6 items. *Covered by #991* |
 
 **A bad print, same evening (not a parser case):** `r_1798425562065_r9g4a`, Drummondville #1127. The first six rows are
 squashed on the paper, so Vision read 99.04 as 93.01, 0.95 as 0.93, 26.99 as 26.37 and 8.49 as 8.19, and the 7.00 Splenda
 coupon's item number as 333360. Repaired: 190.31 + 10.48 = 200.79, 9 items, savings 46.00. Not replayed.
 
-## RC-93 · A coupon amount read without its decimal point: `300-` for `3.00-` (excerpt replayed; parser fix in Priceback #997, live 2026-12-28)
+## RC-93 · A coupon amount read without its decimal point: `300-` for `3.00-` (replayed; parser fix in Priceback #997, live 2026-12-28)
 
 **Shape.** Under `5000195 CA.BS COOKIE 11.99`, the coupon row `0000404659 TPD/5000195` with its amount read `300-`.
 
@@ -3738,8 +3738,9 @@ It was superseded when the desk corrected the line; nobody was told and nothing 
 **Proof.** An excerpt of the stored text (`receipts.raw_ocr`), four items and their coupons with totals made up to match,
 through the parser of `main` (`9f183c72`, build 82): the coupon is lost. The same rows with `3.00-` close to the cent. 14 ways to print the amount (`3,00-`, `3 00-`, `3. 00-`, …) through
 `shared/ocrCleanup` and `shared/receiptLocale`: none comes out as `300-`, so the point was most likely already missing in the
-text Vision returned. **Still owed:** the whole receipt was not replayed to its
-stored lines (22 lines, 354.17), and the captures (c2476, c2477) were not exported, so the word geometry was not replayed.
+text Vision returned. **Replayed whole later the same day** (captures c2476 and c2477): c2476 through the parser of v4.2.2
+gives the stored reading exactly (22 lines, 21 units, 354.17), and 351.17 with the fix. c2477 also has the 9.99 of 680 KRAFT
+TRANCH read as 8.99, so it stays 1.00 short (RC-95, *Not fixed*).
 
 **Blast radius.** 1 of 926 Costco receipts with stored text.
 
@@ -3753,19 +3754,175 @@ after. Tests: `__tests__/costcoRc93.test.js`.
 | --- | --- | --- |
 | `r_1798165196866_54hyf` | Vaudreuil #1213, 2026-12-22 | corrected on the desk 2026-12-25: 351.17 + 27.16 = 378.33, 21 items. *Covered by #997* |
 
-**Open, not replayed: `r_1797560718969_az5f3`** (Vaudreuil #1213, 2026-11-28, scanned 2026-12-18). Read as 14 lines, 17 units,
-284.28; the paper prints 18 items and 282.64. Corrected on the desk 2026-12-18 (15 lines). The stored text shows one digit
-misread, `89.99` for the 39.99 of 2034221 MIU BOLS 14. The rest of the gap adds up to the cent if one of the two POITRINE DÉS
-packs (27.38) was lost and two of the three FROM CREME units were not billed (20.98): 282.64 + 50.00 − 27.38 − 20.98 = 284.28.
-That is arithmetic, not a replay: the stored text alone does not reproduce the stored lines, so it needs captures c2149 and
-c2150 with their word positions before a root cause is named.
+**`r_1797560718969_az5f3`** (Vaudreuil #1213, 2026-11-28, scanned 2026-12-18), left open here at first, is RC-95: replayed and
+fixed. Its stored reading (14 lines, 17 units, 284.28) is still not explained. 16 releases from v3.5.0 to v4.2.2 read its two
+captures as 273.79, 267.79, 310.26 or 312.65, never as 284.28.
 
 **Ink over the paper, no parser change: `r_1798487428074_30o3m`** (Sherbrooke #1367, 2026-12-20, scanned 2026-12-28).
-Replayed on its 8 captures through the parser of `main` (`eba444cc`). On the 4 captures of 2026-12-27 it applies all the coupons
-and both SALADE LONG; only CREME 10% stays wrong (2.98 for 2,95, a pen line through the last digit). On the stored scan's
+Replayed on its 8 captures through the parser of `main` (`eba444cc`). Of the 4 captures of 2026-12-27, c2543 and c2545 give all the
+coupons and both SALADE LONG; only CREME 10% stays wrong (2.98 for 2,95, a pen line through the last digit). c2542 and c2544 also
+lose the coupons of PEPSI and DYNAMIC DUO and the line BAGUETTE LEV, and Vision read POPPY LIMON 9,99 as 2.99. On the stored scan's
 captures Vision lost the first wiper coupon's minus (`4,00 FP`, pink ink) and the slash of `0000401453 / 100778`, so those coupons
-are not applied. **Open:** capture c2734 also gives one SALADE LONG for the two printed (columns read apart); the cause is not named.
-Repaired by hand 2026-12-28.
+are not applied. Repaired by hand 2026-12-28.
+
+Capture c2734 also gives one SALADE LONG for the two printed. **A word that is not on the receipt joined the row:** `FAS`, printed
+on the table beside the paper, is level with the second one, so the parser gets `136729 SALADE LONG 8.99 FAS` and drops the line.
+Proof: with that one word taken out, both are read, and the 14.53 still too much is exactly what is named above: the wiper
+coupons (12.00), the MUNCHIES coupon (2.50) and CREME (0.03). The parser of RC-95 reads the 8 captures as before.
+
+## RC-94 · A scan read right to the cent was refused for its photo (fixed: limits on production and Priceback #998, 2026-12-28)
+
+Not a parser fault: the refusal rule. **Shape:** a photo tilted 7 to 15°, a little faint, or taken at an angle. **Effect:** Start
+tracking was refused with "What we read doesn't match your receipt", which was false. In 90 days that was 15 of the 32 photo
+refusals. **Cause:** `shared/receiptQualityGate` judged the photo's measures alone and never asked whether the reading was
+right, with limits stricter than the parser needs. **Fix:** wider limits, and a reading that proves itself is never refused for
+its photo (`shared/receiptChecks.provesItself`). Measurements, limits, side effects and how to undo:
+`Technical/Receipt_Photo_Quality_Gate.md`, *Good scans were refused*.
+
+| Receipt | Store | Status |
+| --- | --- | --- |
+| `r_1798463318826_j574b` | Chicoutimi #536, 2026-12-28 | two of its three photos (9.5° and 9°) refused although read right; the third was kept (134.21 + 13.77 = 147.98). *Covered by #998* |
+
+## RC-95 · A price given to the wrong row: rows rebuilt by height (fixed, Priceback #999, live 2026-12-28)
+
+**Shape.** Good photos, every name and amount read by Vision, and still wrong lines. Three things put a price on the wrong row:
+- A tilt or a curl that changes down the page: the right end of a row is higher or lower than its left end.
+- A straight page printed tight: `0000401397 / 2633625 6.00-` has no letters, so it was taken for a stray cell.
+- One damaged row: a misread coupon number, an amount half hidden by a pen, a thumb or a fold.
+
+**Effect.** Prices one row off, items and coupons lost, or a coupon taken off the next item. Sometimes two prices are only
+swapped: the totals then agree, and no printed figure can show it.
+
+**Cause.** `receiptGeometry.reconstructRowsFromAnnotation` (`src/services/receiptGeometry.js`, commit `0e257842`, 2026-06-03,
+first tag v2.8.2) builds rows from height alone, in two steps. It groups words of about the same height, then **folds a row
+without letters into the nearest named row**, which can be the next item. RC-12 (v3.0.6) stopped that fold on tilted pages
+only. Vision's flat text does not help: it lists the two columns in blocks.
+
+What the live parser was given for `pjx21` (Gloucester Business Centre #802), a perfectly straight photo:
+
+```
+2633625 / CHARMIN 1720359 29.99 2.50- H      <- DARE CRACKER's coupon folded into CHARMIN
+350480 / GIO 2633625 PACK 16.99 6.00- H      <- CHARMIN's coupon folded into GIO PACK
+```
+
+**Proof.** 108 scans of 40 receipts were exported and replayed. `szwwr` c2383 through the live parser gives the phone's own
+reading (9 lines, 67.41). Then only the input was changed, never the parser: on 47 scans that the live parser misread, each
+amount was put level with its own label and the rows were set apart.
+- **16 of the 47 then read right on the live parser.** Height was the only problem.
+- **The other 31 also have one damaged row**, which the live parser loses even on a clean page:
+
+| Damage on the paper or in Vision's reading | Example | Receipts |
+|---|---|---|
+| Coupon's item number misread, split or cut | `/ 55603` for 55503; `/ 0256` for 10256; `/ 21 8631` for 2118631; `..ULTIPLE` for `/ MULTIPLE`; the slash lost | `lk6xt`, `69z97`, `y6r2g`, `ubs67`, `d1lpv`, `lz1hk` |
+| Amount half hidden, or welded to its tax flag | `13.9` and `4.0` beside a thumb; `4.6`; `17.291` | `4xv4z`, `2jymm`, `op9am` |
+| A `MULTIPLE` coupon on many units, judged on its whole amount (`handleCostcoTpdLine`, `cce42fbc`, v3.6.2) | `20 @ 2.50`, coupon 50.00, for an item at 11.49 | `4n1xc`, `9mi3z` |
+| Stray bracket after the coupon's number | `0000408266/37501 )` | `tmg6z` |
+| Tax flag misread | `14.83 EP` | `b0h8m` |
+| More items printed after a first totals block | | `j48t9`, `t8bov` |
+
+**Fix.** `src/services/costcoColumnPairing.js` (new, Costco only). It reads the item table as the two columns it is. Labels keep
+their printed order, amounts keep theirs, and each amount takes one label. Inside one column a tilt never changes the order.
+It answers only when the paper proves the pairing:
+- every item and coupon has its amount, and a minus never falls on an item;
+- the distance between the columns never jumps by a row (0.75 row at most; right pairings reach 0.66 on 159 captures);
+- the lines make the printed SUBTOTAL to the cent, and SUBTOTAL + TAX = TOTAL.
+
+An amount half hidden gets its missing digits back, and one digit misread under a pen is corrected (`az5f3`: 39.99 read as
+89.99), only when exactly one value closes the receipt and, for a misread digit, the printed item count and total discount agree.
+
+The parser uses it in two places (`readPairedColumns` in `costcoReceiptParser.js`): as one more candidate of the second pass,
+which runs only when the reading so far contradicts the paper; and to choose between two readings of the same lines paired
+differently (RC-61). Two coupon rules came with it: a `MULTIPLE` coupon under `20 @ 2.50` is judged per unit, and a stray bracket
+after a coupon's number is dropped.
+
+**Measured.**
+
+| Scans | Live parser right | New parser right | Made worse |
+|---|---|---|---|
+| All 108 exported (40 receipts) | 25 | 83 | 0 |
+| of which 23 (9 receipts) opened only after the code was final | 0 | 12 | 0 |
+| `lk6xt`: one receipt its shopper scanned ten times | 0 | 10 | 0 |
+
+"Right" means every amount and every total, against the lines reviewed on the desk, or against the photo where those were wrong.
+Of the 242 older fixtures 233 read the same and 9 moved: 6 that did not close now do, 2 had two prices swapped, 1 has the same
+lines. Forced on all 259 captures with word positions, the pairing answered 159 times and was never wrong. Parsing takes about
+20 % longer (on a PC, median 48 → 59 ms, slowest 1.24 → 1.42 s). Tests: `__tests__/costcoColumnPairing.test.js`, 15 of these receipts line by line; every
+rule was broken on purpose to see a test fail.
+
+**On production the gain is much smaller.** The hourly job reads the never-saved scans again (`unsaved_scans`). At 16:45 on 2026-12-28 it
+had read 300 of them with this parser: none got worse, and 6 more now prove themselves, of the 68 Costco scans that have items, a date
+and a total. The exported scans above all belong to receipts a shopper managed to save; these do not. One of the 6 is a paper of
+834.68 refused five times in three minutes on 2026-11-04 (203.40 read of 729.16); its shopper never saved a receipt.
+
+**Still not read: 187 never-saved Costco scans of 111 people**, 37 of whom have no receipt: 67 without one item, 43 without a date, 77
+whose lines do not make the total. Their causes are unknown. Nobody has replayed them: the export tool takes a saved receipt's id,
+and these have none.
+
+**Not fixed.**
+- **25 of the 108 scans are still misread.** On most, Vision returned no amount or no name for a line, or got more than one digit
+  wrong, so no pairing can be proven: `op9am` c2178, c2180 and c2181 (28° and folded), `udg85` ×4, `6to1z` c589, c590 and c592, `imxxl`
+  c562 and c563, `lz1hk` c1212 and c1214, `0i71g` ×2, `ojk8r` ×2, `bwj7w` ×2, `44y8h`, `z90dt` c2203, and the three below.
+- **The 0.75 row limit cannot be raised.** `op9am` c2181 is paired right and jumps 0.92 of a row; `lz1hk` c1212 is one row off at 0.88.
+- **`bwj7w`**: LUMIFY 36.99 read as 316.99. The repair replaces a digit, it never removes one, and this photo does not show the
+  printed item count that would prove it.
+- **A word right of the price loses the line**, on 2 of 302 captures: a word on the table (`30o3m` c2734, end of RC-93) and six `H` tax
+  flags read as one sideways word (`bwj7w` c2177). Neither scan closes without it. Proposed, not made: drop such a word before
+  the row is parsed.
+- **A pen mark right after an amount hides it from the pairing**: `5.99 )`, the edge of a circle drawn around the price (`30o3m`
+  c2542). Accepting the mark was tried and changes none of the 302 captures, so it was left.
+- **One digit misread with several candidates**: `54hyf` c2477 (eleven), `fcx78` c2199 (four), `2jymm` c882 (two). Left as read, and
+  flagged. Another photo of each reads right.
+- **Right but not provable by the server.** 8 of the 64 readings made by the pairing are right, but the shared check, which reads
+  the flat text only, cannot find their totals (`lk6xt` six times, `v0leb` c883, `imxxl` c559). The phone accepts them. The server
+  does not approve them by itself.
+
+**Stored receipts found wrong on the way** (compared with the photos; reviewed on the desk, still open on 2026-12-28):
+
+| Receipt | Stored | Paper |
+| --- | --- | --- |
+| `r_1797100221514_pjx21` | 1487739 KS WRAP 17.49; 1720359 DARE CRACKER 11.99 | 19.99; 9.49 (11.99 less 2.50) |
+| `r_1798034781970_szwwr` | 1448438 SWEETSIXTEEN 4.19; 500 SUCRE 6.39; 347937 POULET ROTI 7.00; two lines that are not on the paper, "DEPOSIT" 2.50 and "UNKNOWN FEE" 0.59 | 8.49 (10.99 less 2.50); 4.19; 7.99; no such lines |
+| `r_1795534841422_lz1hk` | 1717599 BOUNTY 26.49 | 25.99 (32.49 less 6.50) |
+
+The first two add up to the right total, so no check can flag them. No shopper was told a drop on these lines: their three queue
+entries were rejected or superseded. `lz1hk` counts one false missed drop of 0.50 (BOUNTY).
+
+**Cases** (scans read right, before → after; the figures are the paper's):
+
+| Receipt | Store | Paper | Before → after |
+| --- | --- | --- | --- |
+| `r_1793480874546_lk6xt` | Nepean #540, 2026-10-31 | 172.60 + 7.99 = 180.59 | 0 → 10 of 10 |
+| `r_1794585119257_v0leb` | Gloucester BCTR #802, 2026-10-24 | 209.39 + 3.38 = 212.77 | 0 → 4 of 4 |
+| `r_1797100221514_pjx21` | Gloucester BCTR #802, 2026-12-12 | 270.46 + 9.61 = 280.07 | 0 → 4 of 4 |
+| `r_1798073366368_ubs67` | Boucherville #532, 2026-12-19 | 32.13 + 4.34 = 36.47 | 0 → 4 of 4 |
+| `r_1797622606891_op9am` | Gloucester #1362, 2026-12-18 | 264.46 + 18.81 = 283.27 | 0 → 3 of 6 |
+| `r_1796754030074_4xv4z` | Vaudreuil #1213, 2026-12-08 | 271.85 + 23.59 = 295.44 | 0 → 3 of 3 |
+| `r_1796671770834_n0iob` | Trois-Rivières #518, 2026-12-07 | 228.64 + 14.37 = 243.01 | 1 → 3 of 3 |
+| `r_1796618865912_2vqnn` | Gloucester #1362, 2026-12-06 | 167.78 + 0.00 = 167.78 | 1 → 3 of 3 |
+| `r_1797560718969_az5f3` | Vaudreuil #1213, 2026-11-28 | 282.64 + 21.38 = 304.02 | 0 → 2 of 2 |
+| `r_1794837470975_y6r2g` | St-Hubert #1359, 2026-10-22 | 109.19 + 6.89 = 116.08 | 0 → 2 of 2 |
+| `r_1795638177587_69z97` | Gloucester #1362, 2026-11-25 | 94.11 + 6.04 = 100.15 | 0 → 2 of 2 |
+| `r_1797179000857_d1lpv` | Candiac #556, 2026-12-12 | 109.52 + 0.00 = 109.52 | 0 → 2 of 2 |
+| `r_1797457348538_4n1xc` | Anjou BCTR #1447, 2026-11-21 | 978.23 + 28.73 = 1,006.96 | 0 → 2 of 2 |
+| `r_1798034781970_szwwr` | St-Hubert #1359, 2026-12-03 | 83.89 + 5.46 = 89.35 | 0 → 2 of 2 |
+| `r_1797045224988_b0h8m` | Vaudreuil #1213, 2026-12-07 | 246.02 + 22.55 = 268.57 | 0 → 2 of 2 |
+| `r_1798151360808_j48t9` | Québec #503, 2026-12-24 | 79.35 + 7.51 = 86.86 | 0 → 2 of 2 |
+| `r_1795534841422_lz1hk` | Pointe-Claire #528, 2026-11-21 | 391.01 + 16.32 = 407.33 | 0 → 2 of 4 |
+| `r_1797862032897_tmg6z` | Sherbrooke #1367, 2026-12-19 | 335.57 + 1.25 = 336.82 | 1 → 2 of 2 |
+| `r_1798421418201_97pqq` | Anjou #1446, 2026-12-24 | 267.89 + 5.39 = 273.28 | 3 → 4 of 4 (c2610, sideways: six prices one row off, same total) |
+| `r_1797457151460_9mi3z` | Anjou BCTR #1447, 2026-11-25 | 555.62 + 83.20 = 638.82 | 0 → 1 of 1 (a total written by hand beside the paper) |
+| `r_1797703418222_t8bov` | Candiac #556, 2026-12-17 | 420.19 + 26.45 = 446.64 | 0 → 1 of 1 (a note written by hand was billed as two items) |
+| `r_1797692986737_z90dt` | Gatineau #542, 2026-12-18 | 336.86 + 8.09 = 344.95 | 0 → 1 of 2 |
+| `r_1794583073641_2jymm` | Sherbrooke #1367, 2026-11-12 | 257.52 + 8.35 = 265.87 | 0 → 1 of 2 |
+| `r_1793499515638_imxxl` | Vaudreuil #1213, 2026-10-22 | 360.89 + 17.13 = 378.02 | 0 → 1 of 3 (deleted by the shopper) |
+| `r_1793554859063_6to1z` | Nepean #540, 2026-10-26 | 190.16 + 12.05 = 202.21 | 0 → 1 of 4 (deleted by the shopper) |
+| `r_1791573195154_8y5tt` | Boisbriand #546, 2026-10-09 | 541.95 + 31.09 = 573.04 | c45, sideways |
+| `r_1791776785814_3mq8x` | Sherbrooke #1367, 2026-10-09 | 431.84 + 13.39 = 445.23 | c84 |
+| `r_1792722373237_t7iig` | Rimouski #1720, 2026-10-02 | 38.98 + 5.84 = 44.82 | c259 |
+| `r_1792728211191_tv798` | Windsor #534, 2026-10-03 | 750.79 + 45.35 = 796.14 | c266 |
+| `r_1794360709869_68zqn` | Vancouver #552, 2026-11-10 | 248.77 + 21.00 = 269.77 | c771, c772: two prices swapped, same total |
+| `r_1797180415700_f8fle` | Lévis #1186, 2026-11-29 | 447.53 + 47.82 = 495.35 | c1855 |
+| `r_1797991567139_b4g6q` | Surrey #55, 2026-12-22 | 319.83 + 3.00 = 322.83 | c2379 |
 
 ## Measure · How often the phone's first reading misses the printed subtotal (2026-12-28)
 

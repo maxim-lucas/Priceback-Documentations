@@ -16140,3 +16140,35 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   it. Details: `Technical/Receipt_Parser_Root_Causes.md`, RC-93.
 - **Detect next time:** `reconciles:fail` with a gap equal to one printed coupon.
 - **Prevent:** `costcoRc93.test.js`, and a before/after dump of every stored capture.
+
+## 438. A receipt read right to the cent was refused for its photo (RC-94, limits on production + Priceback #998, 2026-12-28)
+
+- **Area:** receipt quality check, phone and server.
+- **Symptom:** Start tracking refused with "What we read doesn't match your receipt", on a receipt whose items, tax and total were
+  all right. 15 of the 32 photo refusals of the last 90 days; 7 of the 30 people refused never saved a receipt afterwards.
+- **Root cause:** the photo rule looked only at the photo (tilt, faint words, angle), never at the reading, and its limits were
+  stricter than the parser needs: a 7 to 15° tilt reads as well as a straight photo. Edit could not help, no edit changes a photo.
+- **Fix:** wider limits, set on production without a deploy, and a reading that proves itself is never refused for its photo
+  (`shared/receiptChecks.provesItself`, one rule for the phone, the server and the desk). Limits, measurements and how to undo:
+  `Technical/Receipt_Photo_Quality_Gate.md`, *Good scans were refused*.
+- **Detect next time:** `receipt_quality_checks` with `refused_in_app` set and `metrics.read` closing to `metrics.printed`.
+- **Prevent:** before a refusal is switched on, or a limit moved, count how many of the refused readings were right.
+- **Lesson:** a gate that judges a sign (the photo) must ask about the result (the reading) first.
+
+## 439. Prices one row off and lost coupons on good Costco photos (RC-95, Priceback #999, 2026-12-28)
+
+- **Area:** Costco receipt parser, phone and server.
+- **Symptom:** a price or a coupon on the item above or below its own, items missing, lines that miss the subtotal. Sometimes only
+  two prices are swapped and every total still agrees.
+- **Root cause:** rows are rebuilt by height, and a row without letters (a coupon row) is folded into the nearest named row. A
+  tilt that changes down the page, or tight print on a straight page, puts it on the next item. One damaged row (a misread coupon
+  number, an amount half hidden) is enough to lose the rest. In the code since v2.8.2.
+- **Fix:** the item table is also read as two columns, labels and amounts, each in its printed order
+  (`src/services/costcoColumnPairing.js`). It answers only when the paper's own figures prove the pairing. Details and all cases:
+  `Technical/Receipt_Parser_Root_Causes.md`, RC-95.
+- **Measured:** 108 exported scans, 25 read right before and 83 after, none made worse. On the 23 opened only once the code was
+  final: 0 before, 12 after. On production's never-saved scans the gain is small: 6 more of 68 (RC-95, *On production*).
+- **Detect next time:** `reconciles:fail` on a sharp photo. Two swapped prices pass every check: only the photo shows them.
+- **Prevent:** `costcoColumnPairing.test.js`, 19 new captures in `receiptProdCaptures.test.js`, a before/after dump of every capture.
+- **Lesson:** test a cause by changing the input only. Straightening the rows repaired 1 of 47 scans, so tilt was not the whole
+  cause; setting the rows apart as well repaired 16, and the rest had a damaged row.
