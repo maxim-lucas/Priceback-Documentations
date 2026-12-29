@@ -16184,3 +16184,16 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Detect:** `select id from priceback.receipts where deleted_at is null and admin_reviewed_at is null and auto_review->'blockers' ? 'items_sold:fail' and auto_review->>'reparsedWith' is null`
   should be empty an hour after a scan.
 - **Files:** `backend/lib/receiptServerParse.js`, `backend/lib/badScanRepair.js`; tests `receiptServerParse.test.js`, `badScanRepairDb.test.js`.
+
+## 441. The price page gave a price without its warehouse (Priceback #1002, 2026-12-29)
+
+- **Symptom:** Price history shows "$2.97" and no warehouse name (item 2075539), and nothing at all about the place when it is opened
+  from a shopping list line that has no warehouse.
+- **Root cause:** the only line naming the warehouse was "In stock at X", drawn only for an in-stock reading (since #863, 2026-12-05).
+  Out of stock, or no reading: no name. The shopping list (#983) also opens the page with neither a warehouse nor a place, and the
+  page ignored the `place` the server answers with. The cart button itself removed nothing.
+- **Fix:** "In stock at X" when in stock, else "At X"; with no warehouse, the server's place ("Lowest price across Canada").
+- **Not a bug, same report:** no saving and no end date on 2075539 and 2025463. Neither has a row in `priceback.savings`. 2075539 is a
+  clearance (its shelf price went 12.99, 9.99, 6.97, 2.97) and 2025463 has been 299.99 since we first read it. The section is drawn only
+  for an official saving.
+- **Files:** `src/screens/WarehousePriceHistoryScreen.js`; tests `warehousePriceHistory.test.js`, `productPagePricesFirst.test.js`.

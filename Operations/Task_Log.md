@@ -16,6 +16,15 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-29 — Price history: the warehouse is always named (Priceback #1002)
+
+- **Asked (Maxim):** *"since the first version added the add to shopping list button, the price history doesnt show anymore the
+  warehouse for the price, and the saving section and the saving end date (my examples : 2075539, 2025463) fix this"*.
+- **Done:** the warehouse is named under every price, in stock or not ("In stock at" stays for in stock only, his 2026-12-05 rule).
+  Opened with no warehouse, the page says the place the price is for. Bugs #441. App only: needs a store build.
+- **Found:** neither item has an official saving on file, so there is no saving or end date to show. 2075539 is a clearance.
+- **Open (Maxim):** whether a clearance should show its earlier price ("was 12.99") in the saving's place. Not built: a new rule.
+
 ### 2026-12-28 — The receipt in review (`y2sds`): corrected, and why the server had not done it (RC-96)
 
 - **Asked (Maxim):** *"fix the receipt in the review and fix the root cause too and merge"*.
