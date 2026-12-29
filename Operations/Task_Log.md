@@ -16,6 +16,14 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-29 — Price history: a clearance says its earlier price (Priceback #1003)
+
+- **Asked (Maxim):** *"yes, show the highest price we've seen for clearance items"*.
+- **Done:** "Was $12.99, now $2.97" under the price, .97 and .88 endings, no official saving running. Rule 11 of
+  `Technical/Price_History_Rules.md`. App only: needs a store build.
+- **Built so:** .88 counts as a clearance (the page calls it "Store clearance"); .00 (manager markdown) does not. The price page only, not the lists.
+- **Measured:** 502 of Ontario's 937 .97 prices have a higher price on file. Our prices start on 2026-11-04, so an earlier price is unknown.
+
 ### 2026-12-29 — Price history: the warehouse is always named (Priceback #1002)
 
 - **Asked (Maxim):** *"since the first version added the add to shopping list button, the price history doesnt show anymore the
@@ -23,7 +31,7 @@
 - **Done:** the warehouse is named under every price, in stock or not ("In stock at" stays for in stock only, his 2026-12-05 rule).
   Opened with no warehouse, the page says the place the price is for. Bugs #441. App only: needs a store build.
 - **Found:** neither item has an official saving on file, so there is no saving or end date to show. 2075539 is a clearance.
-- **Open (Maxim):** whether a clearance should show its earlier price ("was 12.99") in the saving's place. Not built: a new rule.
+- **Then (Maxim):** *"yes, show the highest price we've seen for clearance items"*: entry above.
 
 ### 2026-12-28 — The receipt in review (`y2sds`): corrected, and why the server had not done it (RC-96)
 
