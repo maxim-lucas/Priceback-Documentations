@@ -16281,3 +16281,65 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Old builds:** no version has ever read these two fields (every release tag since 3.0.0 searched).
 - **Prevent:** `accountBlockDb` test on the history a phone receives.
 - **Lesson:** hiding something on the screen is not hiding it. When a rule hides a thing from shoppers, search every answer the server sends for its id.
+
+## 447. Good receipts waited for a person: refusals taught the app the wrong thing, and seven printed shapes were misread (RC-100, RC-101, RC-110 to RC-116, Priceback #1012, 2026-12-30)
+
+- **Area:** the app's approval at lower confidence (`receiptApprovalLearning`, `receiptAutoApproval`), Costco receipt parser, the paper checks.
+- **Symptom:** more receipts in *Receipt review* than before, most of them clear photos with the right lines, held by one check: *the photo does not
+  show the item count*, *7 articles printed, 8 read*, *price not on the paper*.
+- **Root cause, the approval (RC-110):** a refusal counted against every check the receipt left open. Refused copies and unreadable totals took "the
+  count is not in the photo" just under the 90 % it needs, so the app stopped accepting it. Nobody had ever refused a receipt for it.
+- **Root cause, the reading:** a misread eco fee was one more article (111); a cut "2 @" lost its item number (112); an amount was taken for an item
+  number in a pack sold by weight (113); the TAX was read as the article count (114); a price printed with a stray mark was "not on the paper" (115);
+  the warehouse's number was taken for the item's (116); the reading without the TAX won a tie (101).
+- **Fix:** one rule for each. `Technical/Receipt_Parser_Root_Causes.md`, RC-110 to RC-116; the approval's rules: `Technical/Receipt_Approval_Learning.md`.
+- **Repair:** none by hand. The sweep reads each waiting receipt again with the new parser, then judges it.
+- **Detect next time:** Railway's log, `[auto-approve] learned from …`: a check whose rate falls under 90 % while people approve the receipts it holds.
+- **Prevent:** 13 new captures with their printed figures, `receiptApprovalHistoryDb`, and 28 deliberate mistakes, each caught by a test.
+- **Lesson:** a refusal says "something is wrong", not "everything left open is wrong". Learn only from what explains it.
+
+## 448. A screenshot's receipt was saved on the date of the page behind it (RC-117, Priceback #1015, 2026-12-30)
+
+- **Area:** Costco receipt parser (the purchase date), the check of a stored date, the server's second reading.
+- **Symptom:** a receipt scanned from a screenshot of the Costco app is dated a few days off, so its price-match window ends on the wrong day. On the
+  desk: *the date is not on the paper*.
+- **Root cause:** the parser took the first date of the text. A screenshot also shows the page behind the receipt, and its dates come first.
+- **Fix:** the purchase date is read from the register's own stamps (`shared/costcoRegisterStamp.js`): a 24-hour time, never am or pm. With no stamp in
+  sight the app asks the shopper, as for any unread date.
+- **Installed builds:** the server corrects the stored date by itself, and the phone takes it at its next sync.
+- **Repair:** none by hand. The one receipt saved on a wrong day was corrected, then approved, by the app after the deploy.
+- **Detect next time:** Railway's log, `[server-parse] … purchase date A -> B`.
+- **Prevent:** `costcoRc117`, `receiptServerParse`, `adminReviewEditingDb`, one new capture, 25 deliberate mistakes, each caught by a test.
+- **Lesson:** a screenshot carries text that is not the receipt. Say what the register prints, and read only that.
+
+## 449. Good receipts wore "Would refuse" on the desk (Priceback #1016, Priceback-Admin #67, 2026-12-30)
+
+- **Area:** receipt quality check: the list's badge, the receipt's card, the *Would refuse* filter.
+- **Symptom:** clear receipts, read right, flagged *Would refuse* in the waiting list.
+- **Root cause:** the badge showed the trial's stored verdict. It is judged once, on the phone's own reading, for all five families of reasons, while the
+  app refuses only for the families switched on. It never changed after the server corrected the reading.
+- **Fix:** one function, `receiptQualityCheck.asItStands`: *would the app refuse this receipt as it stands now*. Only a family switched on counts, and
+  never when the paper proves the reading. The filter is its SQL twin. The stored verdict and the trial's scoreboard are untouched. The card shows the
+  other reasons as *Noted by the trial, not refused*.
+- **Prevent:** `receiptQualityCheck` and `receiptQualityDb` (the badge, the filter, the card and the label's answer say the same), 12 deliberate mistakes.
+- **Lesson:** a trial's figure is for the trial. Where a person decides, say what the app does today.
+
+## 450. A receipt read right to the cent stayed held: the second reading asked for more proof than the approval (Priceback #1015, 2026-12-30)
+
+- **Area:** `receiptServerParse`, which reads a waiting receipt again with the newest parser.
+- **Symptom:** the newest parser reads the whole paper, the answer is `not_proven`, and the receipt waits with its wrong lines.
+- **Root cause:** a tilted photo gives the totals block's amounts before their labels, so no SUBTOTAL or TOTAL is read there. The approval accepts such a
+  reading when the amount paid, printed below, says so (`provenLines`). The second reading asked for the block itself.
+- **Fix:** `settled`: proven by the block, or by the approval's own rule **and** the printed article count.
+- **Case:** `r_1798656242057_xay2v`, Boucherville #532, 2026-12-29: 104.90 + 12.72 = 117.62, 10 articles. A person had put it right before the deploy.
+- **Prevent:** two tests in `receiptServerParse`, 4 deliberate mistakes caught.
+- **Lesson:** two steps that judge the same reading use the same proof, or the stricter one decides alone.
+
+## 451. A large photo could fail at the upload's first check (Priceback #1014, 2026-12-30)
+
+- **Area:** `POST /api/ocr`, the desk's flyer page.
+- **Symptom:** one scan answered with a server error before its photo was read.
+- **Root cause:** the check that the upload is a picture ran one pattern over the whole text, up to 10 MB.
+- **Fix:** `backend/lib/base64File.js` reads the text once, for both routes. The same photos are accepted and refused.
+- **Prevent:** the same answer as the old check on 20,000 texts, the largest scan in 36 ms, 10 deliberate mistakes caught.
+- **Lesson:** an upload is read once, whatever its size or shape.
