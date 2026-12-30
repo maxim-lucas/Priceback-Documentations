@@ -16130,6 +16130,21 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Detect next time:** a receipt that closed to its total before an edit and no longer does after "Add discount".
 - **Prevent:** `addedDiscount.test.js`, `scanScreenAddDiscount.test.js`, the "+ Add discount" block in `detailScreenEditor.test.js`.
 
+## 436. A misread "Membre" let the membership number through to the server (found 2026-12-28, Priceback #996, 2026-12-30)
+
+- **Area:** receipt cleanup (phone), receipt storage (server). **Ships:** the server on 2026-12-30; the phone in the build after 4.2.4.
+- **Symptom:** a receipt's stored text (`raw_ocr`, `header_ocr`) could hold a membership number.
+- **Root cause:** the cleanup knew the label by a list of spellings. OCR kept finding others ("embre", "lember", "Membra",
+  "Memore", "Mentre", "Menure", "Meme"), or put a mark or a space in front of or inside the number. The header kept such a line
+  as part of the address. The server stored whatever the phone sent.
+- **Fix:** one rule, `shared/memberNumber.js`, with two signals: a word at most two letters from MEMBER / MEMBRE followed by a
+  long number, or 12 digits starting with 11 anywhere except on a date stamp. Used by the cleanup, the header, the fixture
+  scrub, the AI readers' header line, and `receiptsRepo.create`, which protects every installed build. The tolerance for a
+  misread label is `shared/damagedWord.js`, the same as the SUBTOTAL row's and the eco fee's.
+- **Detect next time:** run `maskMemberNumbers` over the stored text and list the lines it changes, digits hidden.
+- **Prevent:** `memberNumber.test.js` (every leaked shape), `receiptMemberIdDb.test.js` (what the server stores).
+- **Lesson:** a masking rule that lives only on the phone never reaches the builds already installed. Mask where it is stored too.
+
 ## 437. A Costco coupon was not taken off when its amount lost its decimal point (RC-93, fix in Priceback #997, 2026-12-28)
 
 - **Area:** Costco receipt parser, phone and server.
