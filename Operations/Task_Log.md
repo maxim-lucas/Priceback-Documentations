@@ -16,6 +16,30 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-29 — Costco scans nobody could read, never-saved receipts, four receipts corrected (RC-97 to RC-109)
+
+- **Asked (Maxim):** *"yes for all"*, twice, and *"merge and deploy once the tests pass"*.
+  - 12-28: export the unread scans to find out why; save the good receipts shoppers scanned and never saved, with no charge and no notice, 3 first
+    and checked; correct the wrong prices of `pjx21`, `szwwr`, `lz1hk` after a backup.
+  - 12-29: fix the coupon of a product scanned twice, and deploy; take the amount paid for a TOTAL that lost its first digit, only when subtotal plus
+    tax is exactly that amount; correct `9sgfp` after a backup.
+- **Done, unread scans:** all 185 photos looked at. 29 read now, 0 before; 15 more are sideways photos, fixed on the phone; the rest were mostly not a
+  whole receipt, or not one at all. Priceback #1004 and #1007 (Bugs #442, #443), RC-97 to RC-109 with the count of what each scan was. The export was
+  deleted from the computer.
+- **Done, never-saved receipts:** the first 3 on 12-29 at 00:11, checked. Automatic saving on since 18:13; its first run (18:45) saved **106 receipts for
+  82 shoppers**, 29 of whom had none at all. Each one compared with its scan: same date, lines, tax and total. No charge, no notice. The app approved
+  101 of them by itself; 5 wait on the desk (`Technical/Unsaved_Scans.md`).
+- **Done, four receipts:** corrected and checked (runbook rows). No notice. `lz1hk` keeps its claims.
+- **Found:** two scans that proved themselves had a coupon on the wrong item (RC-97), and one of the first 3 saved receipts sent a "missed drop" push
+  (Bugs #444, Priceback #1008). Automatic saving waited for both fixes.
+- **Live:** #1004 at 13:53, #1007 at 17:58, #1008 at 18:12 Toronto (API commit `8a1c0b48`, `/health` ok).
+  The phone's own reading, and RC-107, come with the next store build.
+- **Open:**
+  - `r_1797905598093_6bwen` (Boucherville #532) is stored wrong: root causes, *Open* after RC-109. Not corrected: Maxim's word.
+  - Branch `fix/costco-nocfu` (RC-100, RC-101) can go now. RC-104 already reads its receipt; only its tie rule is left to add.
+  - Priceback #996 also rebuilds the parser bundle: rebase it and build again before merging.
+  - Missed-drop pushes have no night hold: 63 of the 88 sent in 30 days left between 21:00 and 08:00 Toronto. Not changed.
+
 ### 2026-12-29 — Price history: a clearance says its earlier price (Priceback #1003)
 
 - **Asked (Maxim):** *"yes, show the highest price we've seen for clearance items"*.
@@ -55,7 +79,7 @@
   83 after, none worse. On production's never-saved scans: 6 more read right at the first hourly run, none worse.
 - **Live:** the limits since 13:00 Toronto (no deploy), #998 at 13:53, #999 at 16:16 (API commit `5c206446`, `/health` ok). The phone's
   own code gets both with the next store build; until then it follows the new limits only.
-- **Open:**
+- **Open** (the first three points are done or answered in the 2026-12-29 entry above):
   - Three stored receipts have wrong prices (`pjx21`, `szwwr`, `lz1hk`: RC-95, *Stored receipts found wrong*). Not corrected.
   - 80 receipts of 63 shoppers read right and were never saved (20 of them have no receipt at all; 22 receipts are under 30 days
     old). The server cannot tell why. Not the warehouse confirmation: the share is 7.7 % before v4.0.5 and 9.0 % since. Saving them is

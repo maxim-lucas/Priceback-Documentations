@@ -25,7 +25,7 @@ retake only (Maxim's decision, 2026-10-27).
 
 | Family (admin switch) | Reason | Fires when |
 |---|---|---|
-| Photo (`RECEIPT_QUALITY_REFUSE_PHOTO`) | `photo_rotated` | more than 50 % of the words carry no upright baseline: upside down or sideways |
+| Photo (`RECEIPT_QUALITY_REFUSE_PHOTO`) | `photo_rotated` | more than 50 % of the words carry no upright baseline: upside down or sideways. The measure also says which way (`turnDeg`, 90 / 180 / 270 clockwise), and the phone turns the photo upright before its second reading, so before this check (RC-107, next store build) |
 | | `photo_tilted` | the median baseline angle is above **15°** (7° until 2026-12-28) |
 | | `photo_faint` | more than **20 %** of the words read with confidence < 0.72 (fading, glare, blur); 15 % until 2026-12-28 |
 | | `photo_too_far` | the median word height is below 10 px of a 1200-px-wide frame |

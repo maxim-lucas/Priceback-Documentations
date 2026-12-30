@@ -155,7 +155,7 @@ The reasoning is also recorded next to the CASL note at
 | Pass | Audience (all: active, token, master not off) | Sends |
 |---|---|---|
 | Referral nudge | first-ever price-drop notification sent in `[slot−48 h, slot−24 h)`; latest `marketing_push` = granted; never referred anyone; `REFERRAL_REFERRER_CREDITS > 0` | once per user, ever |
-| Monthly recap | slot on the 1st; explicit `notifMonthlyRecap` row; ≥ 1 live receipt uploaded last month (America/Toronto) | once a month |
+| Monthly recap | slot on the 1st; explicit `notifMonthlyRecap` row; ≥ 1 live receipt uploaded last month (America/Toronto), not counting one the server saved from an old scan (Bugs #444) | once a month |
 | Scan reminders | explicit `notifScanReminders` row; `days = floor((slot − anchor)/1 day)` is a positive multiple of `SCAN_REMINDER_DAYS` (7) | every 7 days of silence |
 
 - **The scan-reminder anchor** is the newest receipt `created_at`,

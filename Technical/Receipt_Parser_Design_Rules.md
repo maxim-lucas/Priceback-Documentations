@@ -118,7 +118,12 @@ the labels). **Not yet, and why** (each step was measured on the corpus and not 
 
 **Tilt before OCR.** The high-res second OCR pass (run only when the first parse is not fully confident) turns a photo
 measured at ≥ 2° of tilt straight before reading it again (`straightenFor`, `measurePhoto().tiltSignedDeg`); the
-better parse is adopted as before. Curl and fold stay in the geometry (RC-12).
+better parse is adopted as before. A photo whose words mostly run sideways or upside down (`measurePhoto().turnDeg`) is
+turned upright whole, and only then resized: its width was the receipt's length (RC-107). Curl and fold stay in the geometry
+(RC-12).
+
+**One tolerant SUBTOTAL label (RC-104).** `SUBTOTAL` / `SOUS-TOTAL` alone on its line with its amount, two letters wrong at
+most, is `damagedSubtotalWord` here; the parser and the column pairing call it. No consumer keeps its own pattern.
 
 ## 3. Rules
 
@@ -172,7 +177,8 @@ better parse is adopted as before. Curl and fold stay in the geometry (RC-12).
     subtotal; a stray mark Vision reads alone on a line (`#`, `•`, `.`) or in front of an amount does not end the block
     (RC-39). **One exception to "never guessed" (Maxim, 2026-11-13: "yes"; RC-56, #579):** a TOTAL row misread by one
     digit is the amount paid printed below the block, when and only when that amount is exactly the block's own
-    SUBTOTAL + TAX, the TOTAL as read has the same number of digits and differs in one, the amount is printed above the
+    SUBTOTAL + TAX, the TOTAL as read has the same number of digits and differs in one, carries one digit too many in front,
+    or lacks its first digit (`280.45` for 1,280.45: Maxim, 2026-12-29, RC-109, #1007), the amount is printed above the
     footer, and only one reading of the block gives it (`bound.total = "payment"`). The SUBTOTAL and the TAX are never
     taken from below. The items-sold count comes from BOTH
     counters (summary and footer); a count printed beside its label beats a scanned one; two printed counts that
