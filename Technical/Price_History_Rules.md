@@ -81,6 +81,12 @@ change he did not ask for is a bug.
     with round values and dashed grid lines, the current price in a pill at the line's end, dates along the bottom, a
     touch shows the price that day and what it is. The component draws only; it holds no rule and no text of its own.
 
+11. **A clearance says its earlier price** (Maxim, 2026-12-29: *"show the highest price we've seen for clearance items"*). On the
+    shopper's price page, a price ending in .97 or .88 with no official saving running reads "Was $12.99, now $2.97", in the
+    saving's place. The earlier price is the official line's highest at that place (the top of the chart). It is never called a
+    saving and has no end date: Costco gives none. Not said for an old reading, a per-kg price, or a price never seen higher.
+    Defined in `src/screens/WarehousePriceHistoryScreen.js` (`clearanceWas`).
+
 ## One definition each
 
 | Rule | Defined in | Its twin |

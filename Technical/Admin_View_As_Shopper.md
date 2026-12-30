@@ -22,7 +22,7 @@ Admin · Accounts →
 | Section | Content |
 |---|---|
 | Header | masked email (`s•••@gmail.com`), 8-char account ref, plan, province, language, OS + last seen |
-| What's going on | diagnosis cards: hidden drops (and the credits needed to unlock them), no push token, alerts muted, no receipts, empty receipts, unsupported store, all windows closed, suspended account |
+| What's going on | diagnosis cards: hidden drops (and the credits needed to unlock them), no push token, alerts muted, no receipts, empty receipts, unsupported store, all windows closed, suspended account; since 2026-12-30 also a blocked account and the drops an admin locked (`Admin_Block_And_Drop_Locks.md`) |
 | Their home screen | credits, open drops, $ to claim, lifetime claimed; the **exact `LockedDropCard`** the shopper sees when drops are hidden; alert status |
 | Receipts | each receipt (store, warehouse, date, window days left); each line with its printed label, product name, SKU and, per drop: **"Shopper sees: …"** + the new price, saving and credits charged |
 | Credit history | the last 50 ledger rows, labelled the way the shopper's Credit History labels them |

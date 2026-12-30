@@ -16130,16 +16130,154 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Detect next time:** a receipt that closed to its total before an edit and no longer does after "Add discount".
 - **Prevent:** `addedDiscount.test.js`, `scanScreenAddDiscount.test.js`, the "+ Add discount" block in `detailScreenEditor.test.js`.
 
-## 436. A misread "Membre" let the membership number through to the server (2026-12-28)
+## 436. A misread "Membre" let the membership number through to the server (found 2026-12-28, Priceback #996, 2026-12-30)
 
-- **Area:** receipt cleanup (phone), receipt storage (server). **Ships:** the server at the merge; the phone in the build after 4.2.4.
-- **Symptom:** `receipts.raw_ocr` or `header_ocr` holds a full membership number. 17 of 1,059 stored receipts.
+- **Area:** receipt cleanup (phone), receipt storage (server). **Ships:** the server on 2026-12-30; the phone in the build after 4.2.4.
+- **Symptom:** a receipt's stored text (`raw_ocr`, `header_ocr`) could hold a membership number.
 - **Root cause:** the cleanup knew the label by a list of spellings. OCR kept finding others ("embre", "lember", "Membra",
   "Memore", "Mentre", "Menure", "Meme"), or put a mark or a space in front of or inside the number. The header kept such a line
   as part of the address. The server stored whatever the phone sent.
 - **Fix:** one rule, `shared/memberNumber.js`, with two signals: a word at most two letters from MEMBER / MEMBRE followed by a
   long number, or 12 digits starting with 11 anywhere except on a date stamp. Used by the cleanup, the header, the fixture
-  scrub, the AI readers' header line, and `receiptsRepo.create`, which protects every installed build.
+  scrub, the AI readers' header line, and `receiptsRepo.create`, which protects every installed build. The tolerance for a
+  misread label is `shared/damagedWord.js`, the same as the SUBTOTAL row's and the eco fee's.
 - **Detect next time:** run `maskMemberNumbers` over the stored text and list the lines it changes, digits hidden.
 - **Prevent:** `memberNumber.test.js` (every leaked shape), `receiptMemberIdDb.test.js` (what the server stores).
 - **Lesson:** a masking rule that lives only on the phone never reaches the builds already installed. Mask where it is stored too.
+
+## 437. A Costco coupon was not taken off when its amount lost its decimal point (RC-93, fix in Priceback #997, 2026-12-28)
+
+- **Area:** Costco receipt parser, phone and server.
+- **Symptom:** one line stored at its price before the coupon, and lines that add up to exactly one coupon more than the
+  printed subtotal ($3.00).
+- **Root cause:** the text came back with `300-` for `3.00-`. An amount without a decimal point is not money to any rule.
+- **Fix:** read as cents only under its own coupon row, with the trailing minus and the item it names above it, priced over
+  it. Details: `Technical/Receipt_Parser_Root_Causes.md`, RC-93.
+- **Detect next time:** `reconciles:fail` with a gap equal to one printed coupon.
+- **Prevent:** `costcoRc93.test.js`, and a before/after dump of every stored capture.
+
+## 438. A receipt read right to the cent was refused for its photo (RC-94, limits on production + Priceback #998, 2026-12-28)
+
+- **Area:** receipt quality check, phone and server.
+- **Symptom:** Start tracking refused with "What we read doesn't match your receipt", on a receipt whose items, tax and total were
+  all right. 15 of the 32 photo refusals of the last 90 days; 7 of the 30 people refused never saved a receipt afterwards.
+- **Root cause:** the photo rule looked only at the photo (tilt, faint words, angle), never at the reading, and its limits were
+  stricter than the parser needs: a 7 to 15° tilt reads as well as a straight photo. Edit could not help, no edit changes a photo.
+- **Fix:** wider limits, set on production without a deploy, and a reading that proves itself is never refused for its photo
+  (`shared/receiptChecks.provesItself`, one rule for the phone, the server and the desk). Limits, measurements and how to undo:
+  `Technical/Receipt_Photo_Quality_Gate.md`, *Good scans were refused*.
+- **Detect next time:** `receipt_quality_checks` with `refused_in_app` set and `metrics.read` closing to `metrics.printed`.
+- **Prevent:** before a refusal is switched on, or a limit moved, count how many of the refused readings were right.
+- **Lesson:** a gate that judges a sign (the photo) must ask about the result (the reading) first.
+
+## 439. Prices one row off and lost coupons on good Costco photos (RC-95, Priceback #999, 2026-12-28)
+
+- **Area:** Costco receipt parser, phone and server.
+- **Symptom:** a price or a coupon on the item above or below its own, items missing, lines that miss the subtotal. Sometimes only
+  two prices are swapped and every total still agrees.
+- **Root cause:** rows are rebuilt by height, and a row without letters (a coupon row) is folded into the nearest named row. A
+  tilt that changes down the page, or tight print on a straight page, puts it on the next item. One damaged row (a misread coupon
+  number, an amount half hidden) is enough to lose the rest. In the code since v2.8.2.
+- **Fix:** the item table is also read as two columns, labels and amounts, each in its printed order
+  (`src/services/costcoColumnPairing.js`). It answers only when the paper's own figures prove the pairing. Details and all cases:
+  `Technical/Receipt_Parser_Root_Causes.md`, RC-95.
+- **Measured:** 108 exported scans, 25 read right before and 83 after, none made worse. On the 23 opened only once the code was
+  final: 0 before, 12 after. On production's never-saved scans the gain is small: 6 more of 68 (RC-95, *On production*).
+- **Detect next time:** `reconciles:fail` on a sharp photo. Two swapped prices pass every check: only the photo shows them.
+- **Prevent:** `costcoColumnPairing.test.js`, 19 new captures in `receiptProdCaptures.test.js`, a before/after dump of every capture.
+- **Lesson:** test a cause by changing the input only. Straightening the rows repaired 1 of 47 scans, so tilt was not the whole
+  cause; setting the rows apart as well repaired 16, and the rest had a damaged row.
+
+## 440. A misread receipt stayed in the review queue although the server's parser reads it right (RC-96, Priceback #1000 + #1001, 2026-12-28)
+
+- **Symptom:** the desk holds a Costco receipt with `items_sold:fail` and every other check green. Lines and prices do not match the photo.
+  `auto_review` has no `reparsedWith`, so the server never read it again.
+- **Root cause:** `receiptServerParse.reparseReceipt` left alone any reading whose sums are right. Prices swapped between lines keep
+  every sum; the printed count is the only figure that shows it.
+- **Fix:** sums right but count failed = read again; adopted only when the new reading makes the sums and the count. #1001: a product
+  once misfiled as a fee is watched again after its repair (`badScanRepair`).
+- **Detect:** `select id from priceback.receipts where deleted_at is null and admin_reviewed_at is null and auto_review->'blockers' ? 'items_sold:fail' and auto_review->>'reparsedWith' is null`
+  should be empty an hour after a scan.
+- **Files:** `backend/lib/receiptServerParse.js`, `backend/lib/badScanRepair.js`; tests `receiptServerParse.test.js`, `badScanRepairDb.test.js`.
+
+## 441. The price page gave a price without its warehouse (Priceback #1002, 2026-12-29)
+
+- **Symptom:** Price history shows "$2.97" and no warehouse name (item 2075539), and nothing at all about the place when it is opened
+  from a shopping list line that has no warehouse.
+- **Root cause:** the only line naming the warehouse was "In stock at X", drawn only for an in-stock reading (since #863, 2026-12-05).
+  Out of stock, or no reading: no name. The shopping list (#983) also opens the page with neither a warehouse nor a place, and the
+  page ignored the `place` the server answers with. The cart button itself removed nothing.
+- **Fix:** "In stock at X" when in stock, else "At X"; with no warehouse, the server's place ("Lowest price across Canada").
+- **Not a bug, same report:** no saving and no end date on 2075539 and 2025463. Neither has a row in `priceback.savings`. 2075539 is a
+  clearance (its shelf price went 12.99, 9.99, 6.97, 2.97) and 2025463 has been 299.99 since we first read it. The section is drawn only
+  for an official saving.
+- **Files:** `src/screens/WarehousePriceHistoryScreen.js`; tests `warehousePriceHistory.test.js`, `productPagePricesFirst.test.js`.
+
+## 442. Good Costco scans that no reading could prove: 28 papers and 15 sideways photos (RC-97 to RC-107, Priceback #1004, 2026-12-29)
+
+- **Area:** Costco receipt parser, phone and server; the phone's photo step (RC-107).
+- **Symptom:** a clear receipt is refused, or never becomes one. On the desk: *Scans never saved* → unreadable, with a sharp photo.
+- **Root cause:** not one. A coupon that names the wrong item or none (97); the French app screen read as English (98); a date only the barcode
+  number holds (99); a dash of the next row taken as a minus, so a purchase became a refund (102); a mark glued to an amount or a number (103);
+  a damaged SUBTOTAL label (104); another receipt's total on the screen (105); the server judging another text than the one it saves (106); a
+  photo lying on its side, shrunk by its width until its letters are tiny (107).
+- **Fix:** one rule for each, in Costco's own modules. `Technical/Receipt_Parser_Root_Causes.md`, from *Study · 185 Costco scans*.
+- **Two of these were worse than a refusal:** a coupon on the wrong item keeps every sum right, so the reading "proved itself" with two wrong
+  prices. Found only by comparing 97 readable scans with a second reading. Automatic saving stayed off because of it.
+- **Detect next time:** `unsaved_scans` still `unreadable` with a sharp photo. Two prices swapped by a coupon show on the photo only.
+- **Prevent:** `costcoUnreadScans`, `costcoCouponPlacement` and `costcoRc98Rc99` tests, and the before/after dump of 389 captures.
+- **Lesson:** look at the photos before counting on the parser. 134 of the 185 were not a whole receipt, or not one at all: no parser reads them.
+
+## 443. A coupon moved to the product between two scans of the same item; a TOTAL without its first digit (RC-108, RC-109, Priceback #1007, 2026-12-29)
+
+- **Area:** Costco receipt parser, phone and server.
+- **Symptom:** a product is a few dollars cheaper than on the paper, the same product scanned twice shows two prices, and the total is right. Or a
+  total of 280.45 on a receipt of 1,280.45.
+- **Root cause:** a second scan of a product joins its first line, so "the item parsed last" was not the end of the list. The TOTAL rule took the
+  amount paid for a digit misread or added, not for one lost.
+- **Fix:** the engine tells the coupon rule which line it filed last. The amount paid also stands for a TOTAL without its first digit, only when it
+  is exactly SUBTOTAL + TAX (Maxim, 2026-12-29).
+- **Blast radius:** 906 scans of 35 days compared: 6 moved, each to its paper.
+- **Prevent:** `costcoCouponPlacement`, `costcoReceiptSections`, `costcoUnreadScans` and `receiptParsingShared` tests.
+
+## 444. A receipt the server saved from an old scan told its shopper "You missed 1 price drop" (Priceback #1008, 2026-12-29)
+
+- **Area:** never-saved scans (`lib/unsavedScans`), missed drops, the monthly recap.
+- **Symptom:** a push at 04:51: "The saving ended before your receipt was checked: scan your receipts right after shopping". The shopper had scanned on
+  time. The app had failed to read the scan.
+- **Root cause:** saving a scan sends no notice by rule, but two jobs react to the receipt merely being there: the missed drops (at the next price
+  sweep) and the monthly recap (it counts receipts by the day they were created).
+- **Fix:** one definition, `unsavedScans.savedFromScanSql` (the receipt source only `saveScan` writes). Both jobs leave these receipts out. Real drops on
+  them are unchanged: a person approves each one.
+- **Blast radius:** one shopper, from the first three receipts saved. Found before the switch was turned on: it would have been about 38 pushes, and
+  46 recaps on January 1.
+- **Prevent:** `unsavedScansDb` test *sends no notice of its own*.
+- **Lesson:** "no notice" is not only what the saving code sends. List every job that reads the new row.
+
+## 445. The desk counted old scans as scanned today: the server had just saved them (Priceback #1009, 2026-12-29)
+
+- **Area:** never-saved scans (`lib/unsavedScans`), every count of scans on the desk, the admins' "new receipts scanned" push, the scan reminder.
+- **Symptom:** Home, *Receipts scanned · Today*, jumped to several times a normal day. Most of the receipts were long expired. It looked like the
+  parser had changed the scan dates.
+- **Root cause:** `receipts.created_at` is the date every screen calls "scanned on". A phone uploads a receipt as it scans it, so the column's default
+  (now) is right. `saveScan` saves a scan days or months later and left the default: scans from October to December were dated December 29.
+- **Not the parser:** the receipts saved by phones agree with the scan time in their id (`r_<ms>_…`), but for one that its phone sent a day late.
+- **Fix:** `receiptsRepo.create` takes an optional `scannedAt`; only `saveScan` passes it. The upload route never does. The rows were corrected on
+  production after a backup, each to the time of its own scan.
+- **Blast radius:** the desk only. Since 3.6.0 the phone reads the scan date from the receipt id, so shoppers saw the right day. Prices are filed by
+  purchase date. No charge, no push. Left as it was, all those shoppers would have had their weekly scan reminder on the same day.
+- **Detect next time:** `created_at` against the time in the id, for every receipt:
+  `created_at - to_timestamp(substring(id from '^r_([0-9]{13})_')::bigint / 1000.0) > interval '1 day'`.
+- **Prevent:** `unsavedScansDb` test *dated by its scan: not one of today's scans, on any screen*.
+- **Lesson:** a row written late needs the date of the event, not of the writing. Same lesson as #444: list every reader of the new row.
+
+## 446. The credit history sent to the phone named the product of a hidden price drop (Priceback #1011, 2026-12-30)
+
+- **Area:** `GET /api/me/credits`, `GET /api/me/bootstrap`, locked price drops.
+- **Symptom:** none on screen. Found by a review of the Block button before its merge.
+- **Root cause:** the app hides a drop charged below 0 ("Hidden price drop"), but the charge's row in the credit history was sent whole: `ref` holds the
+  receipt line, `productId` the product. Reading the app's traffic was enough to know which product to claim. Refund rows too.
+- **Fix:** `creditsRepo.listForShopper` empties both fields on the rows about a drop. The desk keeps them (`listForUser`).
+- **Old builds:** no version has ever read these two fields (every release tag since 3.0.0 searched).
+- **Prevent:** `accountBlockDb` test on the history a phone receives.
+- **Lesson:** hiding something on the screen is not hiding it. When a rule hides a thing from shoppers, search every answer the server sends for its id.

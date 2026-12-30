@@ -70,6 +70,7 @@ feature that can help the shopper in the app"*. Migration 0100, app 4.2.4. Plan:
 | Why a bell is refused, one or several | `server.js _restockAlertsAllowed`, one rule for both routes |
 | What the server does not have yet | `shoppingListService` `_edits`: laid over whatever is read, saved on the phone, sent in one request at the next change or read |
 | The list on the phone | `src/services/shoppingListService.js`, one list in memory for every screen |
+| Who uses it (the desk's App usage tab) | one usage event for each product added, `lib/usageEvents.recordListAdd` (0101): `Technical/App_Usage_Tracking.md` |
 | Buttons and screen | `src/components/spaces/AddToListButton.js`, `ShoppingListCart.js`, `RestockBell.js`, `QuantityStepper.js`, `ListAddedBar.js`, `ListShortcut.js`, `src/screens/ShoppingListScreen.js` |
 
 **No new request to Costco.** The job reads `warehouse_stock_reads`, which the harvests already write about once a day

@@ -10,6 +10,9 @@
 > Related: `Technical/Receipt_Parser_Root_Causes.md` (what bad photos do to the parse),
 > `Operations/Bad_Scan_Receipt_Repair_Runbook.md` (what they cost us afterwards),
 > `Technical/Receipt_Parser_Design_Rules.md` §5 (what the shopper is told).
+>
+> **Read first: "Good scans were refused" (2026-12-28), right after §0.** It measures 90 days of refusals, and holds the
+> limits in force today and the rule that a reading the paper proves is never refused for its photo.
 
 ## 0. The receipt quality check (built 2026-10-28)
 
@@ -22,11 +25,11 @@ retake only (Maxim's decision, 2026-10-27).
 
 | Family (admin switch) | Reason | Fires when |
 |---|---|---|
-| Photo (`RECEIPT_QUALITY_REFUSE_PHOTO`) | `photo_rotated` | more than 50 % of the words carry no upright baseline: upside down or sideways |
-| | `photo_tilted` | the median baseline angle is above 8° |
-| | `photo_faint` | more than 15 % of the words read with confidence < 0.72 (fading, glare, blur) |
+| Photo (`RECEIPT_QUALITY_REFUSE_PHOTO`) | `photo_rotated` | more than 50 % of the words carry no upright baseline: upside down or sideways. The measure also says which way (`turnDeg`, 90 / 180 / 270 clockwise), and the phone turns the photo upright before its second reading, so before this check (RC-107, next store build) |
+| | `photo_tilted` | the median baseline angle is above **15°** (7° until 2026-12-28) |
+| | `photo_faint` | more than **20 %** of the words read with confidence < 0.72 (fading, glare, blur); 15 % until 2026-12-28 |
 | | `photo_too_far` | the median word height is below 10 px of a 1200-px-wide frame |
-| | `photo_low_angle` | the top third's words are below 0.5× (or above 2×) the bottom third's |
+| | `photo_low_angle` | the smaller of the top third's and the bottom third's words is below **0.3×** the other; 0.5× until 2026-12-28 |
 | Items count (`…_COUNT`) | ~~`items_sold_unread`~~ | **rules v1 only.** Since rules v2 (2026-10-29) a receipt whose count is not read is ACCEPTED — Maxim: *"even if the item count arent detected, the quality check should accept the receipt"*; the reading confidence marks it amber instead |
 | | `items_sold_mismatch` | the printed count (either counter, RC-36) differs from the units read (fees excluded) |
 | Totals & tax (`…_TOTALS`) | `totals_unread` | no printed total or tax established |
@@ -43,6 +46,11 @@ the total, the row before it the TAX — and BOTH items-sold counters (the summa
 is accepted. The server re-judges a verdict a build made with older rules (build 56 runs v1), and `GET
 /api/v1/app-status` sends the count family as refusing only to builds past 56 (`X-App-Build`): a v1 build would refuse
 an unread count.
+
+**Rules v3 (2026-12-28, Priceback #998): a reading that proves itself is never refused for its photo.** "Proves itself" is
+one function, `shared/receiptChecks.provesItself`, used by the phone, the server's own re-read and the desk: the lines and
+the tax make the total, the ground rules hold, and either the printed SUBTOTAL is the sum of the lines, or the printed TOTAL
+and TAX are the reading's own.
 
 **Established figures (v2).** The paper's final totals block when it closes or prints a figure beside its label; else
 the phone's figure when the totals BLOCK prints that amount (v1 accepted it printed anywhere — an item's price could
@@ -113,6 +121,62 @@ data as reference"*). Every checked receipt stores every raw measure (`receipt_q
 when the rules change). Admin · Receipt reading shows a per-reason scoreboard over the labelled receipts (right
 refusals, wrong refusals, missed, right passes) and **suggested limits**: the strictest value that refuses no receipt
 labelled good. A family's switch should go on only once its line shows no wrong refusal.
+
+## Good scans were refused: 90 days measured, limits widened (2026-12-28, RC-94, Priceback #998)
+
+Maxim: *"most of them are good and high quality and can be accepted and parsed corretly, find why was these refused and fix
+it too, change the receipt rejection configuration if needed, this is a waste of money for possible conversion"*, and *"you
+can also check the trial on the last 90 days for a better decision on what to refuse and what to accept"*.
+
+**What was refused.** 840 checks in 90 days, 40 refusals from 30 people. 32 were refused for the photo, and **15 of those 32
+had been read right to the cent**. Three reasons:
+1. The photo rule never asked whether the reading was right.
+2. For those 15 the card said "What we read doesn't match your receipt", which was false, and Edit led nowhere: no edit
+   changes a photo.
+3. The limits were stricter than the parser needs (second table).
+
+Best example, `r_1798463318826_j574b` (Chicoutimi #536): three photos in 47 seconds. The ones at 9.5° and 9° were read
+perfectly and refused. The straight one gave the same nine lines and was kept (134.21 + 13.77 = 147.98).
+
+**What each setting would have done to the 32** (limits: tilt ° / faint % / rotated % / angle %):
+
+| Limits | Still refused | of which read right | Now accepted, read right | Now accepted, misread |
+|---|---|---|---|---|
+| 7 / 15 / 50 / 50 (before) | 32 | 15 | 0 | 0 |
+| 10 / 15 / 50 / 40 | 20 | 6 | 9 | 3 |
+| **15 / 20 / 50 / 30 (in force)** | 12 | 1 (a sideways photo) | 14 | 6 |
+| 15 / 20 / 100 / 30 | 9 | 0 | 15 | 8 |
+| 20 / 30 / 50 / 30 | 9 | 1 | 14 | 9 |
+| No photo refusal | 0 | 0 | 15 | 17 |
+
+**How often the first reading is right to the cent, by photo:**
+
+| Measure | Fine | Getting worse | Bad |
+|---|---|---|---|
+| Tilt | 0–3°: 69 % of 585; 3–5°: 71 % of 55 | 5–7°: 56 % of 27; 7–10°: 8 of 11; 10–15°: 3 of 4 | over 15°: 0 of 3 |
+| Faint words | 0–5 %: 70 % of 649 | 5–10 %: 42 % of 24; 10–15 %: 2 of 8; 15–20 %: 1 of 3 | over 20 %: 0 of 5 |
+| Angle (small ÷ large words) | 0.65–1: 69 % of 663 | 0.5–0.65: 47 % of 19; 0.35–0.5: 2 of 5 | under 0.35: 0 of 2 |
+| Rotated words | | | over 50 %: 1 of 4 |
+
+So a 7 to 15° tilt reads as well as a straight photo. The groups past 7° are small: measure again when they have grown.
+
+**Applied on production 2026-12-28 13:00 Toronto** (`app_config`, no deploy): `RECEIPT_QUALITY_MAX_TILT_DEG` 7 → 15,
+`RECEIPT_QUALITY_MAX_FAINT_PCT` 15 → 20, `RECEIPT_QUALITY_MIN_PERSPECTIVE_PCT` 50 → 30. Every build after 3.2.0 gets them at
+its next opening. The switches did not change: photo on; count, totals, adds-up and read-as-an-item off. To undo, put the
+old values back. The built-in defaults carry the same values since #998.
+
+**Side effects.**
+- The desk's `photo_quality` check reads the same limits, so a 7 to 15° photo whose figures all check out can now be
+  approved automatically, like a straight one.
+- The shared "proves itself" rule is slightly stricter on the tax than the server's old copy: a tax that was not read off the
+  paper no longer counts as proof. On the 840 checks, 595 prove themselves instead of 598.
+- On the phone, rules v3 comes with the next store build. The limits reach installed builds now.
+
+**Where the refused papers are today** (2026-12-28, 16:45). 9 were never saved. With the parser of RC-95, 5 of them now read right
+(834.68, 137.18, 8.49, 324.89, 896.79); 4 of those 5 people have no receipt at all. The other 4 are very faint or sideways photos.
+
+**What the refusals cost.** 7 of the 30 people never saved a receipt afterwards, and 6 of those had never saved any. Of the 17
+whose scan really was misread, 11 saved a receipt within the hour, so a refusal that is right does work.
 
 ---
 

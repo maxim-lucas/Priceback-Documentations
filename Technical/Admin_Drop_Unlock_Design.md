@@ -2,6 +2,10 @@
 
 Date: 2026-12-19 · Owner decisions: Maxim (this session) · Status: approved 2026-12-19
 
+> **Since 2026-12-30** the table, the routes and the buttons are the ones of `Admin_Block_And_Drop_Locks.md`: the table `drop_unlocks` below is gone, one
+> press unlocks and notifies, unlocking another drop locks the first one again, and any drop can be locked. The intent, the suggestion rule and the message
+> below still hold.
+
 ## Intent
 
 A free shopper whose balance went below zero has their charged drops LOCKED: the app hides them until a

@@ -206,7 +206,7 @@ Maxim, 2026-12-22:
 |---|---|---|
 | A list of things of one kind (jobs, harvests, checks, ceilings, stores, codes) | One line each, grouped by type, with a status rail and a status word. Details open on a click. The action sits on the line: Run, a switch, a choice | `components/RunTable` (`CellText`, `StatusCell`, `DetailList`) |
 | A page that mixes features | Tabs, like the account page. `?tab=` opens one. Use `remember: false` when the first tab must always open first | `lib/usePageTab`, `.dash-tabs` |
-| A dashboard | Measures only, in tiles of one size; details open on a click. Growth first, then money | Home (#55), `lib/activityCounters` |
+| A dashboard | Measures only, in tiles of one size; details open on a click. **Money first, then growth, then the rest, on every screen** (Maxim, 2026-12-29; it was growth first). The home cards alone have Growth and Price drops on the left, the money on their right (below) | Home (#55, #59, #61), `lib/activityCounters` |
 | Settings | Only what the route accepts is editable. A `*Locked` flag or an env-pinned field is shown read-only, with where to change it | `SettingsEditor`, `lib/settingsLayout` |
 
 - **Colours: basic families only.**
@@ -216,7 +216,22 @@ Maxim, 2026-12-22:
     - red: failed, at a ceiling;
     - grey: off, never run, not measured;
     - blue: running, admins only, not started.
-  - Dashboard families: growth green, money gold, price drops blue, watch red, partners purple.
+  - **Every section of the dashboard has a colour of its own, never used by another** (Maxim, 2026-12-30: *"colors should never be repeated. so app
+    usage and growth should never be the same, same for the green color. every section name should have a different color even Money vs Income they are 2
+    different, keep green for money"*). #64:
+
+    | Section | Colour | Section | Colour |
+    |---|---|---|---|
+    | Money | green | App use | pink |
+    | Income | purple | Other scans | brown |
+    | Growth | yellow | Watch | red |
+    | Price drops | blue | Partners | grey |
+    | Next 7 days | orange | Toward paying | turquoise |
+
+    A new section takes a new colour: `src/styles.css` `.fam-<section>`, and its name in `lib/activityCounters` `SECTION_LABELS`. A test fails when two
+    sections share a colour, or when one has none. The colours of a chart's own series (plans, credits) are inside its section and do not count.
+  - **A card or a chart that has a category is filled whole with its colour, not only its top border: a rule for all cards** (Maxim, 2026-12-29). One rule
+    in `src/styles.css` does it for anything with a `.fam-*` class. A tile with no category (Accounts, Segments, Partners) stays white.
 - **Confirmations.**
   - Ask before anything that reaches shoppers or takes something away: running a job, opening a store to everyone,
     closing a live store, switching the Home banner on, switching off a promo code in force, flagging an account.
@@ -230,3 +245,54 @@ Maxim, 2026-12-22:
   reads has a demo fixture (`src/lib/demo.ts`, opened with `?demo`).
 - **After a deploy, the first live load can be blank** ("Failed to fetch dynamically imported module") while the new
   files reach every Cloudflare location. A reload fixes it.
+- **Cloudflare builds and publishes the site by itself on every merge to `main`** (GitHub check *Workers Builds:
+  priceback-admin*, about a minute). Merge, wait for that check, look at the live page. A `npm run deploy` on top only
+  makes a second switch-over, and a second blank moment.
+
+## Money first, one drops table, readable account tabs (2026-12-29, Priceback #1005 #1006 #1010, Priceback-Admin #59 to #63)
+
+Maxim, 2026-12-29:
+- *"the admin screen for drops is not showing enough details or show id for receipt without helping me, no amounts, no
+  date. two tables same concept but different structure. unify the table and make it easier to manage. same for all
+  accounts tabs (full report is unreadable in this structure)"*
+- *"i need a full money income integration on all main features and graphs"*
+- *"money should be on top on the homepage, and also prioritized on any screen. for the activity cards on homepage
+  dashboard, the 2 growth cards below them the 2 price drops cards"*
+- Later that day: *"the dashboard cards, move the Growth and Price drops sections on the left instead of the right so the
+  money and next 7 days sections be on the right of them"*
+
+**Home cards.** Left: Growth over Price drops. Right: Money over Next 7 days and Toward paying. On a narrow window the
+groups stack and the money is on top. The place is one rule, apart from the ranking (`lib/activityCounters`
+`ON_THE_LEFT`): the Activity page, one flow of tiles, stays money first.
+
+**A card opens what it counts.** Every card of the home page opens a list; the three of *Next 7 days* too since #63 (Renewals expected, Trials
+ending, Will not renew), the soonest end first. A new counter gives the server's name of its accounts (`accounts` in `lib/activityCounters`), and the
+link follows from it: the page's period, and the left-out accounts while they are counted. The Accounts page names the list by the card's own words
+(`activityName`). On the server the number and the list come from one read, so they cannot disagree.
+
+**App usage, the Shopping list tile.** How many shoppers added a product, how many opened the list, and who did only one of the two: a product can be added
+from its price without ever opening the list. Each number opens its accounts, where the Accounts page counts the same ones (Shoppers or Everyone chosen).
+See `Technical/App_Usage_Tracking.md`. The tab is two full rows of tiles: a new tile needs the room of another one.
+
+**Income.** One figure everywhere: the server's Total gain (`Operations/Admin_Dashboard_Metrics.md`). The site never
+computes it. Three sources, three purples on every chart, the income's colour (`lib/income`): monthly plans, yearly plans, credit packs.
+Where the accounts counted are not all the accounts, the label says so ("Income from open accounts").
+
+**Account tabs.** Overview · Plan and payments · Credits · Drops · Receipts · Activity · Phones & sign-ins · Profile ·
+Full report.
+
+| Tab | What a line says | Rule module |
+|---|---|---|
+| Drops | One table for the drops told and the locked ones: product, receipt (store, day, warehouse), paid → now, saving, credits, told, claim by, state. Under the state: one button, Lock or Unlock, and *Notify the shopper* for an unlocked drop not announced yet (`Technical/Admin_Block_And_Drop_Locks.md`) | `lib/accountDrops` |
+| Plan and payments | One line per payment or plan change, with its amount; a purchase that is not income says why | `lib/accountReport` |
+| Credits, receipts, activity, phones | Plain words, one line per item, totals and CSV | `lib/accountReport` |
+| Full report | The same tables one after the other, money first. The raw answer is folded at the bottom | `components/AccountSections` |
+
+- A receipt is named by its store and purchase date, never by its id.
+- An Android phone has no sign-in to list: it signs in with Google directly, and only iPhones open a session here.
+- **Tables:** `DataTable` columns take `whole` (an amount or a date never breaks) and `min`; on a narrow window the table
+  scrolls in its own box. Buttons belong in the state cell, not in a column of their own that a laptop pushes off screen.
+- **Page tests without a browser:** `src/test/draw.tsx` draws a page to text from the sample data (`src/test/browser.ts`
+  first). `pages/money.test.tsx` holds "money first" and the colours on every page, `pages/usage.test.tsx` the App usage tab and the
+  lists the cards open, `pages/account.test.tsx` the account tabs, also with an almost empty account and with a server that does not send
+  the new fields.
