@@ -16184,3 +16184,13 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Detect:** `select id from priceback.receipts where deleted_at is null and admin_reviewed_at is null and auto_review->'blockers' ? 'items_sold:fail' and auto_review->>'reparsedWith' is null`
   should be empty an hour after a scan.
 - **Files:** `backend/lib/receiptServerParse.js`, `backend/lib/badScanRepair.js`; tests `receiptServerParse.test.js`, `badScanRepairDb.test.js`.
+
+## 441. The SUBTOTAL stored as an item, or glued to the last item's name (RC-100, RC-101, Priceback #PRN, 2026-12-29)
+
+- **Symptom:** a line named like "SUBTO AL" priced at the whole subtotal, with many lines missing (`total_read_as_item:fail`); or a last
+  item named "… 86.55" and no tax.
+- **Root cause:** a SUBTOTAL label that lost letters under a pen was not recognised (RC-100); a reading without the paper's TAX was
+  kept on a tie (RC-101).
+- **Fix:** `src/services/costcoSubtotalLabel.js`, called for the text and for the columns; the tie rule in `reworkAgainstSelfChecks`.
+- **Prevent:** `costcoColumnPairing.test.js`, `costcoReceiptProdShapes.test.js`, `receiptServerParse.test.js`, two captures.
+- **Lesson:** a label repair must reach every reader, the text and the positioned words.

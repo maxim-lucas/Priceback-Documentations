@@ -3947,13 +3947,49 @@ On production the sweep that follows the deploy corrected the receipt by itself:
 **Blast radius.** Three other receipts of 2026-12-28 waited with `items_sold:fail` and had not been re-read: `j90av`, `6ua5k`,
 `hwg5n`. All three were already reviewed by hand; whether the re-read would have corrected them was not replayed.
 
-**Open, not fixed (parser).** c2755, the same slip at 2000 px: every amount is right, but the SUBTOTAL stays in the last name
-("BIO FT BANAN 86.55") and no TAX is read. The column pairing reads it cleanly and is not chosen, because both readings
-make the same lines. The server skips that capture (it does not prove). Needs Maxim's go-ahead: it is the Costco parser.
+**c2755, the same slip at 2000 px:** fixed on 2026-12-29, RC-101 below.
 
 | Receipt | Store | Paper | Stored → corrected |
 | --- | --- | --- | --- |
 | `r_1798495608933_y2sds` | Lévis #1186, 2026-12-28 | 86.55 + 1.52 = 88.07, 6 articles | 9.99 (as a fee), MACARONS 0.75, CONSIGNE 18.99, KS TOM SOUP 3.39, BIO FT BANAN 11.99 → 9.99, 18.99, 0.75, 11.99, 3.39 |
+
+## RC-100 · A pen across SUBTOTAL splits the word, and the subtotal is stored as an item (fixed, Priceback #PRN, 2026-12-29)
+
+RC-97 to RC-99 are left free for the unread-scans work under way in another branch.
+
+**Shape.** The cashier's pen crosses "SUBTOTAL"; Vision reads "SUBTO AL". Every price above it can be right.
+
+**Cause.** `normalizeMangledSubtotalLabel` (2026-09-30) knew one damage only, a misread tail ("SOUS-TOTOY"). And it repaired the
+text, never the words with positions that the two-column reading (RC-95) uses. So the label was billed as an item at 591.42, and
+the column reading, which needs a SUBTOTAL, could not answer. The stored receipt had 20 lines of 47.
+
+**Proof.** On the receipt's four captures, only that word was changed: c2767 then reads all 47 lines, 591.42, 50 articles.
+
+**Fix.** One rule, `src/services/costcoSubtotalLabel.js`: a line that is only SUB / SOUS and three or four of TOTAL's letters in
+order is the label. The text and the columns both call it. Of 189 captures, only this receipt's four moved.
+
+**Not read whole, and flagged:** c2768 (two tax flags read `þ`, a coupon jumps a row), c2769 (6.79 read `799`), c2770 (4.49 read
+1.49; the printed discount that would prove the digit is not read). Before, three of them claimed to reconcile, with the SUBTOTAL
+among their lines. One good capture is enough for the server's re-read.
+
+| Receipt | Store | Paper | Stored → corrected |
+| --- | --- | --- | --- |
+| `r_1798508143919_nocfu` | Niagara Falls #1414, 2026-12-20 | 591.42 + 13.37 = 604.79, 50 articles, 24.50 of coupons | 20 lines with "SUBTO AL" 591.42 → 47 lines |
+
+## RC-101 · The right column reading lost a tie to a reading without the TAX (fixed, Priceback #PRN, 2026-12-29)
+
+**Shape.** A curled page: the rows glue the SUBTOTAL's amount into the last item's name ("BIO FT BANAN 86.55") and take the TOTAL
+as the TAX, which a later step blanks. The lines still make the total.
+
+**Cause.** `reworkAgainstSelfChecks` adopts a reading only when it scores strictly better. Both readings had the right lines, so the
+score was equal and the first one stayed, with the bad name and no tax.
+
+**Fix.** On a tie, the column reading wins when the one held does not have the TAX the paper closes with. Of 189 captures, only
+c2755 moved.
+
+| Receipt | Store | Paper | Effect |
+| --- | --- | --- | --- |
+| `r_1798495608933_y2sds` (c2755) | Lévis #1186, 2026-12-28 | 86.55 + 1.52 = 88.07 | Last name and TAX now read; the stored receipt was already right (RC-96) |
 
 ## Measure · How often the phone's first reading misses the printed subtotal (2026-12-28)
 

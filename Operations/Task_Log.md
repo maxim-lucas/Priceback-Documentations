@@ -16,13 +16,18 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-29 — A second receipt in review (`nocfu`) repaired; RC-100 and RC-101 fixed in the Costco parser
+
+- **Asked (Maxim):** *"yes, fix the one in the review first, then fix both root cause"* (his go-ahead for the Costco parser).
+- **Done:** `nocfu` repaired from its photo; Priceback #PRN; Bugs #441. The server has the fix; phones get it with the next store build.
+- **Open:** item 1947937 is "Kirkland Signature Plain Greek Yogurt" in the catalogue; two receipts print KS TOM SOUP. Not changed.
+
 ### 2026-12-28 — The receipt in review (`y2sds`): corrected, and why the server had not done it (RC-96)
 
 - **Asked (Maxim):** *"fix the receipt in the review and fix the root cause too and merge"*.
 - **Done:** Priceback #1000 (a reading that breaks the printed item count is read again) and #1001 (a product once filed as a fee is
   tracked again). Bugs #440. The receipt was corrected by the deployed fix and approved; the review queue is empty.
 - **Open:**
-  - The Costco parser leaves the SUBTOTAL in the last name on capture c2755 (RC-96, *Open*). Not touched: Maxim's OK needed.
   - Item 1947937 is "Kirkland Signature Plain Greek Yogurt" in the catalogue; two receipts print KS TOM SOUP for it, both at 11.99. Not changed.
 
 ### 2026-12-28 — Good Costco scans refused or misread: limits widened (RC-94), item table read by columns (RC-95)
