@@ -68,5 +68,6 @@ switch is turned on.
    themselves, the same two papers on two accounts (4 scans), and #226, a photo cut on its left side, dismissed by hand.
 
 - **Judged on the text it is saved with** since #1004 (RC-106).
-- **The desk's "today" count jumps** by the number saved: `created_at` is the day of saving, not of the scan.
+- **Dated by its scan** since Priceback #1009 (Bugs #445): `created_at` is the moment of the scan, the same one the receipt id carries. The first
+  ones were dated by the day they were saved, so the desk counted them as scanned that day; corrected the same evening.
 - **To compare again before a parser change:** read each readable scan with the old and the new bundle, line by line, from its stored envelope.

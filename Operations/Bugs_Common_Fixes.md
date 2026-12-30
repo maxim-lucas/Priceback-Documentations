@@ -16238,3 +16238,20 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   46 recaps on January 1.
 - **Prevent:** `unsavedScansDb` test *sends no notice of its own*.
 - **Lesson:** "no notice" is not only what the saving code sends. List every job that reads the new row.
+
+## 445. The desk counted old scans as scanned today: the server had just saved them (Priceback #1009, 2026-12-29)
+
+- **Area:** never-saved scans (`lib/unsavedScans`), every count of scans on the desk, the admins' "new receipts scanned" push, the scan reminder.
+- **Symptom:** Home, *Receipts scanned · Today*, jumped to several times a normal day. Most of the receipts were long expired. It looked like the
+  parser had changed the scan dates.
+- **Root cause:** `receipts.created_at` is the date every screen calls "scanned on". A phone uploads a receipt as it scans it, so the column's default
+  (now) is right. `saveScan` saves a scan days or months later and left the default: scans from October to December were dated December 29.
+- **Not the parser:** the receipts saved by phones agree with the scan time in their id (`r_<ms>_…`), but for one that its phone sent a day late.
+- **Fix:** `receiptsRepo.create` takes an optional `scannedAt`; only `saveScan` passes it. The upload route never does. The rows were corrected on
+  production after a backup, each to the time of its own scan.
+- **Blast radius:** the desk only. Since 3.6.0 the phone reads the scan date from the receipt id, so shoppers saw the right day. Prices are filed by
+  purchase date. No charge, no push. Left as it was, all those shoppers would have had their weekly scan reminder on the same day.
+- **Detect next time:** `created_at` against the time in the id, for every receipt:
+  `created_at - to_timestamp(substring(id from '^r_([0-9]{13})_')::bigint / 1000.0) > interval '1 day'`.
+- **Prevent:** `unsavedScansDb` test *dated by its scan: not one of today's scans, on any screen*.
+- **Lesson:** a row written late needs the date of the event, not of the writing. Same lesson as #444: list every reader of the new row.
