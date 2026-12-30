@@ -75,6 +75,9 @@ request. Confirm on the first prod stamp.*
 
 The lock threshold stays "balance **≥ 0** unlocks" (Maxim, 2026-10-01: "back to zero or more").
 
+Since 2026-12-30 an admin can also lock or unlock one drop whatever the balance, or block the account: `releasedDrops` then leaves these drops out
+(`Admin_Block_And_Drop_Locks.md`).
+
 ## What old builds get
 
 **Nothing new on screen.** v3.0.6 and older ignore `releasedDrops`, `deletedReceiptIds` and `data.position`

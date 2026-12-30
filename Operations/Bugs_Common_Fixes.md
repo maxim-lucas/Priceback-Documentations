@@ -16255,3 +16255,14 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   `created_at - to_timestamp(substring(id from '^r_([0-9]{13})_')::bigint / 1000.0) > interval '1 day'`.
 - **Prevent:** `unsavedScansDb` test *dated by its scan: not one of today's scans, on any screen*.
 - **Lesson:** a row written late needs the date of the event, not of the writing. Same lesson as #444: list every reader of the new row.
+
+## 446. The credit history sent to the phone named the product of a hidden price drop (Priceback #1011, 2026-12-30)
+
+- **Area:** `GET /api/me/credits`, `GET /api/me/bootstrap`, locked price drops.
+- **Symptom:** none on screen. Found by a review of the Block button before its merge.
+- **Root cause:** the app hides a drop charged below 0 ("Hidden price drop"), but the charge's row in the credit history was sent whole: `ref` holds the
+  receipt line, `productId` the product. Reading the app's traffic was enough to know which product to claim. Refund rows too.
+- **Fix:** `creditsRepo.listForShopper` empties both fields on the rows about a drop. The desk keeps them (`listForUser`).
+- **Old builds:** no version has ever read these two fields (every release tag since 3.0.0 searched).
+- **Prevent:** `accountBlockDb` test on the history a phone receives.
+- **Lesson:** hiding something on the screen is not hiding it. When a rule hides a thing from shoppers, search every answer the server sends for its id.

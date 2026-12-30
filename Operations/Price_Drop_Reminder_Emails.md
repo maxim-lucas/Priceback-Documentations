@@ -58,6 +58,8 @@ Hurry, only a few days left"*, with no date, no day count and no "final reminder
 sending (`backend/lib/lockedAccounts.js`); one that cannot be read gets no date either. A drop an admin unlocked keeps its
 date in its own push and in the app: this email adds up every drop, so it says none.
 
+Since 2026-12-30 a blocked account gets no reminder email, and a drop an admin locked is not counted in one (`Technical/Admin_Block_And_Drop_Locks.md`).
+
 ## When it runs
 
 **Monday and Friday at 19:00 on each shopper's own clock, in hourly packages, since 2026-12-26** (Maxim: *"2 times a week instead including friday"*). Monday, Wednesday and Friday from 2026-12-12 to then (Maxim: *"the reminders should always be sent friday night i think most of families go to costco in the weekend"*, *"we can do monday, wednesday, friday instead"*, then for the cap: *"send one per timezone one hour later continue the same timezone if still missing then go for the timezone to the west of canada to respect the timezone timing always and no limit per evening, check zoho limitations so you can do the best without getting blocked"*). `server.js` calls the job every hour at :05, plus once 8 minutes after boot. A scheduled run goes ahead only when:

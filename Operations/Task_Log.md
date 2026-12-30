@@ -16,6 +16,25 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-30 — Block any account, lock or unlock any price drop; one colour per dashboard section (Priceback #1011, Priceback-Admin #64 #65)
+
+- **Asked (Maxim):**
+  - 2026-12-29: *"if the process to unlock drops can be optimized and the database concept simplified and integrate the same logic in the reverse, meaning
+    locking any price drops for a user and also locking the receipt scan if below 0 credit for any user by a button"*.
+  - 2026-12-30: *"the lock should be a button, so i can block anyone abusing the app"*; *"the concept behing letting users scans when below 0 is to let
+    them convert on the long run not abuse the app"*.
+  - 2026-12-30: *"colors should never be repeated. so app usage and growth should never be the same, same for the green color. every section name should
+    have a different color even Money vs Income they are 2 different, keep green for money"*.
+- **Done, the locks:** `Technical/Admin_Block_And_Drop_Locks.md`. A **Block** button on any account: no free scan below 0, no price drop shown, announced
+  or charged, until the shopper pays or an admin lifts it. **Lock / Unlock** on any price drop. The free scans below 0 stay for everyone else.
+- **Done, the colours:** `Roadmap/Admin_Web_Desk.md`, *Colours*.
+- **Kept as it was:** one unlocked drop at a time for a shopper. Unlocking another one now locks the first again by itself.
+- **Also fixed:** the credit history sent to the phone named the product of a hidden drop (Bugs #446).
+- **Production:** migration 0102 (additive) applied by hand with its ledger row before the merge; 0103 (the old table goes) after the deploy, once
+  Maxim confirmed it, the whole table copied to `backup.drop_unlocks_20261230` first. Read live: the buttons and the filter.
+- **Dev database:** 0102 and 0103 too. A branch older than #1011 must take `main` before its database tests: they still read `drop_unlocks`.
+- **Phone:** no new build needed. The app's own admin desk keeps its unlock screen and has no Block button.
+
 ### 2026-12-30 — Admin desk: the next 7 days' cards open their accounts, who uses the shopping list, colours by category (Priceback #1010, Priceback-Admin #62 #63)
 
 - **Asked (Maxim, 2026-12-29):**
@@ -56,8 +75,8 @@
 - **Done:** `Roadmap/Admin_Web_Desk.md`, last section. One income figure everywhere, the server's Total gain (`Operations/Admin_Dashboard_Metrics.md`).
   A refund for a withdrawn drop is now taken off the credits an account was charged.
 - **Live:** API #1005 and #1006 (additive, no migration), desk #59, #60 and #61, read page by page with real accounts.
-- **Asked in the same message, not started (it waits for Maxim's approval, another session works on the app):** simpler unlocking of drops, and its reverse (lock
-  a shopper's drops); a button that blocks receipt scanning for an account below 0 credits.
+- **Asked in the same message:** simpler unlocking of drops, and its reverse (lock a shopper's drops); a button that blocks receipt scanning for an account
+  below 0 credits. Done on 2026-12-30, entry above.
 - **Open question:** "Paid" on the conversion tabs forgets a shopper whose plan ended.
 
 ### 2026-12-29 — Costco scans nobody could read, never-saved receipts, four receipts corrected (RC-97 to RC-109)
