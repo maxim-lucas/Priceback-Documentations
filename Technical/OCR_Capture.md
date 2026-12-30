@@ -94,7 +94,11 @@ Also owed: the DSAR export (`src/services/dsarExport.js`) does not yet list capt
 railway run -e production node scripts/exportOcrCaptures.js                # everything not yet exported
 railway run -e production node scripts/exportOcrCaptures.js --receipt r_…  # one receipt
 railway run -e production node scripts/exportOcrCaptures.js --since 2026-10-01
+railway run -e production node scripts/exportOcrCaptures.js --captures 2319,2316 --out <folder>   # only these, outside the repo
 ```
+
+`--captures` is for scans that never became a receipt. They show member numbers: write them to a temporary folder with `--out`, look, and
+delete them. A missing or misspelt list is refused, never read as "every scan".
 
 Writes to `__tests__/fixtures/receipts/prod-captures/`:
 `<receiptId>__c<id>.vision.json` (committed — the app's own `{text, words}` conversion of the verbatim

@@ -16197,3 +16197,44 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
   clearance (its shelf price went 12.99, 9.99, 6.97, 2.97) and 2025463 has been 299.99 since we first read it. The section is drawn only
   for an official saving.
 - **Files:** `src/screens/WarehousePriceHistoryScreen.js`; tests `warehousePriceHistory.test.js`, `productPagePricesFirst.test.js`.
+
+## 442. Good Costco scans that no reading could prove: 28 papers and 15 sideways photos (RC-97 to RC-107, Priceback #1004, 2026-12-29)
+
+- **Area:** Costco receipt parser, phone and server; the phone's photo step (RC-107).
+- **Symptom:** a clear receipt is refused, or never becomes one. On the desk: *Scans never saved* → unreadable, with a sharp photo.
+- **Root cause:** not one. A coupon that names the wrong item or none (97); the French app screen read as English (98); a date only the barcode
+  number holds (99); a dash of the next row taken as a minus, so a purchase became a refund (102); a mark glued to an amount or a number (103);
+  a damaged SUBTOTAL label (104); another receipt's total on the screen (105); the server judging another text than the one it saves (106); a
+  photo lying on its side, shrunk by its width until its letters are tiny (107).
+- **Fix:** one rule for each, in Costco's own modules. `Technical/Receipt_Parser_Root_Causes.md`, from *Study · 185 Costco scans*.
+- **Two of these were worse than a refusal:** a coupon on the wrong item keeps every sum right, so the reading "proved itself" with two wrong
+  prices. Found only by comparing 97 readable scans with a second reading. Automatic saving stayed off because of it.
+- **Detect next time:** `unsaved_scans` still `unreadable` with a sharp photo. Two prices swapped by a coupon show on the photo only.
+- **Prevent:** `costcoUnreadScans`, `costcoCouponPlacement` and `costcoRc98Rc99` tests, and the before/after dump of 389 captures.
+- **Lesson:** look at the photos before counting on the parser. 134 of the 185 were not a whole receipt, or not one at all: no parser reads them.
+
+## 443. A coupon moved to the product between two scans of the same item; a TOTAL without its first digit (RC-108, RC-109, Priceback #1007, 2026-12-29)
+
+- **Area:** Costco receipt parser, phone and server.
+- **Symptom:** a product is a few dollars cheaper than on the paper, the same product scanned twice shows two prices, and the total is right. Or a
+  total of 280.45 on a receipt of 1,280.45.
+- **Root cause:** a second scan of a product joins its first line, so "the item parsed last" was not the end of the list. The TOTAL rule took the
+  amount paid for a digit misread or added, not for one lost.
+- **Fix:** the engine tells the coupon rule which line it filed last. The amount paid also stands for a TOTAL without its first digit, only when it
+  is exactly SUBTOTAL + TAX (Maxim, 2026-12-29).
+- **Blast radius:** 906 scans of 35 days compared: 6 moved, each to its paper.
+- **Prevent:** `costcoCouponPlacement`, `costcoReceiptSections`, `costcoUnreadScans` and `receiptParsingShared` tests.
+
+## 444. A receipt the server saved from an old scan told its shopper "You missed 1 price drop" (Priceback #1008, 2026-12-29)
+
+- **Area:** never-saved scans (`lib/unsavedScans`), missed drops, the monthly recap.
+- **Symptom:** a push at 04:51: "The saving ended before your receipt was checked: scan your receipts right after shopping". The shopper had scanned on
+  time. The app had failed to read the scan.
+- **Root cause:** saving a scan sends no notice by rule, but two jobs react to the receipt merely being there: the missed drops (at the next price
+  sweep) and the monthly recap (it counts receipts by the day they were created).
+- **Fix:** one definition, `unsavedScans.savedFromScanSql` (the receipt source only `saveScan` writes). Both jobs leave these receipts out. Real drops on
+  them are unchanged: a person approves each one.
+- **Blast radius:** one shopper, from the first three receipts saved. Found before the switch was turned on: it would have been about 38 pushes, and
+  46 recaps on January 1.
+- **Prevent:** `unsavedScansDb` test *sends no notice of its own*.
+- **Lesson:** "no notice" is not only what the saving code sends. List every job that reads the new row.

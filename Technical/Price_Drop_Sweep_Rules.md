@@ -509,6 +509,8 @@ within 60 days of the end, on an unclaimed line never told any drop. It is:
 - told to the shopper as a count and a total only (push `missed_price_drops`, switch `notifUrgentClaims`; Home card
   and the Tracking list's All / Expired filters), never the item, the receipt or the price, the same path as a locked
   drop;
+- not pushed on a receipt the server saved from a scan the app had not read (`unsavedScans.savedFromScanSql`, 2026-12-29, Bugs #444): saving
+  sends no notice, and the push says "scan your receipts right after shopping" to a shopper who did. Home still counts it;
 - no obstacle to a later real drop on the line: a new saving inside the window is told and charged as usual.
 
 The sweep runs it (it is drop detection). `GET /api/me/drops` and the bootstrap carry `missed: { count, savings,
