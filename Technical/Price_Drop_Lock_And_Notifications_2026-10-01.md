@@ -184,6 +184,9 @@ has an accessibility hint). Before, PR #374 made them dead controls.
 
 ## Admin unlock of ONE locked drop (2026-12-19, Priceback #956)
 
+> Since 2026-12-30 an admin can also lock any drop, or block the account. The table `drop_unlocks`, its index and the two code files below are replaced:
+> see `Admin_Block_And_Drop_Locks.md`. The rule, the suggestion and the push are unchanged.
+
 An admin may let ONE locked line through for a shopper from the account desk (mobile and admin.priceback.ca). The
 balance and the commission stay as they are ("he still keeps the negative balance always, just one drop is bypassed").
 

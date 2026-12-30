@@ -1,8 +1,8 @@
 # Admin dashboard — what each number means
 
-Screen: Admin console → **Dashboard** (`src/screens/AdminDashboardScreen.js`).
-Route: `GET /api/admin/overview?sinceHours=` — every row below is computed over the
-window the toggle picks (**24 hours / 7 days / 30 days**; the server clamps to 30 days).
+Screens: Admin console → **Dashboard** (`src/screens/AdminDashboardScreen.js`) and the web desk's home
+(admin.priceback.ca). Route: `GET /api/admin/overview?sinceHours=`: every row below is computed over the window the
+toggle picks (**Today / 7 days / 30 days / All time** on the web, Toronto days; `sinceHours=all` is all time).
 Reads: `adminConsoleRepo.overview()` → `businessCounters()` in the app repo.
 
 Rows, in screen order:
@@ -15,7 +15,7 @@ Rows, in screen order:
 | **User subscribed** | distinct accounts with `INITIAL_PURCHASE` or `free_trial` | trials · renewals | `subscription_events` |
 | **User bought credits** | distinct buyers | packs bought | `topup_refs.created_at` |
 | **Total gain** | CAD | subscriptions · credits | see below |
-| Receipts scanned | live receipts created | — | `receipts.created_at` |
+| Receipts scanned | live receipts, by the day they were **scanned** | — | `receipts.created_at`; a receipt the server saves later from an old scan is dated by its scan (Bugs #445) |
 | **Price tag scanned** | tag reads | — | `price_points` with source `price_tag_scan` |
 | **Price checker scanned** | Price Checker lookups | how many found a price | `price_checker_scans` (migration 0016) |
 | Sign-in refusals | needing action | total refused | `auth_outcomes` |
@@ -33,9 +33,49 @@ Rows, in screen order:
 - **Sandbox is excluded everywhere** — `subscription_events.is_sandbox`, and for packs
   the `credit_ledger.is_sandbox` row carrying the same `ref`.
 - **One charge, one row.** The RevenueCat webhook and the client `/subscription/sync`
-  can record the same purchase under different event ids; charges are counted once
-  per (account, product, UTC day).
+  can record the same purchase under different event ids, days apart: two rows of one
+  account and one plan less than 25 days apart are one charge (`SAME_CHARGE_DAYS`, Bugs #405).
+- A plan given with a partner code is never money.
 - Play product ids carry a `:base-plan` suffix; it is stripped before matching.
+
+## The income everywhere (2026-12-29, Priceback #1005 and #1006)
+
+Asked by Maxim: *"a full money income integration on all main features and graphs"*. It is the Total gain above, defined
+once (`adminConsoleRepo._moneyRowsSql`: one row per payment, source `monthly`, `annual` or `credits`) and only read elsewhere:
+
+| Where | Field |
+|---|---|
+| Evolution | `metrics.incomeCad`, by source |
+| Activity dashboard | `days[].incomeCad` |
+| An account's report | `income` (total, plans, credits, each payment) |
+| Accounts list | `paidCad`, `lastPaidAt`, `summary.paidCad`, `summary.payers`; `paid=ever` or `never`, `sort=paid` |
+| User segments | `payers` and `paidCad` per row, `totals` |
+| Conversion tabs | `paidCad` per group, funnel included |
+
+**The totals are not over the same accounts**, on purpose. Where they are not all accounts, the desk says so:
+
+| Figure | Accounts counted |
+|---|---|
+| Total gain, Evolution, Accounts list | all (the dashboard's left-out accounts aside) |
+| Conversion tabs | open ones: not suspended, not waiting to be deleted, not left out |
+| User segments | not waiting to be deleted (left-out ones counted) |
+
+So a shopper who paid and then asked to be deleted is in the first figure only.
+
+**"Paid" on the conversion tabs is an older, different rule**: a plan that has started and not ended, or a first credit
+pack (`insightsRepo`). A shopper whose plan ended counts as "never paid" there although their money is in the income.
+Open question for Maxim, 2026-12-29.
+
+## Next 7 days (the web desk's home)
+
+What is true now, whatever the page's period (`adminConsoleRepo._outlookPlans`). A plan given by a partner code and the Guarantee year bill nobody: they are
+in none of the three. Each card opens its accounts (`GET /api/admin/users?activity=`, Priceback #1010), read by the same function as its number.
+
+| Card | Counts | `activity` |
+|---|---|---|
+| Renewals expected | plans in force, not cancelled, whose period ends within 7 days, and their price | `renewalsNext7Days` |
+| Trials ending | trials, not cancelled, that end within 7 days, and what they would pay | `trialsEndingNext7Days` |
+| Will not renew | cancelled plans and trials still running, whenever they end | `cancelledInForce` |
 
 ## Price checker scans (new table)
 

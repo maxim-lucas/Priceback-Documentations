@@ -11,6 +11,7 @@ Source of the plan: `15-growth-and-conversion-plan.md` (phases 1 and 2). Everyth
 - Phone: `purchaseService.canAddReceipt` follows the server's word (`allowed` and `belowZero`); an older server that sends no
   field behaves exactly as before. Scan screen shows `scan.belowZeroHint` (EN/FR) and never a negative count.
 - Subscribers are untouched (unlimited, never flagged). Old builds still block client-side, so they are unaffected.
+- **Since 2026-12-30:** no free scan below zero for an account an admin blocked. It stays for everyone else (`Technical/Admin_Block_And_Drop_Locks.md`).
 
 ## 2. Onboarding pushes (ops: `ONBOARDING_SCAN_REMINDERS_ENABLED`, `PAST_RECEIPTS_TIP_REPEAT_DAYS` 14, `PAST_RECEIPTS_TIP_MAX_SENDS` 6)
 - Job `backend/jobs/onboardingPushes.js`, every 15 minutes, only inside the shopper's 09:00-21:00 local window.

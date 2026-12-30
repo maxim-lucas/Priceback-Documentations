@@ -16,11 +16,121 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
-### 2026-12-29 — A second receipt in review (`nocfu`) repaired; RC-100 and RC-101 fixed in the Costco parser
+### 2026-12-30 — Good receipts no longer wait for a person (RC-101, RC-110 to RC-116), before the next store build
 
-- **Asked (Maxim):** *"yes, fix the one in the review first, then fix both root cause"* (his go-ahead for the Costco parser).
-- **Done:** `nocfu` repaired from its photo; Priceback #PRN; Bugs #441. The server has the fix; phones get it with the next store build.
-- **Open:** item 1947937 is "Kirkland Signature Plain Greek Yogurt" in the catalogue; two receipts print KS TOM SOUP. Not changed.
+- **Asked (Maxim):**
+  - *"since our latest optimization i noticed that more receipts are coming in the review screen due to different lines count which has been resolved in
+    the past (this is a regression) … all receipts should be auto approved by the parser not by you once the optimization done"* (his go-ahead for the
+    Costco parser).
+  - *"finish it and clean the tree so we can create a new build now"*, *"merge any remaining work once you finish so we can start the build soon"*.
+- **Done:** Priceback #1012, Bugs #447. What a refusal teaches the app; seven printed shapes read right. No receipt approved by hand.
+- **Needs a new build:** yes, for the phone's own parser. Until then the server reads the waiting receipts again with the new one.
+- **Also recorded here:** `nocfu`, repaired from its photo on 2026-12-29 (runbook). Its parser fix (RC-100) is the rule of RC-104.
+- **Open:** item 1947937 is "Kirkland Signature Plain Greek Yogurt" in the catalogue; two receipts print KS TOM SOUP for it. Not changed.
+
+### 2026-12-30 — Block any account, lock or unlock any price drop; one colour per dashboard section (Priceback #1011, Priceback-Admin #64 #65)
+
+- **Asked (Maxim):**
+  - 2026-12-29: *"if the process to unlock drops can be optimized and the database concept simplified and integrate the same logic in the reverse, meaning
+    locking any price drops for a user and also locking the receipt scan if below 0 credit for any user by a button"*.
+  - 2026-12-30: *"the lock should be a button, so i can block anyone abusing the app"*; *"the concept behing letting users scans when below 0 is to let
+    them convert on the long run not abuse the app"*.
+  - 2026-12-30: *"colors should never be repeated. so app usage and growth should never be the same, same for the green color. every section name should
+    have a different color even Money vs Income they are 2 different, keep green for money"*.
+- **Done, the locks:** `Technical/Admin_Block_And_Drop_Locks.md`. A **Block** button on any account: no free scan below 0, no price drop shown, announced
+  or charged, until the shopper pays or an admin lifts it. **Lock / Unlock** on any price drop. The free scans below 0 stay for everyone else.
+- **Done, the colours:** `Roadmap/Admin_Web_Desk.md`, *Colours*.
+- **Kept as it was:** one unlocked drop at a time for a shopper. Unlocking another one now locks the first again by itself.
+- **Also fixed:** the credit history sent to the phone named the product of a hidden drop (Bugs #446).
+- **Production:** migration 0102 (additive) applied by hand with its ledger row before the merge; 0103 (the old table goes) after the deploy, once
+  Maxim confirmed it, the whole table copied to `backup.drop_unlocks_20261230` first. Read live: the buttons and the filter.
+- **Dev database:** 0102 and 0103 too. A branch older than #1011 must take `main` before its database tests: they still read `drop_unlocks`.
+- **Phone:** no new build needed. The app's own admin desk keeps its unlock screen and has no Block button.
+
+### 2026-12-30 — Admin desk: the next 7 days' cards open their accounts, who uses the shopping list, colours by category (Priceback #1010, Priceback-Admin #62 #63)
+
+- **Asked (Maxim, 2026-12-29):**
+  - *"the cards on homepage and activity colors should match the category : i think the money should be green, growth should choose another color, keep
+    price drops colors, yellow can work also just an idea"*, then *"the price drops color should not just the top border but all the card as the same
+    design as growth and money, this is a rule for all cards"*.
+  - *"add the number of shoppers in the app usage section in admin web for the shopping list feature (it is not only a screen but the feature too, a user
+    may add products but never opened the shopping list) so both cases should appear in app usage"*.
+  - *"renewals expected should be clickable to view the accounts in this section"*, *"as the trials ending and will not [renew] sections"*.
+- **Done:** `Roadmap/Admin_Web_Desk.md`, *Colours* and the last section. The use of the shopping list is counted from now on, one event for each product
+  added (`Technical/App_Usage_Tracking.md`, kind `list_add`), because the list itself forgets a product taken off.
+- **Also fixed:** with "Left-out accounts counted" on, a card opened a list without these accounts.
+- **Production:** migration 0101 applied by hand with its ledger row before the merge; its copy of the lines already on a list was run again after the
+  deploy (nothing left to copy). Read live: each number opens as many accounts as it says.
+
+### 2026-12-29 — Old scans counted as scanned today: they were dated by the day the server saved them (Priceback #1009)
+
+- **Asked (Maxim):** *"i see [many] scanned receipts today which is not true because most of them are expired already and i recognize some of them that
+  has been already scanned in the past. i suspect that the parser improvements changed the scanned on date on the admin fix this"*.
+- **Found:** no parser change touched a date. The automatic saving of never-saved scans (entry below) had created most of those receipts that day, from
+  scans of October to December, dated by the day of saving. None is a copy of a receipt the shopper already had.
+- **Done:** a saved scan is dated by its scan (Bugs #445). The receipts already saved were corrected on production, after a backup: every count, chart and
+  list of the desk follows.
+- **Changes with it:** the admins' push "new receipts scanned" no longer announces them. Those a person must check are still in Receipts to review.
+- **Tests on this PC:** `receiptUnsupportedCountryDb`, *registration BEFORE the upload*, fails here on `main` too: this PC's clock was 0.9 s ahead of the
+  dev database, and the cleanup it tests compares the two. Not an app bug.
+
+### 2026-12-29 — Admin desk: money first on every screen, one drops table, readable account tabs (Priceback #1005 #1006, Priceback-Admin #59 #60 #61)
+
+- **Asked (Maxim):**
+  - *"the admin screen for drops is not showing enough details or show id for receipt without helping me, no amounts, no date. two tables same concept but
+    different structure. unify the table and make it easier to manage. same for all accounts tabs (full report is unreadable in this structure)"*;
+    *"i need a full money income integration on all main features and graphs"*.
+  - *"money should be on top on the homepage, and also prioritized on any screen. for the activity cards on homepage dashboard, the 2 growth cards below
+    them the 2 price drops cards"*. This replaces "growth first, then money" of 2026-12-22.
+  - *"the dashboard cards, move the Growth and Price drops sections on the left instead of the right so the money and next 7 days sections be on the
+    right of them"*.
+- **Done:** `Roadmap/Admin_Web_Desk.md`, last section. One income figure everywhere, the server's Total gain (`Operations/Admin_Dashboard_Metrics.md`).
+  A refund for a withdrawn drop is now taken off the credits an account was charged.
+- **Live:** API #1005 and #1006 (additive, no migration), desk #59, #60 and #61, read page by page with real accounts.
+- **Asked in the same message:** simpler unlocking of drops, and its reverse (lock a shopper's drops); a button that blocks receipt scanning for an account
+  below 0 credits. Done on 2026-12-30, entry above.
+- **Open question:** "Paid" on the conversion tabs forgets a shopper whose plan ended.
+
+### 2026-12-29 — Costco scans nobody could read, never-saved receipts, four receipts corrected (RC-97 to RC-109)
+
+- **Asked (Maxim):** *"yes for all"*, twice, and *"merge and deploy once the tests pass"*.
+  - 12-28: export the unread scans to find out why; save the good receipts shoppers scanned and never saved, with no charge and no notice, 3 first
+    and checked; correct the wrong prices of `pjx21`, `szwwr`, `lz1hk` after a backup.
+  - 12-29: fix the coupon of a product scanned twice, and deploy; take the amount paid for a TOTAL that lost its first digit, only when subtotal plus
+    tax is exactly that amount; correct `9sgfp` after a backup.
+- **Done, unread scans:** all 185 photos looked at. 29 read now, 0 before; 15 more are sideways photos, fixed on the phone; the rest were mostly not a
+  whole receipt, or not one at all. Priceback #1004 and #1007 (Bugs #442, #443), RC-97 to RC-109 with the count of what each scan was. The export was
+  deleted from the computer.
+- **Done, never-saved receipts:** the first 3 on 12-29 at 00:11, checked. Automatic saving on since 18:13; its first run (18:45) saved **106 receipts for
+  82 shoppers**, 29 of whom had none at all. Each one compared with its scan: same date, lines, tax and total. No charge, no notice. The app approved
+  101 of them by itself; 5 wait on the desk (`Technical/Unsaved_Scans.md`).
+- **Done, four receipts:** corrected and checked (runbook rows). No notice. `lz1hk` keeps its claims.
+- **Found:** two scans that proved themselves had a coupon on the wrong item (RC-97), and one of the first 3 saved receipts sent a "missed drop" push
+  (Bugs #444, Priceback #1008). Automatic saving waited for both fixes.
+- **Live:** #1004 at 13:53, #1007 at 17:58, #1008 at 18:12 Toronto (API commit `8a1c0b48`, `/health` ok).
+  The phone's own reading, and RC-107, come with the next store build.
+- **Open:**
+  - `r_1797905598093_6bwen` (Boucherville #532) is stored wrong: root causes, *Open* after RC-109. Not corrected: Maxim's word.
+  - Branch `fix/costco-nocfu` (RC-100, RC-101) can go now. RC-104 already reads its receipt; only its tie rule is left to add.
+  - Priceback #996 also rebuilds the parser bundle: rebase it and build again before merging.
+  - Missed-drop pushes have no night hold: 63 of the 88 sent in 30 days left between 21:00 and 08:00 Toronto. Not changed.
+
+### 2026-12-29 — Price history: a clearance says its earlier price (Priceback #1003)
+
+- **Asked (Maxim):** *"yes, show the highest price we've seen for clearance items"*.
+- **Done:** "Was $12.99, now $2.97" under the price, .97 and .88 endings, no official saving running. Rule 11 of
+  `Technical/Price_History_Rules.md`. App only: needs a store build.
+- **Built so:** .88 counts as a clearance (the page calls it "Store clearance"); .00 (manager markdown) does not. The price page only, not the lists.
+- **Measured:** 502 of Ontario's 937 .97 prices have a higher price on file. Our prices start on 2026-11-04, so an earlier price is unknown.
+
+### 2026-12-29 — Price history: the warehouse is always named (Priceback #1002)
+
+- **Asked (Maxim):** *"since the first version added the add to shopping list button, the price history doesnt show anymore the
+  warehouse for the price, and the saving section and the saving end date (my examples : 2075539, 2025463) fix this"*.
+- **Done:** the warehouse is named under every price, in stock or not ("In stock at" stays for in stock only, his 2026-12-05 rule).
+  Opened with no warehouse, the page says the place the price is for. Bugs #441. App only: needs a store build.
+- **Found:** neither item has an official saving on file, so there is no saving or end date to show. 2075539 is a clearance.
+- **Then (Maxim):** *"yes, show the highest price we've seen for clearance items"*: entry above.
 
 ### 2026-12-28 — The receipt in review (`y2sds`): corrected, and why the server had not done it (RC-96)
 
@@ -43,7 +153,7 @@
   83 after, none worse. On production's never-saved scans: 6 more read right at the first hourly run, none worse.
 - **Live:** the limits since 13:00 Toronto (no deploy), #998 at 13:53, #999 at 16:16 (API commit `5c206446`, `/health` ok). The phone's
   own code gets both with the next store build; until then it follows the new limits only.
-- **Open:**
+- **Open** (the first three points are done or answered in the 2026-12-29 entry above):
   - Three stored receipts have wrong prices (`pjx21`, `szwwr`, `lz1hk`: RC-95, *Stored receipts found wrong*). Not corrected.
   - 80 receipts of 63 shoppers read right and were never saved (20 of them have no receipt at all; 22 receipts are under 30 days
     old). The server cannot tell why. Not the warehouse confirmation: the share is 7.7 % before v4.0.5 and 9.0 % since. Saving them is
