@@ -17,6 +17,8 @@ mayContact(row, purpose)   // false for a deleted account, unless purpose is in 
 DELETED_ACCOUNT_PURPOSES   // ["exit_feedback"] and nothing else
 ```
 
+Since 2026-12-30 the same function also holds the messages about price drops for an account an admin blocked: `Admin_Block_And_Drop_Locks.md`.
+
 It is asked **at the moment of sending**, not only when recipients are picked. A notice can be drafted, queued or
 approved before a deletion and leave after it.
 
