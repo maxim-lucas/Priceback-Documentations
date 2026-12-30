@@ -3,7 +3,7 @@
 Date: 2026-12-19 · Owner decisions: Maxim (this session) · Status: approved 2026-12-19
 
 > **Since 2026-12-30** the table, the routes and the buttons are the ones of `Admin_Block_And_Drop_Locks.md`: the table `drop_unlocks` below is gone, one
-> press unlocks and notifies, unlocking another drop locks the first one again, and any drop can be locked. The intent, the suggestion rule and the message
+> press unlocks and notifies, a shopper can have several unlocked drops at a time, and any drop can be locked. The intent, the suggestion rule and the message
 > below still hold.
 
 ## Intent
@@ -22,7 +22,7 @@ other drop stays locked until they pay. This is a conversion tool used by hand, 
   (`AdminAccountDetailScreen`): list the shopper's locked drops, suggest the best one to gift, unlock it.
 - After unlocking, show a notification draft (EN or FR-CA, the shopper's language). The admin can edit
   it and must press Send. Nothing reaches the shopper until then.
-- One unlocked drop per shopper AT A TIME (Maxim): a new unlock is allowed only once the previous one
+- ~~One unlocked drop per shopper AT A TIME~~ (until 2026-12-30, then several, Maxim): a new unlock is allowed only once the previous one
   is claimed, past its claim window or saving end, or re-locked by an admin.
 
 ## Non-goals

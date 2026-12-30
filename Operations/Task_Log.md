@@ -16,6 +16,26 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-30 — The parser session's work finished and merged, so the next store build can start (Priceback #1013 to #1016, Priceback-Admin #66 #67)
+
+- **Asked (Maxim):**
+  - *"shoppers can have multiple locked or unlocked drops at a time. paid never should be blocked. fix the photo … all the receipts in the waiting queue
+    are good quality and some flagged as would refuse. a date in the background of a screenshot receipt is misparsing the date find a solution if
+    possible"*.
+  - *"if it will need a new build … finish it and clean the tree so we can create a new build now"*, *"finish their work using the same tree if possible or
+    flag their repo for deletion after"*, *"merge any remaining work once you finish so we can start the build soon"*.
+- **Done:**
+  - Several drops unlocked at a time; whoever ever paid is never blocked: `Technical/Admin_Block_And_Drop_Locks.md` (#1013, Admin #66).
+  - A large photo no longer fails at the upload's first check: Bugs #451 (#1014).
+  - The purchase date is the register's, never the page's behind a screenshot: RC-117, Bugs #448. The server corrects the ones already saved (#1015).
+  - The second reading takes the approval's own proof: Bugs #450 (#1015).
+  - *Would refuse* means the app would refuse it as it stands now: Bugs #449, `Technical/Receipt_Photo_Quality_Gate.md` (#1016, Admin #67).
+- **In the next app build** (since 4.2.4): RC-93 to RC-117 in the phone's own parser, the price page's words, the member number's mask, several unlocked
+  drops on the app's desk. No native package changed.
+- **Not in it:** the shopping list redesign (`feat/shopping-list-ui`), which waits for Maxim's word on its pictures.
+- **Open:** `wf33v` waits for a person, its photo is too blurred to prove. `s001z6`'s lost first digit needs Maxim's word (both in
+  `Technical/Receipt_Parser_Root_Causes.md`, *Still open*).
+
 ### 2026-12-30 — Good receipts no longer wait for a person (RC-101, RC-110 to RC-116), before the next store build
 
 - **Asked (Maxim):**

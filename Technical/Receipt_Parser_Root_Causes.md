@@ -4212,10 +4212,42 @@ filed under 801. **Cause.** Number, name and price on three lines are one item f
 **Measured, RC-101 and RC-111 to RC-116 together.** 325 captures before and after: 25 moved, none worse, each compared with its paper.
 
 **Still open (2026-12-30).**
-- `wf33v`: blurred digits (6.99 for 8.99, 9.49 for 8.49) and a coupon glued to the next row. The paper alone cannot prove them.
+- `wf33v` (Québec #503): blurred digits (6.99 for 8.99, 9.49 for 8.49) and a 6.00 coupon that lost its minus. With the three put right the lines make
+  191.01 and 19 articles, as printed; no scan of it reads the first one right, so no parser can prove it. A person decides.
+- `s001z6` (Sainte-Foy #516, 2026-12-27, 1,289.99 + 193.18 = 1,483.17): the paper prints `1 289,79`, thousands apart. The photo loses that first `1` on
+  the item, the SUBTOTAL and the TOTAL, and keeps it on the amount paid. RC-109 covers the TOTAL alone. The tax check holds it, a person corrected it.
+  **To decide (Maxim):** when the amount paid is the TOTAL plus exactly 1,000, and the tax is impossible without it and exact with it, read the three
+  with their first digit.
 - `klpyc` (Business Centre): `SOUS-TOTAL 1.386,23`, `TOTAL 1 423,981`, a coupon of 30.00 not applied.
 - `xq69r`: a costco.ca "Order Details" PDF with `Discount $300.00` reads 0 lines.
 - `hd2jz`: `80 449 ORGANIC SPIN` is item 80449.
+
+## RC-117 · The date of the page behind a screenshot, taken for the purchase date (fixed, Priceback #1015, 2026-12-30)
+
+**Shape.** A screenshot of a receipt in the Costco app, opened over the account's list of purchases. The page's dates come first in the text
+(`12/09/2026 - 03:00pm`), the register's own later (`12/04/2026 19:29`). **Effect.** The receipt is saved on another purchase's day, and its price-match
+window is counted from there. **Cause.** `applyHeaderFieldsFromRawText` (`costcoReceiptParser.js`) took the first date of the whole text, in every build
+up to 4.2.4.
+
+**What tells them apart** (every capture read): the page prints a 12-hour clock with am or pm, the register never does. A register stamp with the year last
+is month first on an English receipt (35 of 35) and day first on a French one (30 of 30).
+
+**Fix.** One definition of a register stamp, `shared/costcoRegisterStamp.js`, for the parser and for the check of a stored date (`date_on_paper`). The
+purchase date is read from the stamped lines. No stamp and no number under the barcode: no date is read, and the app asks the shopper.
+
+**For the builds already installed** the server corrects the stored date (`receiptServerParse.repairDate`, `receiptsRepo.correctPurchaseDate`), and the
+phone takes it at its next sync. All of these must hold: no stamp prints the stored day; the newest parser reads the stamps' day; that day is stamped
+twice, or the stored day is the photo's other date. It is the desk's own date edit (the lines' prices move with it) without its review mark, so the app
+still judges the receipt. Never over a person's review, the shopper's own correction, or a line claimed, told or unlocked.
+
+| Receipt | Store | Paper | Date |
+| --- | --- | --- | --- |
+| `r_1798642048046_py10t` c2854 | Pointe-Claire #528, 2026-12-04 | 164.09 + 15.87 = 179.96 | saved 2026-12-09, corrected by the server, then approved by the app |
+| `r_1797985871077_pa4ij` | Thorncliffe Park #1316, 2026-12-14 | 117.93 + 0.00 = 117.93 | stored right |
+| `r_1795119063837_s000u4` | Québec BCTR #1775, 2026-10-29 | 62.97 + 9.43 = 72.40 | stored right |
+
+These three are every receipt in production whose text prints such a page. **Measured.** 258 captures, with and without word positions: 12 readings
+moved, all of these three; no line, price, total or warehouse moved.
 
 ## The 29 scans RC-97 to RC-109 read, and what is left
 

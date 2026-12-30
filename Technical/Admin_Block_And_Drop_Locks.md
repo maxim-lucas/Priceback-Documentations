@@ -1,12 +1,14 @@
 # Block an account, lock a price drop
 
-Built 2026-12-30 (Priceback #1011, Priceback-Admin #65). It replaces the data part of `Admin_Drop_Unlock_Design.md` (2026-12-19).
+Built 2026-12-30 (Priceback #1011, Priceback-Admin #65). It replaces the data part of `Admin_Drop_Unlock_Design.md` (2026-12-19). The same day: several
+drops unlocked at a time, and whoever ever paid is never blocked (Priceback #1013, Priceback-Admin #66).
 
 Maxim:
 - 2026-12-29: *"if the process to unlock drops can be optimized and the database concept simplified and integrate the same logic in the reverse, meaning
   locking any price drops for a user and also locking the receipt scan if below 0 credit for any user by a button"*
 - 2026-12-30: *"the lock should be a button, so i can block anyone abusing the app"*; *"the concept behing letting users scans when below 0 is to let them
   convert on the long run not abuse the app"*
+- 2026-12-30: *"shoppers can have multiple locked or unlocked drops at a time. paid never should be blocked."*
 
 ## The buttons (admin.priceback.ca, Accounts)
 
@@ -39,12 +41,13 @@ drops an admin had locked. Nothing else does: not credits given by an admin, not
 
 **After it,** the next price search finds the drops of that time that can still be claimed. They follow the normal path: approval, charge, alert.
 
-**Who cannot be blocked:** an account with a plan in force, the admin's own account, the account Apple and Google test the app with.
+**Who cannot be blocked:** an account that ever paid, for a pack or a plan, however long ago; an account with a plan in force; the admin's own account;
+the account Apple and Google test the app with. The account's page then shows no Block button and says why. Lifting a block is never refused.
 
-## One drop unlocked at a time
+## Several drops unlocked at a time
 
-Unchanged since 2026-12-19. New: unlocking another drop locks the first one again, and the panel names it before the press. Before, the admin had to
-re-lock it by hand.
+Each drop is on its own: unlocking one never locks another, each has its own message (sent or not yet), and each is locked again by itself. Until
+2026-12-30 a shopper could have one unlocked drop at a time.
 
 A lock never changes a balance or the credit history. A drop already claimed cannot be locked. With a plan in force the shopper's drops cannot be locked.
 
@@ -53,6 +56,7 @@ A lock never changes a balance or the credit history. A drop already claimed can
 | Rule | Place |
 |---|---|
 | Is it blocked, and which messages are held | `backend/lib/accountBlock.js` (`isBlocked`, `HELD`) |
+| Can it be blocked at all | `accountBlock.blockRefusal`, asked by the button's route and by the account's page (`account.blockRefusal`) |
 | May this message go to this account | `backend/lib/accountReach.js` `mayContact(row, purpose, { category })` |
 | The admin's word on one line | `backend/lib/dropAccess.js`, `backend/repos/dropAccessRepo.js` |
 | Drops found by a search, without the held ones | `dropAccessRepo.withoutWithheld` |
@@ -76,16 +80,17 @@ A lock never changes a balance or the credit history. A drop already claimed can
 
 | Route | Note |
 |---|---|
-| `POST /api/admin/users/:sub/block` `{ blocked }` | 409 `SUBSCRIBER` when a plan is in force |
-| `GET /api/admin/users/:sub/locked-drops` | Each line says what hides it: `lock` = `account`, `admin`, `balance`, or empty when shown |
+| `POST /api/admin/users/:sub/block` `{ blocked }` | 409 `SUBSCRIBER` when a plan is in force, `PAID` when the account ever paid |
+| `GET /api/admin/users/:sub/locked-drops` | Each line says what hides it: `lock` = `account`, `admin`, `balance`, or empty when shown; and when its message left (`notifiedAt`) |
 | `POST …/locked-drops/:itemId/lock` | 409 `CLAIMED`, `SUBSCRIBER` |
-| `POST …/locked-drops/:itemId/unlock` | Optional `replace: true`, and `title` + `body` to notify in the same press. 409 `UNLOCK_ACTIVE`, `ACCOUNT_BLOCKED`, `NOT_LOCKED`, `NOT_ELIGIBLE` |
+| `POST …/locked-drops/:itemId/unlock` | Optional `title` + `body` to notify in the same press. 409 `ACCOUNT_BLOCKED`, `NOT_LOCKED`, `NOT_ELIGIBLE`. `replace`, sent by an older desk, is ignored, and `UNLOCK_ACTIVE` is no longer answered |
 | `POST …/drop-unlocks/:id/notify`, `…/revoke` | Kept for the desk of installed builds. The id is the line's |
 
 ## On the phone
 
 No new build is needed. A blocked shopper gets the refusal the app already shows when credits run out, before the photo is read, and an empty list of
-drops. The app's own admin desk keeps its unlock screen. It has no Block button: the web desk does.
+drops. The app's own admin desk keeps its unlock screen: up to 4.2.4 it offers one unlock at a time (it hides the button while there is one), several from
+the next build. It has no Block button: the web desk does.
 
 A hidden drop must not be readable in what the server sends either. The credit history sent to the phone no longer names the line or the product of a
 drop's charge (Bugs #446).

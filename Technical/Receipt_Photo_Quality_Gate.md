@@ -122,6 +122,15 @@ when the rules change). Admin · Receipt reading shows a per-reason scoreboard o
 refusals, wrong refusals, missed, right passes) and **suggested limits**: the strictest value that refuses no receipt
 labelled good. A family's switch should go on only once its line shows no wrong refusal.
 
+**What "Would refuse" says on the desk (since 2026-12-30, Priceback #1016; Maxim: *"all the receipts in the waiting queue are good quality and some
+flagged as would refuse"*).** The app would refuse this receipt **as it stands now**. Two conditions: one of its reasons is in a family that is switched
+on, and the paper does not prove the reading, which the server may have corrected since. One definition, `receiptQualityCheck.asItStands`, for the list's
+badge, the receipt's card and the label's answer; the *Would refuse* filter (`quality_flagged`) is its SQL twin. Before, the badge showed the stored
+verdict, judged once for all five families whatever the switches.
+- **The stored verdict is never rewritten.** The trial, its scoreboard and its suggested limits read it, for every family.
+- The card shows the reasons only the trial counts in one row: *Noted by the trial, not refused* (`noted` in the API).
+- To judge a family before switching it on, read its line on the scoreboard, not the filter.
+
 ## Good scans were refused: 90 days measured, limits widened (2026-12-28, RC-94, Priceback #998)
 
 Maxim: *"most of them are good and high quality and can be accepted and parsed corretly, find why was these refused and fix

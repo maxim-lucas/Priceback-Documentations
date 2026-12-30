@@ -44,6 +44,12 @@ The sweep (at start, then every hour) judges again: a receipt never judged; one 
 approve more); one held only by the history, once a newer history was learned (every 12 hours at most); one a new parser reads differently
 (`receiptServerParse`, once per parser build).
 
+**What the second reading may change** (`receiptServerParse`, Costco photos and screenshots, never over a person's review or the shopper's own correction):
+- **The lines,** when the stored ones are not settled and the new ones are. *Settled* = the printed totals block proves them, or they make the amount paid
+  (`provenLines`, the approval's own rule) and the printed article count (since 2026-12-30, Priceback #1015).
+- **The purchase date,** when the register's stamps say another day than the stored one (RC-117). Written without a review mark, so the app still judges
+  the receipt.
+
 **Never approve the queue by hand to empty it** (Maxim, 2026-12-30: *"all receipts should be auto approved by the parser not by you once the
 optimization done"*). A good receipt that waits is a root cause to find.
 
