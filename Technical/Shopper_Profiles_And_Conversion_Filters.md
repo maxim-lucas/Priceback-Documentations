@@ -69,6 +69,11 @@ range, origin, household, pet, phone type / age / tier, receipts scanned, first 
 the share of payers. The web desk's Dashboard has the filter bar; the account page has a Profile panel
 (`report.profile`, `shopperProfileRepo.forUser`).
 
+**Income (2026-12-29, Priceback #1006, additive):** every group also carries `paidCad`, what its accounts paid, ever:
+funnel, breakdowns, best segments, stores, cohorts, one-shot shoppers. It is the desk's one income rule
+(`adminConsoleRepo.paidBySub`), not the "paid" of this page: see `Operations/Admin_Dashboard_Metrics.md`, *The income
+everywhere*.
+
 ## Production steps
 
 1. Apply `0074_shopper_profiles.sql` on production with its ledger row (before the deploy).

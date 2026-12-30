@@ -16,6 +16,50 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-30 — Admin desk: the next 7 days' cards open their accounts, who uses the shopping list, colours by category (Priceback #1010, Priceback-Admin #62 #63)
+
+- **Asked (Maxim, 2026-12-29):**
+  - *"the cards on homepage and activity colors should match the category : i think the money should be green, growth should choose another color, keep
+    price drops colors, yellow can work also just an idea"*, then *"the price drops color should not just the top border but all the card as the same
+    design as growth and money, this is a rule for all cards"*.
+  - *"add the number of shoppers in the app usage section in admin web for the shopping list feature (it is not only a screen but the feature too, a user
+    may add products but never opened the shopping list) so both cases should appear in app usage"*.
+  - *"renewals expected should be clickable to view the accounts in this section"*, *"as the trials ending and will not [renew] sections"*.
+- **Done:** `Roadmap/Admin_Web_Desk.md`, *Colours* and the last section. The use of the shopping list is counted from now on, one event for each product
+  added (`Technical/App_Usage_Tracking.md`, kind `list_add`), because the list itself forgets a product taken off.
+- **Also fixed:** with "Left-out accounts counted" on, a card opened a list without these accounts.
+- **Production:** migration 0101 applied by hand with its ledger row before the merge; its copy of the lines already on a list was run again after the
+  deploy (nothing left to copy). Read live: each number opens as many accounts as it says.
+
+### 2026-12-29 — Old scans counted as scanned today: they were dated by the day the server saved them (Priceback #1009)
+
+- **Asked (Maxim):** *"i see [many] scanned receipts today which is not true because most of them are expired already and i recognize some of them that
+  has been already scanned in the past. i suspect that the parser improvements changed the scanned on date on the admin fix this"*.
+- **Found:** no parser change touched a date. The automatic saving of never-saved scans (entry below) had created most of those receipts that day, from
+  scans of October to December, dated by the day of saving. None is a copy of a receipt the shopper already had.
+- **Done:** a saved scan is dated by its scan (Bugs #445). The receipts already saved were corrected on production, after a backup: every count, chart and
+  list of the desk follows.
+- **Changes with it:** the admins' push "new receipts scanned" no longer announces them. Those a person must check are still in Receipts to review.
+- **Tests on this PC:** `receiptUnsupportedCountryDb`, *registration BEFORE the upload*, fails here on `main` too: this PC's clock was 0.9 s ahead of the
+  dev database, and the cleanup it tests compares the two. Not an app bug.
+
+### 2026-12-29 — Admin desk: money first on every screen, one drops table, readable account tabs (Priceback #1005 #1006, Priceback-Admin #59 #60 #61)
+
+- **Asked (Maxim):**
+  - *"the admin screen for drops is not showing enough details or show id for receipt without helping me, no amounts, no date. two tables same concept but
+    different structure. unify the table and make it easier to manage. same for all accounts tabs (full report is unreadable in this structure)"*;
+    *"i need a full money income integration on all main features and graphs"*.
+  - *"money should be on top on the homepage, and also prioritized on any screen. for the activity cards on homepage dashboard, the 2 growth cards below
+    them the 2 price drops cards"*. This replaces "growth first, then money" of 2026-12-22.
+  - *"the dashboard cards, move the Growth and Price drops sections on the left instead of the right so the money and next 7 days sections be on the
+    right of them"*.
+- **Done:** `Roadmap/Admin_Web_Desk.md`, last section. One income figure everywhere, the server's Total gain (`Operations/Admin_Dashboard_Metrics.md`).
+  A refund for a withdrawn drop is now taken off the credits an account was charged.
+- **Live:** API #1005 and #1006 (additive, no migration), desk #59, #60 and #61, read page by page with real accounts.
+- **Asked in the same message, not started (it waits for Maxim's approval, another session works on the app):** simpler unlocking of drops, and its reverse (lock
+  a shopper's drops); a button that blocks receipt scanning for an account below 0 credits.
+- **Open question:** "Paid" on the conversion tabs forgets a shopper whose plan ended.
+
 ### 2026-12-29 — Costco scans nobody could read, never-saved receipts, four receipts corrected (RC-97 to RC-109)
 
 - **Asked (Maxim):** *"yes for all"*, twice, and *"merge and deploy once the tests pass"*.
