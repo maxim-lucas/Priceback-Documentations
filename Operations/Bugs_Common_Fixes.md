@@ -16343,3 +16343,39 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Fix:** `backend/lib/base64File.js` reads the text once, for both routes. The same photos are accepted and refused.
 - **Prevent:** the same answer as the old check on 20,000 texts, the largest scan in 36 ms, 10 deliberate mistakes caught.
 - **Lesson:** an upload is read once, whatever its size or shape.
+
+## 452. A receipt over $1,000 was saved $1,000 short (RC-118, Priceback #1017, 2026-12-30)
+
+- **Area:** Costco receipt parser, the server's second reading, the link between a scan and its receipt.
+- **Symptom:** a French receipt of 1,483.17 saved at 483.17, on every one of its photos. Its lines made its total: only the tax looked odd.
+- **Root cause:** the paper prints `1 289,79`, the first digit a space away. The photo's text lost it on the item, the SUBTOTAL and the TOTAL alike.
+- **Fix:** the amount paid, printed whole lower down, gives the digit back when the lines and the tax prove it. RC-118 in
+  `Technical/Receipt_Parser_Root_Causes.md`.
+- **Installed builds:** the server reads such a receipt again (its tax is one no province charges) and corrects it a moment after the upload.
+- **Repair:** none. A person had already corrected both receipts.
+- **Closed on the way:** the comparison of a scan with its receipt was slow on a very long line. It is bounded, with the same answer on every real line.
+- **Detect next time:** the desk's check on a possible tax; Railway's log, `[server-parse]`.
+- **Prevent:** `costcoRc118`, `receiptServerParse`, `ocrCapture`, `badScanRepairDb`, six new captures, 41 deliberate mistakes, each caught by a test.
+- **Lesson:** a total that adds up proves nothing when every row lost the same digit. Compare it with a figure printed elsewhere: the amount paid, the tax.
+
+## 453. A clear photo waited for a person: two digits and a minus misread (RC-119, Priceback #1018, Priceback-Admin #68, 2026-12-30)
+
+- **Area:** the review queue, the server's second reading.
+- **Symptom:** `wf33v`, a good photo to the eye, does not add up on either of its scans.
+- **Root cause:** the reader, not the parser: 6.99 for 8.99, 9.49 for 8.49, `6.00` for `6.00-`.
+- **Fix:** when no reading closes, a price one digit away from the one we know for that item is settled, only when exactly one set of such changes makes
+  the printed total to the cent. **Switched off, on trial**: the switch is Maxim's, and RC-119 has the query that reads the trial.
+- **Repair:** by hand, with a backup (runbook, 2026-12-30).
+- **Prevent:** `receiptKnownPrices`, `receiptKnownPricesDb`, `receiptServerParse` (four real scans), 71 deliberate mistakes, each caught by a test.
+- **Lesson:** when a paper cannot be read better, use what is already known, and let the printed total decide.
+
+## 454. The app's judgement of a receipt was sent to its shopper's phone (Priceback #1018, 2026-12-30)
+
+- **Area:** a shopper's own receipt reads (`receiptsRepo.decorateReceiptRow`).
+- **Symptom:** none on screen. Found by a review before the merge of #453.
+- **Root cause:** a receipt is sent with every column of its row but a list of names. The columns added for the desk (migrations 0045 and 0085) were
+  never put on that list.
+- **Fix:** the five fields (`autoReview`, `autoReviewCheckedAt`, `autoApprovedAt`, `autoApprovalTier`, `quantityInferredAt`) stay on the desk.
+- **Old builds:** no version has ever read them (every branch and tag searched).
+- **Prevent:** a test on the receipts a phone receives (`receiptReaderSettingsDb`).
+- **Lesson:** a column for the desk goes on that list in the change that adds it.
