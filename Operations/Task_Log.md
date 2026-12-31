@@ -16,6 +16,22 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-30 — 4.2.5 (83) uploaded to both stores, no ads; 4.3.0 (84) built with Android ads, not submitted
+
+- **Asked (Maxim):** bump, tag, release and build without ads as the last two releases, submit to both stores with the EAS CLI only,
+  *"not for review"*, *"dont wait for the tests this time"*; then build 4.3.0 with ads and prepare its submission without doing it.
+- **4.2.5:** tag `v4.2.5` (`ea3714e1`), GitHub release with EN + FR store copy. Both files checked: no AdMob or Meta SDK, no AD_ID,
+  no tracking text. Play: production **draft** (not rolled out, not in review). App Store Connect: uploaded, in TestFlight, no
+  version submitted for review. The full app suite was stopped early (10 files passed, none failed).
+- **4.3.0:** tag `v4.3.0` (`95bb7b5c`), GitHub prerelease. Android only (the code keeps ads out of iPhone builds). Built with
+  `ADS_ENABLED=true` in the EAS production environment, put back to `false`. File checked: ads SDK, real app id and banner unit,
+  AD_ID. Server `ADS_ENABLED` is false on production. **Nothing uploaded to Play.**
+- **Before submitting 4.3.0:** roll out or discard the 4.2.5 draft; check in Play Console: Ads = Yes, Advertising ID = advertising,
+  Data safety back to the advertising answers, no "earn free credits" block on the listing (plan 19 section 10); see the ads on a real
+  phone; decide D8 (Android ads are **personalised** by default today) and D4 (grace days). Then
+  `eas submit -p android --id a8f9ecbd-0901-4ab0-bfdd-2cb3072ab636` (EAS holds the Play key: use a submit profile with no
+  `serviceAccountKeyPath`). Turn the server `ADS_ENABLED` on only once the build is live.
+
 ### 2026-12-30 — `wf33v` corrected, the lost thousands digit, a misread price settled with the known one (Priceback #1017 #1018, Priceback-Admin #68)
 
 - **Asked (Maxim):** *"yes for 1 to 3, skip 4"*, to:
