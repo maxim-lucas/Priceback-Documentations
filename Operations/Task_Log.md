@@ -16,6 +16,14 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-31 — 4.2.5 sent for Play review; iOS 4.3.0 (84) with ads built, not submitted
+
+- **Asked:** publish 4.2.5 on Google Play; build iOS with ads under the same version 4.3.0.
+- **4.2.5:** production full rollout sent for review with EN + FR notes, "Release without permission" for the advertising ID
+  (declaration left at Yes). Apple side unchanged (TestFlight only).
+- **iOS 4.3.0 (84):** built from `main` `df396f8c` (tag `v4.3.0` not moved; differs only by #1021). File checked: ads, tracking
+  prompt EN + FR, tracking privacy manifest. Not submitted, not run on a phone. EAS `ADS_ENABLED` back to `false`.
+
 ### 2026-12-31 — iPhone builds carry ads again (#1021); iOS ads build not made yet
 
 - **Asked:** build iOS 4.3.0 too, *"it should have the ads"*. This reverses the 2026-12-12 Android-only rule.
