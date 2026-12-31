@@ -457,9 +457,14 @@ Neither is ever sent to the shopper's app.
 | 2026-12-29 | `r_1798034781970_szwwr` | St-Hubert #1359 (QC) | NOT a bad photo: prices a row off, two lines that are not on the paper, total right (RC-95) | SWEETSIXTEEN 8.49 (10.99 less 2.50), SUCRE 4.19, POULET ROTI 7.99; "DEPOSIT" 2.50 and "UNKNOWN FEE" 0.59 removed. 10 lines, 83.89 + 5.46 = 89.35, 11 articles, savings 14.50. A false crowd price (sugar 6.39) removed. The good French names in the catalogue were kept: see the note under this table. |
 | 2026-12-29 | `r_1795534841422_lz1hk` | Pointe-Claire #528 (QC) | NOT a bad photo: BOUNTY 0.50 too high (RC-95) | BOUNTY 26.49 → 25.99 (32.49 less 6.50). 23 other lines kept, with their 3 claims and 4 told drops. 391.01 + 16.32 = 407.33, 23 articles, savings 11.50. Its false missed drop of 0.50 is gone. |
 | 2026-12-29 | `r_1797268502553_9sgfp` | Sainte-Foy #516 (QC) | NOT a bad photo: the member row's words read as the first item's name, by builds 4.2.0 to 4.2.4 (RC-95) | By SQL, one name: "W Membre" → OKEEFES (1897722, 29.99), on the line and in the product's French receipt name. The 9 lines, numbers and prices were right already: 106.35 + 7.93 = 114.28. No claim, no notice. Backup: `backup.rcpt_9sgfp_20261229`. |
+| 2026-12-30 | `r_1798639442150_wf33v` | Québec #503 (QC) | Clear to a person, soft to the reader: two digits, a coupon's minus and an item number misread on both scans (RC-119) | Read from the photo. AILES 25.99 → 19.99 (its 6.00 coupon), TOMATES 6.99 → 8.99, MOELLEUX BLA 9.49 → 8.49, eggs 129522 → 129572. 15 lines, 191.01 + 8.23 = 199.24, 19 articles, savings 22.50. The bread had a drop told: corrected in place first (the line, its price point, the told price 7.49 → 6.49; the saving stays 2.00, the credits are untouched), then kept by `keepItemIds`. No notice. Spec in `backend/data/bad-scan-repairs/`. Backup `backup.rcpt_wf33v_20261230`. |
 
-**Two traps of the repair tool, met on 2026-12-29:**
+**Traps of the repair tool, met on 2026-12-29 and 2026-12-30:**
 - `force: true` moves a changed line's history to the new line **at the same place**, not to the same product. When lines are added, removed or
   reordered above it, name the right lines in `keepItemIds`, or move the history by item number (the `yybrh` row).
 - A line that changes place writes its printed name onto its product, in the receipt's language. A good catalogue name is lost. Give the line the
-  product's present name (`productName`) with `language: "en"`, and compare the names before and after.
+  product's present name (`productName`) with `language: "en"`, and compare the names before and after. Correcting an item number on the desk does
+  the same to the product it now names.
+- `force: true` gives the line a new id. Its claim, its pushes and its queue rows follow. Its charge (`drop:<line>:<cents>` in the credit ledger), its
+  lock or unlock, its reminders and its missed drops do not. When only a price is wrong on a line already told, correct that line in place by SQL (the
+  line, its price point, the told price), then name it in `keepItemIds` (the `wf33v` row).

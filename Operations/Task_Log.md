@@ -16,6 +16,21 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-30 — `wf33v` corrected, the lost thousands digit, a misread price settled with the known one (Priceback #1017 #1018, Priceback-Admin #68)
+
+- **Asked (Maxim):** *"yes for 1 to 3, skip 4"*, to:
+  - 1. correct `wf33v` by hand, with a backup;
+  - 2. let the app settle a misread price with the price we already know, only when the receipt then closes to the cent, switched off at first;
+  - 3. let the app restore a lost first digit when the amount paid and the tax prove it;
+  - 4. (the open point of Priceback #996) is **skipped**: do not raise it again.
+- **Asked (Maxim):** *"you can still use the OCR if needed but when it is necessary only"*. None was used.
+- **Done:**
+  - 1: runbook, 2026-12-30.
+  - 3: RC-118, Bugs #452. The phone's part is in the next app build; the server already corrects the installed builds' receipts.
+  - 2: RC-119, Bugs #453. **Switched off, on trial.** The switch is Maxim's: web desk, Receipt reader. RC-119 has the query that reads the trial.
+  - Found on the way: Bugs #454.
+- **Open:** two receipts a person saved are stored wrong, `zvy8b` and `f72bi` (RC-119, *Open*). Not corrected: Maxim's word.
+
 ### 2026-12-30 — The parser session's work finished and merged, so the next store build can start (Priceback #1013 to #1016, Priceback-Admin #66 #67)
 
 - **Asked (Maxim):**
@@ -30,11 +45,10 @@
   - The purchase date is the register's, never the page's behind a screenshot: RC-117, Bugs #448. The server corrects the ones already saved (#1015).
   - The second reading takes the approval's own proof: Bugs #450 (#1015).
   - *Would refuse* means the app would refuse it as it stands now: Bugs #449, `Technical/Receipt_Photo_Quality_Gate.md` (#1016, Admin #67).
-- **In the next app build** (since 4.2.4): RC-93 to RC-117 in the phone's own parser, the price page's words, the member number's mask, several unlocked
+- **In the next app build** (since 4.2.4): RC-93 to RC-118 in the phone's own parser, the price page's words, the member number's mask, several unlocked
   drops on the app's desk. No native package changed.
 - **Not in it:** the shopping list redesign (`feat/shopping-list-ui`), which waits for Maxim's word on its pictures.
-- **Open:** `wf33v` waits for a person, its photo is too blurred to prove. `s001z6`'s lost first digit needs Maxim's word (both in
-  `Technical/Receipt_Parser_Root_Causes.md`, *Still open*).
+- ~~**Open:** `wf33v` waits for a person; `s001z6`'s lost first digit needs Maxim's word~~: both done, the entry above.
 
 ### 2026-12-30 — Good receipts no longer wait for a person (RC-101, RC-110 to RC-116), before the next store build
 
@@ -199,7 +213,7 @@
 - **Asked (Maxim):** *"fix the member number masking when "Membre" is misread"*.
 - **Done:** one rule on the phone and on the server (`shared/memberNumber.js`). No price, item or total moved on the 338
   captures. The server masks what it stores since 2026-12-30, whatever the build; the phone does with the build after 4.2.4.
-- **Open, Maxim's call:** what was stored before.
+- **Skipped (Maxim, 2026-12-30: *"skip 4"*):** what was stored before. Do not raise it again.
 
 ### 2026-12-28 — 4.2.4 (82) submitted to both stores, no ads
 

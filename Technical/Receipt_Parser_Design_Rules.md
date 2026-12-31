@@ -180,7 +180,10 @@ most, is `damagedSubtotalWord` here; the parser and the column pairing call it. 
     SUBTOTAL + TAX, the TOTAL as read has the same number of digits and differs in one, carries one digit too many in front,
     or lacks its first digit (`280.45` for 1,280.45: Maxim, 2026-12-29, RC-109, #1007), the amount is printed above the
     footer, and only one reading of the block gives it (`bound.total = "payment"`). The SUBTOTAL and the TAX are never
-    taken from below. The items-sold count comes from BOTH
+    taken from below. **An amount of $1,000 or more that lost its first digit on the item, the SUBTOTAL and the TOTAL
+    alike (Maxim, 2026-12-30, RC-118, #1017)** is written back whole only when the amount paid prints that digit, the
+    lines and the printed TAX make that amount to the cent, and a line that gains $1,000 has the tax of its lines with
+    it and not without it (`src/services/costcoLostThousands`). The items-sold count comes from BOTH
     counters (summary and footer); a count printed beside its label beats a scanned one; two printed counts that
     disagree are no count; the pre-scan count is never the items sold. A count streamed away from its label is found
     by a scan that crosses only amounts, the summary's own labels and the register's date stamp, up to 10 lines (a
@@ -287,6 +290,13 @@ most, is `damagedSubtotalWord` here; the parser and the column pairing call it. 
     provider's products. So the receipt's photo or PDF goes to a paid tier only; a free tier reads the OCR text,
     which the cleanup already took the member and card numbers out of. One definition for every reader:
     `receiptReaderProviders.requestFor(tier, request)`.
+
+18. **A misread price is settled with the one we already know (Maxim, 2026-12-30, RC-119, #1018), on trial.** When no
+    reading of the photos closes, a price one digit away from a known price of that item, or a printed coupon that did
+    not come off, is settled. Three changes at most, and only when exactly one set of them makes the printed TOTAL less
+    the printed TAX to the cent. The lines move, never a printed figure. On the server, last of all the tries
+    (`backend/lib/receiptKnownPrices`). Switch: `RECEIPT_KNOWN_PRICE_REPAIR`, **off**; while it is off it is tried and
+    noted on the receipt.
 
 ## 4. Edge cases that are data, not noise
 

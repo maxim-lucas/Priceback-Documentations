@@ -4212,13 +4212,8 @@ filed under 801. **Cause.** Number, name and price on three lines are one item f
 **Measured, RC-101 and RC-111 to RC-116 together.** 325 captures before and after: 25 moved, none worse, each compared with its paper.
 
 **Still open (2026-12-30).**
-- `wf33v` (Québec #503): blurred digits (6.99 for 8.99, 9.49 for 8.49) and a 6.00 coupon that lost its minus. With the three put right the lines make
-  191.01 and 19 articles, as printed; no scan of it reads the first one right, so no parser can prove it. A person decides.
-- `s001z6` (Sainte-Foy #516, 2026-12-27, 1,289.99 + 193.18 = 1,483.17): the paper prints `1 289,79`, thousands apart. The photo loses that first `1` on
-  the item, the SUBTOTAL and the TOTAL, and keeps it on the amount paid. RC-109 covers the TOTAL alone. The tax check holds it, a person corrected it.
-  **To decide (Maxim):** when the amount paid is the TOTAL plus exactly 1,000, and the tax is impossible without it and exact with it, read the three
-  with their first digit.
-- `klpyc` (Business Centre): `SOUS-TOTAL 1.386,23`, `TOTAL 1 423,981`, a coupon of 30.00 not applied.
+- ~~`wf33v` (Québec #503): blurred digits, and a coupon that lost its minus~~: corrected by hand, RC-119, Priceback #1018.
+- ~~`s001z6` (Sainte-Foy #516) and `klpyc` (Business Centre): the thousands digit lost~~: RC-118, Priceback #1017.
 - `xq69r`: a costco.ca "Order Details" PDF with `Discount $300.00` reads 0 lines.
 - `hd2jz`: `80 449 ORGANIC SPIN` is item 80449.
 
@@ -4248,6 +4243,120 @@ still judges the receipt. Never over a person's review, the shopper's own correc
 
 These three are every receipt in production whose text prints such a page. **Measured.** 258 captures, with and without word positions: 12 readings
 moved, all of these three; no line, price, total or warehouse moved.
+
+## RC-118 · Amounts of $1,000 or more read without their first digit, all at once (fixed, Priceback #1017, 2026-12-30)
+
+**Shape.** A French receipt sets the thousands apart: `IPHONE 17 1 289,79 FP`, `SOUS-TOTAL 1 289,99`, `TOTAL 1 483,17`. The photo's text gives
+`289,79`, `289,99`, `483,17`. **Effect.** The same digit is lost on every row, so the lines still make the TOTAL and nothing looks wrong: 483.17 saved
+for 1,483.17. When the TOTAL alone loses it, lines are thrown out to fit it (`klpyc`: two of six). **Cause.** The digit stands alone, a space away from
+the rest. The photo's text drops it, or leaves it on the name. RC-109 gives a TOTAL its digit back from a SUBTOTAL read whole; here both lost it.
+
+**Rule (Maxim, 2026-12-30: *"yes"*, to "let the app restore it when the amount paid and the tax prove it").** The amount paid is printed whole lower
+down. All of these must hold:
+- one amount paid on the photo, of $1,000 or more;
+- with the amounts whole, the lines and the printed TAX make it, to the cent;
+- a line that gains $1,000 has the tax of its lines with it, and not without it.
+
+Left as read: two payments, no amount paid on the photo, two lines that could have lost the digit, a tax that proves nothing.
+
+**Fix.** `src/services/costcoLostThousands.js` is the proof. `shared/costcoThousands.js` writes an amount back, one way for the phone and for the paper
+the server holds. **For the builds already installed,** the server reads again a stored receipt that adds up on a tax no province charges
+(`receiptServerParse`), and replaces it only by a reading whose tax is possible.
+
+| Receipt | Store | Paper | Before → after |
+| --- | --- | --- | --- |
+| `r_1798393490719_s001z6` c2555, c2556, c2557, c2559 | Sainte-Foy #516, 2026-12-27 | 1,289.99 + 193.18 = 1,483.17 | IPHONE 17 289.79 → 1,289.79, total 483.17 → 1,483.17 |
+| `r_1797457300279_klpyc` c2091, c2092 | Anjou BCTR #1447, 2026-11-25 | 1,386.23 + 37.75 = 1,423.98 | 4 lines → 6, total 423.98 → 1,423.98 |
+
+Both are stored right: a person had corrected them before.
+
+**Measured.** 424 captures before and after, every photo of every saved receipt over $1,000 among them: these two moved, to the lines a person had
+confirmed, and nothing else. Mistakes put into real receipts:
+
+| Mistake | Read right | Wrong | Left as read |
+| --- | --- | --- | --- |
+| The digit taken off a receipt over $1,000 | 82 % | 0 | 18 % |
+| $1,000 added to a line, then its digit taken off | 73 % | 0 | 27 % |
+| An amount paid under $1,000, read with one digit too many | | 0 | 100 %, as it should |
+
+**The scan's link to its receipt** (`lib/ocrCapture`) compares the item lines. With the digit back on its line, one of the four photos no longer matched
+its own receipt. Both sides are now compared without their thousands.
+
+**Known limit.** c2091 reads right, and the photo-quality check still says its TOTAL is not read: a stroke follows it (`1 423,981`).
+
+## RC-119 · A photo clear to a person, soft to the reader: digits and a minus misread (on trial, Priceback #1018, 2026-12-30)
+
+**Shape.** Nothing wrong on the paper, nor in the parser. The photo's text has a wrong digit (`6.99` for 8.99), or a coupon without its minus (`6.00`
+for `6.00-`). **Effect.** The receipt does not close and waits for a person. **Cause.** The reader. `wf33v` has two scans, and neither has its three
+amounts right. A new reading of the stored photo does not help: it is a reduced copy. No parser can prove such a receipt.
+
+**What can:** the prices we already know for its items, and the printed total.
+
+**Rule (Maxim, 2026-12-30: *"yes"*, to "let the app settle a misread price with the price we already know, only when the receipt then closes to the
+cent … switched off at first").**
+- A price changes only when it is no known price of that item, and a known one is **one digit** away (misread, lost or added).
+- A coupon comes off only when the paper prints one for that item and none came off: the official saving of that day.
+- **Exactly one** set of these changes, three at most, makes the printed TOTAL less the printed TAX, to the cent. When two sets do, nothing is touched.
+- Refused when the printed SUBTOTAL disagrees, when the tax is impossible, when neither the SUBTOTAL nor the TAX was read.
+- No printed figure changes. A changed line says so on the desk and files no price of its own.
+
+**The known prices of an item:** the catalogue's shelf price in the province, one it replaced in the 30 days before the purchase, and what other
+shoppers' receipts print (180 days) at that warehouse, else in the province. The buyer's own receipts are never a proof: a second photo of the same
+paper files the same misread. An item with more than five prices is sold by the pack, and its price is left as read.
+
+**Where.** `backend/lib/receiptKnownPrices.js`, called last by `receiptServerParse`: neither the stored lines nor any reading of the scans prove. The
+day's savings come from the same query as the date check (`receiptDateFit.savingsBetween`). No OCR, no AI.
+
+**The switch,** `RECEIPT_KNOWN_PRICE_REPAIR`, is **off**: web desk, Receipt reader, *Settle a misread price with the known one*. Turning it on tries
+every waiting receipt once more. While it is off, the change is tried, taken back, and noted on the receipt (`auto_review.knownPrices`).
+
+**Read the trial** before turning it on: each price it would have settled, beside what a person then confirmed.
+
+```sql
+select r.id as receipt, c->>'sku' as item, (c->>'read')::numeric as read, (c->>'known')::numeric as settled_at,
+       (select array_agg(i.line_total order by i.line_total)
+          from priceback.receipt_items i join priceback.products p on p.id = i.product_id
+         where i.receipt_id = r.id and i.deleted_at is null and p.sku = c->>'sku') as confirmed_by_a_person
+  from priceback.receipts r cross join lateral jsonb_array_elements(r.auto_review->'knownPrices'->'changed') c
+ where r.auto_review ? 'knownPrices' and r.admin_reviewed_at is not null and r.auto_approved_at is null
+ order by r.admin_reviewed_at desc;
+```
+
+**The receipts it settles,** out of every scan kept (each price checked on its photo, all right):
+
+| Receipt | Store | Paper | Settled |
+| --- | --- | --- | --- |
+| `r_1798639442150_wf33v` c2847 | Québec #503, 2026-12-22 | 191.01 + 8.23 = 199.24 | 2544848 25.99 → 19.99, 77053 6.99 → 8.99, 647229 9.49 → 8.49. Corrected by hand on 2026-12-30 |
+| `r_1795902684598_oqqbn` c1315, c1316 | Vaudreuil #1213, 2026-11-22 | 989.67 + 64.32 = 1,053.99 | 1855174 5.99 → 15.99 (RC-59), 255350 4.99 → 14.99 |
+| `r_1796771044328_qkp11` c1632 | Boucherville #532, 2026-11-30 | 48.57 + 0.00 = 48.57 | 313963 12.99 → 12.49 |
+| `r_1797011258520_ojk8r` c1733 | Boucherville #532, 2026-12-11 | 129.32 + 3.06 = 132.38 | 1518459 4.57 → 4.97, 1012726 8.79 → 6.79 |
+| `r_1797121326466_f72bi` c1807 | Nepean #540, 2026-12-12 | 288.23 + 32.47 = 320.70 | 1806329 22.99 → 21.99, 1360978 13.49 → 9.99. Stored wrong: *Open*, below |
+| `r_1797688067914_fcx78` c2199 | Pointe-Claire #528, 2026-12-15 | 693.99 + 92.97 = 786.96 | 2052735 249.09 → 249.04 |
+| `r_1797861735054_k0ute` c2296 | Drummondville #1127, 2026-12-20 | 331.65 + 19.85 = 351.50 | 647229 6.49 → 8.49 |
+| `r_1798487428074_30o3m` c2543, c2545 | Sherbrooke #1367, 2026-12-20 | 329.06 + 24.73 = 353.79 | 10176 2.98 → 2.95 |
+| `r_1798165196866_54hyf` c2477 | Vaudreuil #1213, 2026-12-22 | 351.17 + 27.16 = 378.33 | 680 6.99 → 7.99 |
+| `r_1798049233513_zvy8b` c2412 | Drummondville #1127, 2026-12-23 | 412.62 + 22.76 = 435.38 | 647465 19.99 → 9.99. Stored wrong: *Open*, below |
+
+**Measured.** Mistakes put into real receipts, the rule given only the lines as read and the printed total:
+
+| Mistake | Cases | Right | Wrong | Left as read |
+| --- | --- | --- | --- | --- |
+| One price misread | 2,590 | 2,141 | 2 | 447 |
+| Two | 2,351 | 1,707 | 7 | 637 |
+| Three (25 more partly right) | 2,204 | 1,337 | 5 | 837 |
+| First digit lost | 2,510 | 1,869 | 1 | 640 |
+| A coupon without its minus | 1,944 | 1,644 | 3 | 297 |
+| A line lost, a line read twice, a quantity halved | 6,330 | | 0 | 6,330 |
+| The TOTAL misread, the lines right | 2,627 | | 3 | 2,624 |
+
+**Open.**
+- **Two receipts a person saved are stored wrong,** seen on their photos while measuring. Not corrected yet: Maxim's word.
+  - `r_1798049233513_zvy8b` (total right, 435.38): two avocados 647465 at 9.99 (stored 8.99 and 19.99); item 2052248 at 29.99, 38.99 less 9.00 (stored
+    as a chicken at 28.99); two chickens 347937 at 7.99 (stored one); ECOFRAIS 0.90 (stored 0.89).
+  - `r_1797121326466_f72bi`: 1806329 is 21.99, 25.99 less 4.00 (stored 22.99), and the total 320.70 (stored 321.70).
+- The two scans of `wf33v` are not in the test captures. The scrub finds the cashier's name by its label, and leaves the name when the label itself is
+  misread. Read each new capture by eye before it is committed.
+- RC-59's own price repair (`receiptPriceDigitRepair`, a lost first digit) is one case of this rule. Fold it in once this one is on.
 
 ## The 29 scans RC-97 to RC-109 read, and what is left
 
