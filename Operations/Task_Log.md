@@ -16,6 +16,14 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-31 — iPhone builds carry ads again (#1021); iOS ads build not made yet
+
+- **Asked:** build iOS 4.3.0 too, *"it should have the ads"*. This reverses the 2026-12-12 Android-only rule.
+- **Done:** Priceback #1021 merged: `ADS_ENABLED=true` now links ads on both stores. Related tests pass; full suite not run.
+- **Open:** tag `v4.3.0` predates #1021 and tags are never moved, so the iOS ads build needs a new version (proposed 4.3.1).
+- **Before submitting it:** §4 step 0b in `Roadmap/Ads_Revenue_Concept.md` (screen recording, App Privacy tracking types,
+  reviewer notes), and the website privacy page, which says no ads on iPhone.
+
 ### 2026-12-30 — 4.2.5 (83) uploaded to both stores, no ads; 4.3.0 (84) built with Android ads, not submitted
 
 - **Asked (Maxim):** bump, tag, release and build without ads as the last two releases, submit to both stores with the EAS CLI only,
