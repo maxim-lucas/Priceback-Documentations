@@ -503,7 +503,7 @@ Lookups `{id, code UNIQUE, label}`: `sameday` · `costco_web`; `running` · `suc
 - `app_config` (notifications, 2026-09-25): `REENGAGEMENT_PUSHES_ENABLED` (default true — kill switch for the daily re-engagement job) and `SCAN_REMINDER_DAYS` (default 7). `kv_state` gains one row, `job:reengagement:slot` (the job's once-per-slot election).
 - `credit_event_types`: add `referral_referrer_bonus` + `referral_referee_bonus`.
 - `app_config`: add `REFERRAL_REFERRER_CREDITS` + `REFERRAL_REFEREE_CREDITS` (default 15 each, DB-tunable; read via `configService.getOpsConfig`, surfaced in the pricing payload).
-- `app_config` (crowd_verification): `PRICE_VERIFY_MIN_USERS` (default 3 — distinct contributors that must observe the same price in the same province+country before a drop is push-worthy), `PRICE_VERIFY_WINDOW_DAYS` (default 14 — agreement freshness window), `ADMIN_USER_SUBS` (default `[]` — user subs whose own uploads bypass the rule of N; admin uploads still carry a province like every price point).
+- `app_config` (crowd_verification): `PRICE_VERIFY_MIN_USERS` (default 3 — distinct contributors that must observe the same price at the same warehouse, the one on the buyer's receipt, before a drop is push-worthy), `PRICE_VERIFY_WINDOW_DAYS` (default 14 — agreement freshness window), `ADMIN_USER_SUBS` (default `[]` — user subs whose own uploads bypass the rule of N; admin uploads still carry a province like every price point).
 - Remove disabled-store seed paths. `seedWarehouses` unchanged.
 
 ## Derived values (compute in code, never stored)

@@ -23,7 +23,8 @@ A watched receipt line that a **crowd** price would undercut, where the price:
 - was seen in the buyer's **own province**, strictly **after** the purchase and inside the
   store's adjustment window, and is at least `PRICE_DROP_MIN_SAVINGS` per unit cheaper
   (the same line rules as the verified sweep), and
-- is backed by **fewer** distinct shoppers than the verified rule needs and by **no** admin
+- is backed by **fewer** distinct shoppers **at the buyer's warehouse** (since 2026-12-31, rule 2b of
+  `Price_Drop_Sweep_Rules.md`) than the verified rule needs and by **no** admin
   evidence (flyer, `verified=true`, admin upload, admin receipt).
 
 "One other shopper's receipt from the same warehouse" is the typical case. Each affected line
