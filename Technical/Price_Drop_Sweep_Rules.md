@@ -56,12 +56,49 @@ Untrusted sources: a shopper's receipt, a shopper's price-tag scan nobody verifi
   (Instagram, Facebook, TikTok, YouTube, X, Reddit, Threads) the account that posted is the source. One definition:
   `priceDropRepo.postSource`, read through `VOTES_JOIN`. Until 2026-12-07 a post voted once per page and per
   warehouse, so one yepsavings row listing three warehouses reached N = 3 alone.
-- N reached: the price is verified, and its drops go to the Price-drop queue, badge `RULE OF N REACHED · SEEN BY n`.
+- N reached **at the buyer's warehouse (2b)**: the price is verified there, and its drops go to the Price-drop queue, badge
+  `RULE OF N REACHED · SEEN BY n · WAREHOUSE w` while it waits.
 - Fewer than N: the price is a card on **Potential price drops**. Nothing is staged, charged or pushed.
 - A `.97` price is never verified by votes (warehouse clearance, unchanged).
 
 One definition: `priceDropRepo.CASTS_VOTE`, read by the sweep, the potential list and the sticky stamp
 (`markNewlyVerified`).
+
+#### 2b. The N is counted at one warehouse, the buyer's (Maxim, 2026-12-31)
+
+*"check if within the same province warehouses can change the price … if this is the case change the N rule to be within
+the warehouse only"*.
+
+**They do.** Costco's own shelf prices, read at 111 warehouses over four days (2026-12-31, products sold by the piece):
+
+| Province | Products compared | With two or more prices | Of those, ordinary prices only (ending in 9) |
+| --- | --- | --- | --- |
+| Ontario | 5,093 | 914 (17.9%) | 120 |
+| Quebec | 5,062 | 668 (13.2%) | 70 |
+| British Columbia | 5,072 | 901 (17.8%) | 71 |
+| Alberta | 4,918 | 1,271 (25.8%) | 114 |
+
+Many ordinary ones are $0.50 or $1 apart: ESKA water $3.89 at 1362 and $4.39 at 25 other Ontario warehouses, a mini cucumber
+$6.49 at 1446 and $6.99 at 21 others in Quebec, Laceys cookies $13.99 at 15 and $14.99 at 6. On receipts, the same product
+bought within two days at two warehouses of one province had a different price in 8.3% of the pairs.
+
+- **Where a row votes** (`seenAtSql`): a receipt or a tag at its own warehouse; a post at each warehouse it names; a row that
+  names none, nowhere.
+- **Where the N is counted** (`placeSql`): the warehouse on the buyer's receipt. A Costco receipt that names no warehouse
+  never gets a drop from votes.
+- **The "seen after the purchase" sighting** of a price only votes stand behind is one at that warehouse too.
+- **The sticky stamp** is earned per warehouse and never helps another one.
+- **The app's price check** counts at the warehouse the phone sends; with none sent, the most any one warehouse has.
+- **Below N there:** Potential price drops. The card says how many saw it at the shopper's warehouse and in the province.
+- **Unchanged:** trusted sources (rule 1) keep their own scope, an admin's "Verify price" and an admin's own receipt included:
+  they still stand behind a price for the province. Other stores have no warehouses, so their N pools the province. The
+  tag-credit rule (`tagCreditsRepo`) is separate.
+
+One definition: `backend/lib/warehouseVotes.js`, read by the sweep, Potential, the stamp, the price check and the evidence
+view. No migration. Pinned: `backend/tests/ruleOfNSameWarehouseDb.test.js`.
+
+The case that set it: queue #19720, a frozen pizza bought at 1186 for $18.49. Its three votes at $13.99 were receipts from 1213,
+516 and 556, where the regular price is $0.50 lower. The line had already been told Costco's real saving ($14.49).
 
 #### 2a. The N is other shoppers (Maxim, 2026-12-06)
 

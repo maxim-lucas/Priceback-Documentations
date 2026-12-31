@@ -16379,3 +16379,17 @@ answer is the parallel per-province catalogue harvest: `Roadmap/Parallel_Catalog
 - **Old builds:** no version has ever read them (every branch and tag searched).
 - **Prevent:** a test on the receipts a phone receives (`receiptReaderSettingsDb`).
 - **Lesson:** a column for the desk goes on that list in the change that adds it.
+
+## 455. A drop reached its three shoppers at other warehouses (2026-12-31)
+
+- **Area:** the price sweep, the rule of N.
+- **Symptom:** queue #19720: a pizza bought at warehouse 1186, offered at $13.99 on the word of shoppers at 1213, 516 and 556.
+- **Root cause:** the N was pooled over the province. Warehouses of one province sell the same item at different prices the same day, often $0.50 or $1
+  apart, so three shoppers elsewhere prove nothing about the buyer's warehouse.
+- **Fix:** the N is counted at the warehouse on the buyer's receipt (`backend/lib/warehouseVotes.js`), for the sweep, Potential, the sticky stamp, the app's
+  price check and the evidence view. Rule 2b in `Technical/Price_Drop_Sweep_Rules.md`.
+- **Repair:** none. Waiting drops are judged again by the next sweep. #19638 had already been sent the same way.
+- **Old builds:** no route or field removed. A price below N at the warehouse is answered as unverified, which every build already handles.
+- **Detect next time:** "Show every source" on a drop says "seen at another warehouse" and the warehouse the votes are counted at.
+- **Prevent:** `ruleOfNSameWarehouseDb`, `potentialDropQueryShape`.
+- **Lesson:** a vote is worth something only for the place it was seen at.

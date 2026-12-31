@@ -16,6 +16,16 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-31 — The rule of N is counted at the buyer's warehouse only
+
+- **Asked (Maxim):** check whether warehouses of one province sell at different prices, *"sometimes it is small price differences as 0.49$ or
+  around 1$. if this is the case change the N rule to be within the warehouse only and merge everything in main"*.
+- **Found:** they do (figures in `Technical/Price_Drop_Sweep_Rules.md`, rule 2b). Queue #19720 had no vote at its own warehouse.
+- **Done:** one definition, `backend/lib/warehouseVotes.js`; both desks say the warehouse and the province count. No migration.
+- **Effect to expect:** very few drops will come from shoppers' votes alone at today's volume; those prices wait on Potential instead.
+- **Open, Maxim's call:** an admin's own receipt and "Verify price" still stand behind a price for the whole province; #19638 was already sent on
+  other warehouses' votes.
+
 ### 2026-12-31 — 4.2.5 sent for Play review; iOS 4.3.0 (84) with ads built, not submitted
 
 - **Asked:** publish 4.2.5 on Google Play; build iOS with ads under the same version 4.3.0.

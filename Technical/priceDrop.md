@@ -236,6 +236,8 @@ Runs on a cron and immediately after each flyer import. On `main-test-features` 
    nothing and are not consulted; without a printed start the existing rules decide alone.
    The review-queue drain re-checks held drops with the same rule, so a misparse already
    queued is dropped at the next drain.
+   **Since 2026-12-31 the N is counted at the buyer's warehouse only**, never over the province
+   (`Technical/Price_Drop_Sweep_Rules.md`, rule 2b).
    **Official sources need no rule of N; a website or social post is one vote of the N (Maxim,
    2026-11-07).** *"a yepsavings or any unofficial savings should be considered as a user
    verifier count (1 out of the 3 required per price). any new social post should be considered
