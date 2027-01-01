@@ -1,5 +1,8 @@
 # Release 4.0.3 — the store build without ads (answers App Review, 4.0.1)
 
+> **History only.** Replaced by 4.3.0 (2026-12-31), which carries ads on both stores: `REVIEWER_NOTES.md` and
+> `AdMob_Setup_And_Store_Declarations.md`. Do not copy the texts below into a store form.
+
 **Decided by Maxim, 2026-11-30:** ship without ads, *"document it to be delivered in the next version, fix also any
 declaration change due to removing ads"*. Why: `Publishing-Compliance/App_Store_Rejections.md` §5.
 
@@ -67,7 +70,7 @@ accept "no tracking" for it. The answer is a new binary, **4.0.3 / build 72** (4
 > **In-App Purchases.** Our in-app purchases are sold on the Canadian App Store only. Please use a Sandbox Apple
 > Account whose Country or Region is Canada (Settings > Developer > Sandbox Apple Account); on another storefront the
 > store returns no products and the app says "Purchases are only available in Canada". To reach them:
-> 1. On the sign-in screen tap "Have an access code?", enter AppStoreConnectReviewerTempAccess and tap Sign in.
+> 1. On the sign-in screen tap "Have an access code?", enter <ACCESS CODE> and tap Sign in.
 > 2. Setup: postal code M5V 3L9, province Ontario, tick both agreements, tap Finish.
 > 3. Unlimited Monthly (Free Week): the "Start free. Pick your trial." screen opens next. Tap "Start my free week".
 > 4. Unlimited Monthly, Unlimited Annual and the credit packs: tab "Me" > "Unlimited or credits".

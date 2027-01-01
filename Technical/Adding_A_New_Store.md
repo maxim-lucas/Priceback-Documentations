@@ -689,9 +689,10 @@ gives a meaning to.
 
 Also owed before a feed is turned on in **production**:
 
-- `Publishing-Compliance/REVIEWER_NOTES.md` declares every scraping source. A
-  new one needs a row — and that file renders to `PriceBack_App_Review_Guide.pdf`
-  with **nothing syncing the PDF to its source**, so re-render and re-upload.
+- **The store pages:** `Publishing-Compliance/REVIEWER_NOTES.md` (notes of both stores), `App_Store_Listing_Copy.md` and
+  `Play_Store_Listing_Copy.md` name the stores a shopper can scan. Add the new one in every language, and only once a
+  shopper can use it. Then render `PriceBack_App_Review_Guide.pdf` again: `python
+  Publishing-Compliance/tools/make_reviewer_guide.py` (it is a copy for us; since 4.3.0 it is not attached at Apple).
 - A **PIA** (Quebec Law 25 §3.3) for the new ingestion pipeline.
 - **Verify Railway's egress reaches the host.** A laptop is not proof — and
   neither is curl (§0.3 step 3).

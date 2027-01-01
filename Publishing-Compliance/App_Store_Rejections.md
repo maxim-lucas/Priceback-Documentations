@@ -37,11 +37,13 @@ Check the whole path, not just the last fix.
 - [ ] No feature that is known-broken is reachable in a production build. Gmail
       sync is the standing example — it is off in production on purpose.
 - [ ] The app launches from cold three times on a real device.
+- [ ] **The purchase screen promises only what works in this build**, the mail services of Email sync included.
 
 **App Store Connect**
 
-- [ ] **The IAP products are attached to THIS version.** They are attached
-      per-version and do not carry forward. Nothing in the binary can compensate:
+- [ ] **The IAP products are attached to THIS version** when they are not yet
+      approved. They are attached per-version and do not carry forward. (On
+      2026-12-31 all six are Approved, so there was nothing to attach.) Nothing in the binary can compensate:
       with no products, `Paywall.js` shows a price skeleton and *disables*
       Subscribe, which reads as a broken app.
 - [ ] The reviewer access code is in App Review Information → Notes, with the
@@ -56,7 +58,9 @@ Check the whole path, not just the last fix.
       Purchases" is a 2.1(b) rejection on its own. See rejection #5.
 - [ ] **The notes describe THIS binary.** Every feature they claim (ads, ATT,
       a screen) is in the build being submitted; anything the build does not
-      have is not mentioned. 4.0.1's notes said "AdMob ads, ATT on the first
+      have is not mentioned. **Check every button name on the release tag**: on
+      2026-12-31 the notes still named four buttons that had been renamed, a
+      free week that no screen sells, and "Coming soon" stores. 4.0.1's notes said "AdMob ads, ATT on the first
       ad-eligible screen": App Review went looking for it.
 - [ ] **ATT is either reachable by the reviewer or absent from the binary.**
       Run `APP_ENV=production npx expo config --type introspect --json` with
@@ -75,12 +79,28 @@ Check the whole path, not just the last fix.
       (Bugs #280); a reviewer who is not told will find an empty paywall.
 - [ ] The App Privacy answers match what the binary actually does. They are
       maintained by hand and nothing syncs them to the build — if the ads lane
-      is off, the binary declares no tracking, and ASC must agree.
+      is off, the binary declares no tracking, and ASC must agree. After any
+      change open **See Details** and read every type: adding a purpose to a
+      "linked" type saves it as not linked unless you choose Yes again.
+- [ ] **Age rating → Advertising = Yes** when the build can show ads, even while
+      the server switch is off.
+- [ ] **A promise in the notes is kept.** "A screen recording is attached" means
+      a file is attached. Otherwise delete the sentence.
 - [ ] **The App Description of EVERY localization (en-CA, fr-CA, any other)
       ends with the Terms of Use (EULA) and Privacy Policy links.** The in-app
       paywall links do not count; App Review checks the product page. See
       rejection #4 below.
-- [ ] Screenshots match the current build.
+- [ ] **Pictures match the current build, every language, every slot**:
+      screenshots, Header, Search Results, and the old ones still on a smaller
+      iPhone size. Read the small text too. On 2026-12-31 the Apple set said
+      "no tracking" and "coming soon", and the Play set showed stores the app
+      does not support. No price offer, no web address and no other store's
+      logo on the Header and Search Results pictures.
+- [ ] **No text or picture with an end date stays after that date** (the
+      promotional text can be changed without a review).
+- [ ] **"Manually release this version" is selected.** Maxim publishes both
+      stores by hand (2026-12-31). On Google Play the same thing is **Managed
+      publishing: on**.
 - [ ] Support URL and Privacy Policy URL both resolve.
 
 **Google Play Console**
@@ -90,9 +110,24 @@ Check the whole path, not just the last fix.
       "N/A – Google Sign-In only" and never "contact us for an account": Play
       reviewers may not use their own Google account, create one, or contact
       you. See rejection #3 below.
+- [ ] **Ads, Advertising ID and Data safety** say what the file being uploaded
+      does (`Play_Data_Safety_Answers.md`). Play refuses an upload that carries
+      `AD_ID` without the declaration.
+- [ ] The listing names only supported stores and real features, in every
+      language (`Play_Store_Listing_Copy.md`), and the tags describe the app.
 - [ ] Every paid feature is reachable by the reviewer account without buying
       anything — Play reviewers cannot purchase or start a trial. Any new
       subscription gate must be checked against `reviewer:appstore`.
+
+### How long a review takes (read in App Store Connect, 2026-12-31)
+
+| Kind of version | Waiting before the review starts |
+|---|---|
+| Ordinary update | usually 10 to 16 hours, then under an hour in review (4.2.5: 14 minutes) |
+| The two versions with ads (3.6.9 and 4.0.1) | about 36 and 51 hours, and both were refused |
+
+Google Play answered 4.3.0 (with ads, new texts, new pictures) in about half an hour. So everything a reviewer could
+question is prepared **before** pressing Submit: one refusal costs Apple's whole waiting time again.
 
 ---
 
@@ -129,7 +164,7 @@ the day it became reachable it would have been the next rejection.
 sufficient:
 
 - The notes opened with *"NO DEMO ACCOUNT NEEDED. Tap Continue with Apple…"*.
-  The access code came second, written as `<AppStoreConnectReviewerTempAccess>`
+  The access code came second, written as `<<ACCESS CODE>>`
   (brackets included). Production shows `reviewer:appstore` last seen on
   2026-10-30 with 3.4.0: the 4.0.1 reviewer used their own Apple ID.
 - The reviewer was on the **US** storefront (they quote $3.99 USD). Every
@@ -176,8 +211,10 @@ sufficient:
 > binary. Never `ADS_ENABLED=true` in the EAS production environment for a
 > build whose ATT prompt depends on the server.
 
-> The reviewer notes start with the access code, written bare, and name the
-> taps to every IAP in the submission. The iOS reviewer account is a free
+> The reviewer notes give the access code bare, before any other way to sign
+> in, and name the taps to every IAP in the submission. (Since 4.3.0 the
+> tracking question comes first in the notes, because it appears before
+> sign-in.) The iOS reviewer account is a free
 > shopper; the Android one is Unlimited.
 
 ---

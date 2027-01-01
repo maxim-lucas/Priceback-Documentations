@@ -103,5 +103,5 @@ warehouse (Unlimited). The price translator reads French or English tags, offlin
 4. Friday before the weekend: Post 4 (Deals).
 5. Week 2: Post 5.
 
-Posting tooling and accounts: `10-composio-posting-runbook.md`. Screenshots: `app-store-screenshots/` (refresh with the
+Posting tooling and accounts: `10-composio-posting-runbook.md`. Screenshots: `app-renders-4.3.0/store/` (since 4.3.0; before: `app-store-screenshots/`, refresh with the
 new store page and Deals before Post 2).

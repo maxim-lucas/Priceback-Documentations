@@ -1,437 +1,251 @@
-# Reviewer Notes — PriceBack
+# Reviewer notes: PriceBack, current for 4.3.0 (the ads version)
 
-Copy-paste this into:
-- **App Store Connect → App version → App Review Information → Notes**
-- **Google Play Console → Policy and programs → App content → Sign in details**
-  (formerly "App access") — use the dedicated Play block in the Android section
-  below, NOT the short version: Play's field is 500 characters.
+What the store reviewers read, and the answers ready for their questions. Rewritten on 2026-12-31: every button name
+and every step was checked against the 4.3.0 code.
 
-Both stores have a free-text field for reviewer notes. Apple's is 4000 chars;
-Play's is shorter. The "Short version" at the bottom of this file fits both.
+| Store | Where to paste | Limit | Which block |
+|---|---|---|---|
+| App Store Connect | the version page → App Review Information → Notes | 4,000 characters | "App Store Connect notes" |
+| App Store Connect | same place → Attachment | one file | the iPhone screen recording of the tracking prompt |
+| Google Play Console | Policy and programs → App content → Sign in details | 500 characters | "Google Play sign-in details" |
+
+> 🔐 **Never write the access code in this file.** The code is the `REVIEWER_ACCESS_CODE` variable
+> on the production Railway service, and both store forms hold it. Replace `<ACCESS CODE>` when pasting, without any
+> bracket.
+
+**At every release:** open the app's texts on the release tag and check each button named below. A wrong button name
+sends the reviewer to a screen that does not exist.
 
 ---
 
-## App Store Connect Notes — paste-ready (4.0.3+, 2026-11-30)
+## App Store Connect notes (4.3.0)
 
-Paste exactly this into App Review Information → Notes (3,415 of 4,000 characters). Why each part is there:
-`App_Store_Rejections.md` §5 (4.0.1). It describes a build **without ads** (`ADS_ENABLED=false`); a build with ads
-replaces section 6 (`Roadmap/Ads_Revenue_Concept.md` §4 step 0b). The access code is written bare, never in
-brackets. The iOS reviewer account is a free shopper (Priceback #821), so the paywall and the free week are visible.
+Entered on 2026-12-31 (3,881 characters with the real code).
 
 ```text
-PriceBack helps Canadians reclaim money from retailer price-adjustment policies. Scan a receipt, we track current prices for the items on it, alert you when one drops, and hand you a one-tap claim flow. We take no part in any retailer transaction: the user files the claim with the retailer directly.
+PriceBack helps Canadians reclaim money from retailer price-adjustment policies. Scan a receipt, we track current prices for the items on it, alert you when one drops, and show you how to claim it. We take no part in any retailer transaction: the user files the claim with the retailer directly.
 
-1. SIGN IN WITH THE ACCESS CODE
-On the sign-in screen tap "Have an access code?" (the small link below the sign-in buttons), enter the code AppStoreConnectReviewerTempAccess and tap Sign in. No Apple ID, Google account, email or password is needed. (Sign in with Apple and Google stay on the screen for real users; on review devices they cannot complete, so please use the code.)
+1. TRACKING PROMPT (App Tracking Transparency): AT FIRST LAUNCH, BEFORE SIGN-IN
+On a fresh install, about one second after the first screen ("Welcome"), "About ads in PriceBack" opens with a single button, "Continue". Tap it and the system tracking prompt appears. It is asked once per install, for every account. No ad request is made and the advertising identifier is not read before the answer. Every feature works the same whatever the answer.
+If you do not see it: delete the app, check that Settings > Privacy & Security > Tracking > Allow Apps to Request to Track is on, then install again. A screen recording on an iPhone is attached.
 
-2. SETUP (Canada only)
-Postal code M5V 3L9, province Ontario. Tick the two agreement checkboxes and tap Finish.
+2. SIGN IN WITH THE ACCESS CODE
+On the sign-in screen tap "Have an access code?" (the small link below the sign-in buttons), enter the code <ACCESS CODE> and tap Sign in. No Apple ID, Google account, email or password is needed. (Sign in with Apple and Google stay on the screen for real users; on review devices they cannot complete, so please use the code.)
 
-3. IN-APP PURCHASES: WHERE THEY ARE
+3. SETUP (Canada only)
+Postal code M5V 3L9 (the province fills in by itself). Tick the two agreement checkboxes and tap "Create account". Then "Continue" on the permissions screen; if "Scan one recent receipt" opens, tap "Skip for now".
+
+4. IN-APP PURCHASES: WHERE THEY ARE
 Purchases are sold on the Canadian App Store only. Please test with a Sandbox Apple Account whose Country or Region is Canada (Settings > Developer > Sandbox Apple Account). On any other storefront the store returns no products and the purchase screens say "Purchases are only available in Canada" instead of prices.
-- Unlimited Monthly (Free Week), priceback_unlimited_monthly_trial: right after sign-in and setup, the "Start free. Pick your trial." screen opens. Tap "Start my free week". It opens again at every launch for the review account.
-- Unlimited Monthly and Unlimited Annual: tab "Me" > the card's "Unlimited or credits" button. The screen has a Monthly / Annual switch.
-- Credit packs (Starter, Pro, Max, consumable): same screen, below the plans.
-- Restore Purchases, Terms of Use (EULA) and Privacy Policy links are on that screen.
-- Me > Plan & credits shows the current plan, balance and history.
-Prices are read from the store, never hardcoded. Everything runs through StoreKit via RevenueCat; there is no other purchase path.
+All purchases are on one screen: tab "Me" > "Subscribe or buy credits".
+- Unlimited Annual and Unlimited Monthly: the first option. The "Pay yearly" switch changes between the two.
+- Credit packs (Starter, Pro, Max, consumable): below it, listed by number of credits.
+- "Restore purchases", "Terms" and "Privacy": at the bottom.
+Unlimited Monthly (Free Week) is not offered in this version, so the app does not show it.
+Prices are read from the store. Everything runs through StoreKit via RevenueCat; there is no other purchase path.
 
-4. CORE FLOW
-- Tap the camera button in the centre of the tab bar, photograph any receipt (or Choose Photo), review the items, tap Save Receipt. Scans are free on the review account.
-- Home lists the tracked items with the time left in each store's adjustment window. Tap one for its detail.
-- Me: "Download my data" (JSON export) and "Delete my account" (full erasure).
-- Stores: Costco and Best Buy are active; other Canadian retailers show "Coming soon" with their real policy data, by design.
+5. ADS (new in this version)
+Free-plan users can see small Google AdMob banners, labelled "Advertisement" and rated PG, inside the scrolling lists (Home, Purchases, Prices, scan tools, credit history, help). Unlimited subscribers never see ads. We turn the banners on from our server once this version is released, and the review account is not served ads, so no banner shows during review. Our App Privacy answers declare the data used for tracking.
 
-5. PERMISSIONS
-Camera (scanning), photo library (importing a receipt photo), notifications (price-drop alerts), approximate location (nearest Costco warehouse only). One explanatory screen with a single Continue button leads to the system prompts. No microphone, precise location, contacts or health data.
+6. CORE FLOW
+- Tap the centre "Scan" button, then "Scan a receipt": photograph a receipt or pick one from the photo library, review the items, tap "Start Tracking". Scans are free on the review account.
+- Home shows what is ready to claim. Tab "Purchases" lists the receipts and every tracked item. Tab "Prices" shows savings and warehouse prices; the cart icon adds a product to the shopping list.
+- Tab "Me" > "Delete account" erases the account and its data.
+- Supported stores: Costco and Best Buy.
 
-6. NO ADS, NO TRACKING
-This build shows no ads and contains no ad SDK. It does not track users and does not use App Tracking Transparency. Our App Privacy answers declare no tracking.
+7. PERMISSIONS
+Camera (scanning), photo library (importing a receipt photo), notifications (price-drop alerts), approximate location (nearest Costco warehouse only). No microphone, precise location, contacts or health data.
 
-7. ACCOUNT-GATED MAINTAINER SCREENS
-Internal data-curation screens render only for accounts on a server allow-list, and every endpoint enforces it. The review account cannot see or reach them.
-
-INDEPENDENCE
-PriceBack is independent and is not affiliated with, endorsed by, or sponsored by Costco Wholesale or any other retailer named in the app. We use no retailer logos or trade dress.
-
-NOTES
-- The first scan after install can take 5-10 seconds.
-- Price-drop alerts arrive after a daily price check, not instantly.
+PriceBack is independent and not affiliated with, endorsed by, or sponsored by Costco Wholesale, Best Buy or any other retailer. The first scan can take 5-10 seconds. Alerts arrive after a daily price check, not instantly.
 Contact: support@priceback.ca
 ```
 
+### Why each part is there
+
+| Part | Why |
+|---|---|
+| 1. Tracking prompt, first | The ads build of 2026-11-30 was refused because the reviewer **could not find Apple's tracking prompt**. It opens at the first launch only, so it has to be the first thing they read |
+| "A screen recording on an iPhone is attached" | Apple asks to see the prompt on a real device (`Roadmap/Ads_Revenue_Concept.md` §4, step 0b). **If no file is attached, delete this sentence before submitting** |
+| 2. Access code | On Apple's review devices neither Sign in with Apple nor Google can complete (see below) |
+| 4. In-app purchases | The same refusal also said the purchases **could not be found**. Say the tab, the button and the order on the screen, and that the sandbox account must be Canadian |
+| "Unlimited Monthly (Free Week) is not offered" | The product is approved in App Store Connect, but the only screen that sells it is off (`src/constants/trialChoice.js`). Without this sentence the reviewer looks for it |
+| 5. Ads | The banners are switched on from the server only after the release, and the review account never gets ads. Without this, "declares ads, shows none" looks like a false answer |
+| No words "Coming soon", "PDF", "Download my data", "free week" as features | Not in this version |
+
+The iPhone review account is a **free shopper** (Priceback #821), so the purchase screens are open to it, and its scans
+cost nothing. On Android the same account has Unlimited.
+
 ---
-## Sign-in — how the reviewer gets in
 
-### Both stores: use the access code
+## Google Play sign-in details (4.3.0)
 
-(iOS: the code goes in App Review Information. Play: the code goes in Sign in
-details — see the Android section below for the exact text.)
+Play Console → App content → Sign in details (name `Reviewer access code`). Entered on 2026-12-31 (463 of 500
+characters with the real code); the release was approved the same day.
 
-**On the sign-in screen, tap "Have an access code?" (the small underlined link
-below the sign-in buttons), enter the code from the App Review Information
-field above, and tap Sign in.** That opens a normal, fully-featured account with
-credits already on it. No Apple ID, no Google account, no browser, no email.
+```text
+No Google account or password is needed: use the access code below.
+1. Welcome screen: tap Continue, then Skip.
+2. Sign-in screen: tap "Have an access code?" under the Google button, enter the code, tap Sign in.
+3. Postal code M5V 3L9, tick the two boxes, tap "Create account".
+This demo account has PriceBack Unlimited active: every feature is open, nothing to buy. Ads are for free accounts only, so it shows none.
+Access code: <ACCESS CODE>
+```
 
-This is now the FIRST instruction rather than a fallback, because of what our
-crash reporting shows about review devices. On every build submitted since
-2026-08-10, sign-in attempts from Apple's network have failed 100% of the time:
+**Never "use your Google account".** 3.0.2 was refused on 2026-09-30 for "Login credentials are missing": the form said
+"Google Sign-In only". Play's form is explicit: reviewers cannot create accounts, use their own, or contact us for one.
 
-- **Sign in with Apple** returns `ASAuthorizationError 1000` in under 100 ms with
-  no sheet ever shown — the signature of a device with no Apple ID signed into
-  iCloud.
-- **Google Sign-In**, attempted seconds later in the same session, returns
-  `"Unable to open Safari."`
+---
 
-Both providers need something a review device does not have. The previous
-version of this document told the reviewer to use Sign in with Apple and offered
-Google as the fallback — i.e. it pointed at the one path that provably fails,
-with a backup that fails too. The access code needs neither.
+## The access code
 
-Sign in with Apple and Google both still work normally and remain on the screen
-for real users; they are simply not the instruction we give a reviewer.
+**On the sign-in screen, "Have an access code?" (the small link below the sign-in buttons), the code, Sign in.** It
+opens a normal account with everything ready. No Apple ID, no Google account, no browser, no email.
 
-#### Operator setup (not part of the review)
+Why it comes first: our crash reports show that on every build since 2026-08-10, sign-in from Apple's network failed.
 
-The code is the `REVIEWER_ACCESS_CODE` environment variable on **both** Railway
-services (production and development). Until it is set the route fails closed —
-it answers the same 401 as a wrong code, deliberately, so an unset variable
-cannot be probed for.
+- **Sign in with Apple** returns `ASAuthorizationError 1000` in under 100 ms, with no sheet: no Apple ID on the device.
+- **Google Sign-In**, seconds later, returns "Unable to open Safari."
 
-Confirm it landed before submitting: `GET /health` reports
-`checks.reviewerAccess.status`, which is `"available"` only when the code AND
-first-party sessions AND the database are all present. It never publishes the
-code itself.
+Both work for real users and stay on the screen.
 
-Rotating the variable revokes the code immediately and completely. It reaches
-exactly one synthetic account (`reviewer:appstore`) that holds no real user data
-and has no admin access, so the worst case if the code leaks is that a stranger
-looks at a demo account.
+### For us, not for the reviewer
 
-**Both platforms since 3.0.3.** Until 3.0.2 the link was iOS-only; on Android
-the session is now used only while the stored user is this reviewer account, so
-no Google user's credential path changed.
+- `REVIEWER_ACCESS_CODE` is set on **both** Railway services. When it is missing, the route answers the same 401 as a
+  wrong code, on purpose.
+- **Before every submission:** `GET /health` → `checks.reviewerAccess.status` must be `"available"` (the code, the
+  sessions and the database are all there). It never shows the code.
+- Changing the variable cancels the old code at once. Then change it in **both** store forms the same day, never while
+  a review is running.
+- It opens one made-up account (`reviewer:appstore`) with no real data and no administrator access.
+- Both platforms since 3.0.3. Only declare the code for a build that shows the link.
+- What the account sees (`backend/lib/reviewerAccount.js`): **iPhone** = a free shopper, never charged for a scan,
+  never served ads; **Android** = Unlimited, given by us. It is left out of every clean-up of old accounts.
 
-**Since 2026-11-30 (Priceback #821) this holds on Android only.** An iOS request sees the account as a free shopper
-with the trial open (`reviewerShownAsFree`, `reviewerTrialView`), because App Review on iOS must find and buy the
-in-app purchases (4.0.1, `App_Store_Rejections.md` §5); scans stay free for it server-side.
+### The setup step
 
-**The reviewer account holds PriceBack Unlimited, complimentary.** Both stores'
-declarations promise the credentials unlock everything, and a reviewer cannot
-buy a subscription — so `/api/me` reports an active, non-expiring `unlimited`
-tier for `reviewer:appstore` (read-side only, nothing is stored as paid). Price
-Check and Email Sync, gated on a subscription since #374, are therefore
-reachable. The account is also permanently excluded from every data-cleanup path
-(`backend/lib/reviewerAccount.js`) — the company-accounts classifier used to
-match its `@priceback.ca` address.
-
-### Onboarding after sign-in asks for a region — use these values
-
-The app serves Canadian retailer price-adjustment policies only, so the setup
-step requires a Canadian postal code and province. Any valid pair works; these
-are convenient:
-
-- **Postal code:** `M5V 3L9`
-- **Province:** Ontario
-- Country is fixed to Canada and cannot be changed.
-
-Then tick the two required agreement checkboxes (Terms of Service, Privacy
-Policy — both open the live public documents) and tap Finish. The optional
-referral-code field can be left empty.
-
-### Android / Play: the same access code — never "use your Google account"
-
-**3.0.2 was REJECTED on Play (2026-09-30) for "Login credentials are missing".**
-The Sign in details declaration had no username or password, only
-"N/A – Google Sign-In only". Play's form is explicit: reviewers "are unable to
-create accounts, use their own existing accounts". Earlier builds passed only
-because reviewers happened to sign in with their own Google accounts (the
-`<name>.<5 digits>@gmail.com` rows); 3.0.2 put Price Check and Email Sync behind
-a subscription they could not buy, and the review stopped there. "Contact us for
-a test account" is not an answer either: Play reviewers cannot contact you.
-
-Paste this into **Play Console → App content → Sign in details → Add details**
-(Name: `Reviewer access code`; leave username/password empty; tick "full access"):
-
-> PriceBack only offers Google Sign-In, so instead of a password we provide an
-> access code. On the sign-in screen tap the link "Have an access code?" below
-> "Continue with Google", enter: <ACCESS CODE>, and tap Sign in. This opens a
-> demo account with PriceBack Unlimited active (all premium features). Setup:
-> postal code M5V 3L9, province Ontario, tick both agreements, Finish.
-
-That is under the 500-character limit with a code of up to ~40 characters. The
-code is `REVIEWER_ACCESS_CODE` on the production Railway service — the same one
-App Review uses. **Only declare this on a build that has the Android link
-(3.0.3+).** A declaration pointing at a link the binary does not render is its
-own rejection.
+The app is for Canada, so it asks for a postal code: `M5V 3L9` (the province fills in by itself). Then the two
+agreement boxes (Terms, Privacy), then **Create account**. The referral code stays empty.
 
 ---
 
 ## What the app does
 
-PriceBack helps Canadians reclaim money from retailer price-adjustment
-policies. Workflow:
+1. The shopper scans a receipt (or imports a photo, a PDF, or a Costco app screenshot).
+2. We read the store, the date, the items and the prices.
+3. We check the current price of each item every day until the store's price-adjustment window closes.
+4. When a price drops, the shopper gets an alert with the amount and the last day, and the app shows how to claim it.
 
-1. User scans a paper receipt with the camera (or imports one from photos).
-2. We OCR it and extract the items, prices, store, and purchase date.
-3. We periodically check current retailer prices for each item until the
-   store's published price-adjustment window closes (typically 14–100 days).
-4. When the price drops, the user gets a notification with the savings
-   amount and a one-tap "Claim" flow that opens an email / phone / in-store
-   talking-points sheet to request the price match.
+We take no part in any transaction with the store: the shopper claims the money from the store.
 
-We do not handle any retailer transactions ourselves. We surface the
-opportunity; the user files the claim with the retailer directly.
+**Supported stores: Costco and Best Buy.** No other store is announced in this version.
 
----
+### The main screens in three minutes
 
-## How to test the core flows in ~3 minutes
-
-After signing in:
-
-1. **Receipt scan** — tap the camera FAB (center of the tab bar). Either
-   take a photo of any receipt, or use **Choose Photo** → pick anything
-   from the gallery. OCR runs; you land on the parsed-items review screen.
-   Tap **Save Receipt**.
-
-   No Costco receipt to hand? Any receipt photo exercises the full path —
-   the camera, the OCR round-trip, the parsed-item review screen, and the
-   save. Items the parser can't recognise can be corrected or added by hand
-   on that screen ("+ Add item"), so a saved receipt and the tracking flow
-   behind it are reachable from any photo at all.
-
-2. **Home screen** — the saved receipt now appears under "Products you're
-   tracking" with a coloured chip (green / yellow / red urgency tier based
-   on adjustment-window remaining).
-
-3. **Detail screen** — tap the receipt. You can see the items list, edit
-   any line (name, price, qty, SKU), add a new item via "+ Add item",
-   edit the receipt header (date, total, tax, warehouse #), and trigger
-   a price refresh via "Refresh prices".
-
-4. **Profile** — tap the profile tab. Try:
-   - **Download my data** → produces a JSON export of everything stored.
-   - **Delete my account** → permanently wipes the account (you'll be
-     signed out — sign back in to continue testing).
-   - **Export Data** → generates a PDF report of claimed price-adjustments
-     for a month / quarter / year.
-
-5. **Stores tab** — two active retailers: **Costco** (full claim flow +
-   weekly flyer overlay + crowdsourced warehouse pricing) and **Best Buy**
-   (Low Price Guarantee: a Best Buy receipt is tracked against Best Buy's
-   own current price for each item, and the claim sheet shows Best Buy's
-   policy and phone number). The other Canadian retailers are visible in
-   the list with a "Coming soon" pill and full policy data so reviewers
-   can see the roadmap — they are not silently hidden. Each disabled row
-   offers a per-store "Notify me when it launches" opt-in (stored
-   locally, mirrored to the backend when signed in). Scanning a receipt
-   from a store that is not active yet is intentionally a no-op: OCR
-   runs so the user sees we detected the store correctly, but Save is
-   replaced with the same launch-notification CTA and no scan credit is
-   consumed. Stores are opened from our server (an admin switch), so no
-   app release is required to activate one.
+1. **Scan** (centre tab) → **Scan a receipt** → take a photo or pick one → check the items → **Start Tracking**. Any
+   receipt photo goes through the whole path; an item that was not read can be corrected or added by hand.
+2. **Home**: what is ready to claim.
+3. **Purchases**: the receipts and every tracked item; a receipt opens its detail and the claim steps.
+4. **Prices**: "On sale" (this week's savings) and "All prices" (the warehouse's prices). The cart icon adds a product
+   to the shopping list.
+5. **Me**: the plan, **Subscribe or buy credits**, the settings, **Delete account**.
 
 ---
 
-## Permissions — why we ask
+## Permissions: what, when, why
 
-### When we ask, and what you will see
+After sign-in, one screen explains the two permissions used at once, with one button, **Continue**. There is no skip
+and no back: Continue always leads to the system prompts (camera, then notifications). Refusing is fine.
 
-Right after sign-in there is a single explanatory screen listing the two
-permissions the app uses immediately, with one button: **Continue**. It has no
-skip, no dismiss and no back — pressing Continue always takes you into the iOS
-camera prompt and then the notifications prompt. Declining either is fine and
-does not block the app.
-
-Every other permission is requested **only from the action that needs it**:
-
-| Permission | Asked when |
-|---|---|
-| Photo library | you tap Upload / choose a photo |
-| Location | you open the Costco warehouse picker |
-| Photo library (scan suggestions) | you switch that option on in Profile |
-
-If you decline a permission, the app does not re-ask — iOS only prompts once.
-Instead the relevant screen explains what is unavailable and offers an **Open
-Settings** button, so there is always a route back.
-
-*(2.8.18 was rejected under 5.1.1(iv) because this screen's button read "Allow
-access" and offered a "Maybe later" that skipped the prompt. Both are gone as of
-2.8.19 — see `App_Store_Rejections.md`.)*
-
-### What each permission is for
-
-- **Camera (NSCameraUsageDescription / android.permission.CAMERA)** —
-  receipt scanning is the core action; required.
-- **Photo library (NSPhotoLibraryUsageDescription on iOS; on Android: no
-  permission at all)** — alternate path: importing a pre-existing receipt
-  photo without re-taking it. On Android this goes through the **system photo
-  picker** (expo-image-picker on SDK 55 uses `PickVisualMedia`), which grants
-  per-item access without any media permission — see the stripped list below.
-- **Notifications (NSUserNotificationsUsageDescription /
-  POST_NOTIFICATIONS)** — alerting users when a watched item drops in
-  price (the whole product premise).
-- **Approximate location (NSLocationWhenInUse / ACCESS_COARSE_LOCATION)** —
-  used only to pick the nearest Costco for in-warehouse price-tag scans.
-  **Coarse only; we do not request precise/fine location.**
-- **Background fetch (RECEIVE_BOOT_COMPLETED + WAKE_LOCK)** —
-  expo-task-manager re-registers price-check tasks after device reboot.
-
-We deliberately strip the advertising ID (`AD_ID`), microphone
-(`RECORD_AUDIO`), precise location (`ACCESS_FINE_LOCATION`) and broad media-read
-(`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`) permissions that
-our SDKs pull in transitively but the app never uses — so the shipped
-manifest requests only the permissions listed above. No contacts, no
-microphone, no precise location, no health data, no advertising ID, no
-cross-app tracking.
-
-The media-read trio came from `expo-media-library`, whose config plugin Expo
-autolinks (it is never listed in `app.json`) with a default of
-`granularPermissions: ['photo','video','audio']`. Version code 20 was flagged
-under Play's photo-and-video permissions policy for exactly this; version code
-21 removes all three at two independent layers — `android.blockedPermissions` in
-`app.json` (keeps them out of the requested permission set entirely) and
-`plugins/withAndroidPermissionCleanup.js` (neutralises any dependency manifest
-that declares them at merge time). Nothing in the app used them: all image
-picking goes through the system photo picker, and
-`READ_MEDIA_VISUAL_USER_SELECTED` (the partial-access permission Play sanctions)
-is kept.
-
----
-
-## Sign in with Apple (iOS only)
-
-Enabled per App Store guideline 4.8 and offered as the **first** button on the
-sign-in screen. Hide My Email relay addresses are accepted end to end: the
-backend verifies Apple's RS256 identity token against Apple's JWKS and keys the
-account on the `sub` claim, so an account created with a relay address works
-identically to one with a real address. Nothing in the app requires the real
-address.
-
----
-
-## Independence from the retailers we support
-
-PriceBack is an independent app with no relationship to any retailer. Retailer
-names appear only to identify whose published price-adjustment policy applies
-to a given receipt, and the in-app store list links to each retailer's own
-public policy page. We use no retailer logos, wordmarks, or trade dress, the
-app name and icon reference no retailer, and no retailer's name is used in our
-App Store keywords. We take no part in any retailer transaction — the user
-files their claim with the retailer directly.
-
----
-
-## Account-gated internal tools (nothing hidden)
-
-Four maintainer screens exist in the binary — price-tag review, weekly-flyer
-ingestion, credit reconciliation, and a barcode↔SKU feeder. They are not hidden
-features: their Profile entries render only when the **server** reports the
-signed-in account is on the maintainer allow-list, and every backing endpoint
-independently rejects non-allow-listed accounts. A reviewer account will not see
-them and cannot reach them. They are internal data-curation tooling, contain no
-user-facing functionality, and gate nothing the user has paid for.
-
----
-
-## Privacy + data rights
-
-- Privacy policy: https://priceback.ca/privacy-policy (English)
-- Politique de confidentialité : https://priceback.ca/privacy-fr (Français — for Quebec residents per Law 25 §43)
-- Terms of Service: https://priceback.ca/terms-of-service
-- Support: https://priceback.ca/support
-
-We comply with PIPEDA (federal), Quebec Law 25, Alberta PIPA, British
-Columbia PIPA, CCPA, and GDPR. Privacy officer is named in the policy
-and reachable at privacy@priceback.ca.
-
-The app provides in-app **Download my data** (GDPR Art 20 portability)
-and **Delete my account** (GDPR Art 17 erasure / Law 25 §28) under
-Profile.
-
----
-
-## Third-party services we use
-
-| Service | Purpose | Country |
+| Permission | Asked when | Why |
 |---|---|---|
-| Google Cloud Vision | Receipt OCR | US |
-| Google AI Studio (Gemini) | OCR reconciliation when the heuristic parser is inconsistent (opt-in) | US |
-| Sentry | Crash reporting (no PII; payloads scrubbed before send) | US |
-| RevenueCat | Subscription management | US |
-| Railway | Our backend hosting (US-East) | US |
-| Costco Same-Day Delivery | Read-only price scrapes | CA |
-| Best Buy Canada (bestbuy.ca) | Read-only public price lookups, once a day, only for items on receipts users are still tracking | CA |
+| Tracking (iPhone only, since 4.3.0) | first launch, after one explaining screen with a single **Continue** | ads on the free plan |
+| Camera | after sign-in | scanning receipts |
+| Notifications | after sign-in | price-drop alerts |
+| Photo library (iPhone) | the shopper picks a photo | importing a receipt. On Android the system photo picker needs no permission |
+| Approximate location | the shopper opens the Costco warehouse picker | the nearest warehouse. Never the precise location |
 
-Cross-border transfer disclosed in Privacy Policy §10.
+After a refusal the app does not ask again; the screen concerned explains it and offers **Open Settings**.
 
----
+*(2.8.18 was refused under 5.1.1(iv): the button said "Allow access" and a "Maybe later" skipped the prompt.
+`App_Store_Rejections.md`.)*
 
-## What we DON'T do
-
-Putting these here so a reviewer doesn't have to ask:
-
-- We don't sell or share data with advertisers or data brokers.
-- We don't use cross-context behavioural advertising.
-- We don't track users across apps or websites (no IDFA / GAID usage).
-- We don't have automated decision-making that affects users (no AI-driven
-  pricing decisions, no algorithmic profiling).
-- We don't process payments directly — Apple / Google / RevenueCat handle
-  all subscription billing.
-- We don't access contacts, calendar, microphone, precise location, or health data. Location is coarse-only, used solely to pick the nearest Costco.
+Never requested: microphone, contacts, calendar, precise location, health data. On Android, `RECORD_AUDIO`,
+`ACCESS_FINE_LOCATION` and the three `READ_MEDIA_*` permissions that libraries bring in are removed from the build
+(`plugins/withAndroidPermissionCleanup.js`, `android.blockedPermissions`); version code 20 was flagged for the media ones.
 
 ---
 
-## Subscription tiers + credit packs
+## Ads and tracking (new in 4.3.0)
 
-**Purchases are sold on the Canadian App Store only.** PriceBack is distributed
-in Canada, and its in-app purchases exist on the Canadian storefront only. To
-test a purchase, please use a Sandbox Apple Account whose Country or Region is
-**Canada** (on the device: Settings → Developer → Sandbox Apple Account). On any
-other storefront the store returns no products, and the purchase screens say
-"Purchases are only available in Canada" instead of showing prices.
+- **Who sees ads:** free-plan shoppers only. Never an Unlimited subscriber, never the review account.
+- **Which ads:** Google AdMob banners, labelled "Advertisement", rated PG, inside the scrolling lists. No full-screen
+  ad, no rewarded video.
+- **iPhone:** Apple's prompt is asked once per install, before sign-in, for every account. No ad request is made and the
+  advertising identifier is not read before the answer. Nothing in the app depends on the answer.
+- **Android:** the build declares the advertising ID, and Data safety declares what is shared with Google
+  (`Play_Data_Safety_Answers.md`).
+- **Turning on:** the server switch `ADS_ENABLED`, only once the version is live on both stores.
+- Declared in App Privacy as used for tracking: Device ID, Coarse Location, Product Interaction, Advertising Data.
 
-> Why this is here (2026-09-24): every "no products" event in our crash
-> reporting since 2.9.0 went live comes from Apple's own test devices —
-> US network, Chinese-language UI, iOS 27 — where the Canadian products
-> correctly do not exist. Canadian devices load all five products at the right
-> CAD prices. Nothing about the products needs changing; the reviewer needs the
-> Canadian storefront.
+---
 
-Tested via App Store / Play Store sandbox accounts. RevenueCat is wired
-end-to-end; subscription entitlements flip the in-app premium flag (unlocks
-PDF export and email sync), and consumable credit-pack
-purchases land via the RC `NON_RENEWING_PURCHASE` webhook → backend ledger.
+## Answers ready for a question
 
-- **Free trial** — 75 credits granted once at install (lifetime
-  allowance, not a monthly reset). Anti-reinstall enforced via device
-  fingerprint on the backend. 1 credit = 1 scan; 75 credits cover up
-  to 75 scans **or** ~$5 of refund claims at the 15 credits / $ rate
-  (or any mix).
-- **One-time credit packs** (no expiry) — Starter $3 (250 credits) ·
-  Pro $5 (500 credits) · Max $10 (1,100 credits). Same 1 credit = 1
-  scan math, and claims cost `floor(savings_in_$ × 15)` credits.
-  Larger packs give more credits per dollar (Max is the best value).
-- **Unlimited** — auto-renewing subscription, $4.99/mo or $49.99/yr
-  (the annual plan is a discount on twelve monthly payments — no free period
-  is offered; see App_Store_Rejections.md, Guideline 3.1.2(c)). Both
-  cycles unlock: unlimited scans, no per-drop charge, email sync
-  (Gmail + Outlook), PDF export, advanced analytics, priority price
-  checking (every 2 h). **Family Sharing is deliberately off** on both
-  subscriptions in App Store Connect — the app has no family- or
-  device-sharing behaviour, and the paywall no longer claims any (see
-  Bugs_Common_Fixes #135).
+### Independence from the stores
 
-There are no grandfathered/legacy subscription tiers: the old monthly
-Starter/Pro subs and the `priceback_topup_50` pack were removed in
-migration 0005 (no pre-launch purchases existed), so the paywall shows
-only the packs and Unlimited above.
+PriceBack has no link with any retailer. Store names only say whose price-adjustment policy applies, and the app opens
+each store's own public policy page. No retailer logo or trade dress; the app's name, subtitle and icon name no store.
+The names Costco and Best Buy are in the App Store keywords and in the descriptions, always with this statement.
 
-The catalog above is the only place we publish it — the canonical
-definitions live in `shared/pricing.config.js` and every screen, gate,
-and legal disclosure reads from there.
+### Internal screens (nothing hidden)
 
-### Price-Drop Guarantee (Unlimited Annual) — not a free trial
+The binary holds screens for our own team (price tags to check, price lists, credit checks). They show only when the
+**server** says the account is on a closed list, and every server route checks it again. The review account is not on it.
+
+### Data rights
+
+- Privacy policy: https://priceback.ca/privacy-policy (English), https://priceback.ca/privacy-fr (French)
+- Terms: https://priceback.ca/terms-of-service · Support: https://priceback.ca/support
+- **Delete account** in the app (tab Me), and https://priceback.ca/delete-account
+- A copy of the data: on request to privacy@priceback.ca
+
+### Services we use
+
+| Service | For | Country |
+|---|---|---|
+| Google Cloud Vision | reading receipts | US |
+| Google AI Studio (Gemini) | a second reading when the first does not add up | US |
+| Google AdMob | ads on the free plan (since 4.3.0) | US |
+| Sentry | crash reports, personal data removed first | US |
+| RevenueCat | subscriptions | US |
+| Railway | our server | US |
+| Best Buy Canada, Costco | public prices, read only | CA |
+
+The full list and the transfers outside Canada are in the privacy policy.
+
+### What we don't do
+
+- We do not sell personal data.
+- We do not take payments ourselves: Apple, Google and RevenueCat do.
+- We do not read contacts, calendar, microphone, precise location or health data.
+
+---
+
+## Subscriptions and credits
+
+**Sold on the Canadian App Store only.** To test, use a Sandbox Apple Account whose Country or Region is **Canada**
+(Settings → Developer → Sandbox Apple Account). Anywhere else the store returns no product and the purchase screens say
+"Purchases are only available in Canada". Every "no products" report since 2.9.0 came from Apple's own test devices.
+
+- **Starting credits:** given once. 1 credit = 1 scan; a price drop costs 15 credits per dollar.
+- **Credit packs** (no expiry): Starter 250, Pro 500, Max 1,100.
+- **Unlimited** (monthly or yearly, renews by itself): unlimited scans, no charge per price drop, Price Checker, price
+  tag scanner, more frequent price checks, no ads. The yearly plan is a discount: no free period is offered (3.1.2(c)).
+  Family Sharing is off on both.
+
+Prices are read from the store. The list lives in `shared/pricing.config.js`.
+
+### Price-Drop Guarantee (Unlimited Annual): not a free trial
 
 **For the reviewer:** Unlimited Annual includes the *Price-Drop Guarantee*: if
 PriceBack finds no price drop on the subscriber's receipts during a paid annual
@@ -452,80 +266,48 @@ refund), **PriceBack's own server** adds one year of Unlimited to their account.
 - A reviewer's sandbox purchase never enrols in the guarantee (sandbox
   transactions are excluded server-side).
 
-**Store listing lines (apply at the release that ships the guarantee):**
-
-> *EN —* Price-Drop Guarantee: subscribe to Unlimited Annual — if PriceBack finds
-> no price drop on your receipts in your first year, we add another year of
-> Unlimited to your account. Conditions: annual plan, at least 15 receipts
-> scanned in the year, no refund, auto-renew on until we confirm. One guarantee
-> year per account. Full terms at priceback.ca/guarantee.
->
-> *FR —* Garantie baisse de prix : abonnez-vous à l’Illimité annuel — si PriceBack
-> ne trouve aucune baisse de prix sur vos reçus durant votre première année, nous
-> ajoutons une autre année d’Illimité à votre compte. Conditions : forfait
-> annuel, au moins 15 reçus numérisés dans l’année, aucun remboursement,
-> renouvellement automatique activé jusqu’à notre confirmation. Une année
-> garantie par compte. Modalités complètes : priceback.ca/guarantee-fr.
-
 ---
 
 ## Known testing notes
 
-- The first OCR call after install can take 5–10 seconds (cold backend).
-- Price refresh can return "no current price" for obscure SKUs that aren't
-  on the Costco Same-Day Delivery catalog. This is expected.
-- Best Buy prices are checked once a day, so a newly saved Best Buy receipt
-  shows its first price comparison after the next daily check.
-- Push notifications arrive on a once-a-day cron after the receipt is saved.
-  To test push delivery on-demand, the maintainer runs the price-drop check
-  from the admin console (Price sweep → Run now).
+- The first scan after an install can take 5 to 10 seconds.
+- A rare item can show "no current price". That is expected.
+- Prices are checked once a day, so a new receipt shows its first comparison after the next check.
+
+## Contact
+
+support@priceback.ca · privacy@priceback.ca · security@priceback.ca. We answer within one business day.
 
 ---
 
-## Contact for review questions
+## Short version (any small field)
 
-- Engineering / product: Maxim Lucas — maxim.lucas@viacesi.fr
-- Privacy / legal: privacy@priceback.ca
-- Security: security@priceback.ca
-
-We respond within 1 business day to reviewer questions.
+> PriceBack helps Canadians get money back from the stores' price-adjustment policies. Scan a receipt, we follow the
+> prices, tell you when one drops, and show you how to claim it.
+>
+> **Sign in:** tap **"Have an access code?"** below the sign-in buttons, enter the code from this form, tap Sign in. No
+> Apple ID or Google account needed. Setup: postal code **M5V 3L9**, tick the two boxes, tap **Create account**.
+>
+> **iPhone:** Apple's tracking prompt opens at the first launch, after one screen with a **Continue** button.
+>
+> **Purchases** (tab Me → Subscribe or buy credits) are sold on the Canadian App Store only: use a Sandbox Apple Account
+> set to Canada.
+>
+> Permissions: camera, photos, notifications, approximate location. Ads on the free plan only.
+> Not affiliated with Costco Wholesale, Best Buy or any other retailer. support@priceback.ca
 
 ---
 
-## Short version (fits in any review-notes field)
+## For the next build
 
-> PriceBack helps Canadians reclaim money from retailer price-adjustment
-> policies. Scan a receipt, we track current prices, alert you when an
-> item drops, hand you a one-tap claim flow.
->
-> **Signing in (iOS and Android):** on the sign-in screen tap **"Have an access code?"**
-> (small underlined link below the buttons), enter the code from the App Review
-> Information / Sign in details field, and tap Sign in. That opens a normal account with
-> credits already on it — no Apple ID, no Google account, no browser needed.
-> Sign in with Apple and Google also work and are there for real users, but
-> both need something a review device typically lacks (an Apple ID signed into
-> iCloud; permission to open Safari), so the code is the reliable route.
->
-> Setup asks for a Canadian region (the app covers Canadian retailer policies
-> only): postal code **M5V 3L9**, province **Ontario**. Accept the two
-> agreement checkboxes and continue.
->
-> Then: scan a receipt with the camera FAB (any receipt photo works) → see it
-> appear on Home → tap to view Detail → try Profile → Download my data and
-> Delete my account.
->
-> **In-app purchases are sold on the Canadian App Store only.** To test one,
-> use a Sandbox Apple Account whose Country or Region is Canada (Settings →
-> Developer → Sandbox Apple Account). On any other storefront the store has no
-> products and the purchase screens say "Purchases are only available in Canada".
->
-> Privacy: https://priceback.ca/privacy-policy · Support: https://priceback.ca/support
->
-> Permissions: camera (scan), photo library (import), notifications
-> (price-drop alerts), coarse location (nearest Costco only). No precise
-> location, contacts, microphone, advertising ID, or tracking.
->
-> PriceBack is independent and not affiliated with or endorsed by Costco
-> Wholesale, Best Buy, or any other retailer named in the app.
->
-> Contact: maxim.lucas@viacesi.fr (engineering) · privacy@priceback.ca
+1. **"Download my data":** put the row back on the Me tab, as the privacy policy describes it.
+2. **Email sync:** the purchase screen names only the mail services that are open in the build
+   (`Google_OAuth_Verification_CASA.md`).
+
+## History
+
+- **2026-12-31, 4.3.0:** rewritten for the ads build; old button names, "Coming soon" stores, PDF export and "no ads / no
+  tracking" removed.
+- 2026-11-30, 4.0.3: the build without ads; the in-app purchases explained after the 4.0.1 refusal.
+- `PriceBack_App_Review_Guide.pdf` is the reviewer's part of this file (`python tools/make_reviewer_guide.py`). It is
+  **not** attached any more: the attachment is the recording. Run the command after every change here.

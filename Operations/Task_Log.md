@@ -16,6 +16,32 @@
 > Each entry is one task. Keep it short — a few lines. This replaces relying on
 > wrapup/recall every session for "what did I already ask for."
 
+### 2026-12-31 — 4.3.0 with ads: approved by Google, ready at Apple; store pages rewritten; store docs updated
+
+- **Asked (Maxim):** submit 4.3.0 to both stores and prepare both so that it passes the first time (*"apple is always the problem on
+  review"*); be found for Costco and Best Buy *"without losing our ranking now"*; name **every** feature, price drop detection first, then
+  the shopping list; better pictures; *"the main target is to maximize the downloads to increase the income"*; update all the documentation.
+- **Rules from Maxim, in force:**
+  - *"both submission should not be published auto after review, i need to do it manualy"*: Apple "Manually release", Google "Managed
+    publishing: on". Never press the last button for him (`Release_Tagging_And_Repo_Management.md` §4e).
+  - *"hidden savings is savings in the warehouse and is not in the costco official flyer"*: never use the words for a flyer saving.
+  - Store texts follow his feature order (`Publishing-Compliance/App_Store_Listing_Copy.md`).
+- **Google Play:** 4.3.0 (84), new texts, pictures, tags, Data safety and sign-in details sent and **approved the same day. Waits for
+  Maxim: Publishing overview → Publish changes.**
+- **App Store:** version 4.3.0 is complete (texts in three languages, 24 pictures, privacy label, 13+, notes, build 84). **Not submitted.**
+  It waits for two things from Maxim: the screen recording of the tracking question on a real iPhone, and yes or no to a longer name
+  ("PriceBack: Price Drop Tracker"), which can only change with a version.
+- **Found and corrected in the stores:** texts and review notes that named a PDF report, a data download, a free week, "Coming soon" stores and
+  renamed buttons; old pictures saying "no tracking" or showing stores we don't support; Play's Data safety (four shared types, no precise
+  location); a Black Friday offer still on the live Apple page on its last evening.
+- **For the next build (Maxim's call):** the "Download my data" row back on the Me tab; the Email sync line of the purchase screen naming only
+  the mail services that are open; French amounts written `899,99 $` on the price-drop page and the savings card; EAS `ADS_ENABLED` set to
+  `true` before building, or left on (§4f).
+- **Not checked:** the app and the tracking question on a real phone.
+- **Server `ADS_ENABLED` stays off** until both are public and Maxim says go (D2, D4, D8 first). The live privacy policy already covers ads and
+  the question on iPhone (read the same evening: the note in the iPhone-ads entry below is out of date).
+- **Next measure:** the search positions two weeks after the release, `Marketing-Plan/08-aso-costco-search.md`.
+
 ### 2026-12-31 — The rule of N is counted at the buyer's warehouse only
 
 - **Asked (Maxim):** check whether warehouses of one province sell at different prices, *"sometimes it is small price differences as 0.49$ or

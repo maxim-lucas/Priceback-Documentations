@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PriceBack 4.3.0 store pictures</title>
+<!-- One page draws every store picture: slides.html?shot=<id>&lang=<en|fr>. shoot.py lists the ids and sizes. -->
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 700; src: url("../out/fonts/InterTight_700Bold.ttf"); }
+@font-face { font-family: "Inter Tight"; font-weight: 800; src: url("../out/fonts/InterTight_800ExtraBold.ttf"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("../out/fonts/PlusJakartaSans_600SemiBold.ttf"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("../out/fonts/IBMPlexMono_400Regular.ttf"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 700; src: url("../out/fonts/IBMPlexMono_700Bold.ttf"); }
+
+:root {
+  --forest: #0d3d28; --deep: #062a1a; --emerald: #10b981; --mint: #a7f3d0; --lime: #bef264; --white: #ffffff;
+  /* One unit = 1/1320 of the width, so the same slide fits the App Store (1320x2868) and Google Play (1080x1920). */
+  --u: calc(100vw / 1320);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+/* Flat colour fields; the text colour goes with each. */
+.forest  { background: var(--forest);  --head: #ffffff;       --body: var(--mint); }
+.emerald { background: var(--emerald); --head: var(--deep);   --body: var(--deep); }
+.lime    { background: var(--lime);    --head: var(--forest); --body: var(--forest); }
+.mint    { background: var(--mint);    --head: var(--forest); --body: var(--forest); }
+
+.words { position: absolute; left: calc(84 * var(--u)); right: calc(84 * var(--u)); }
+h1 { font-family: "Inter Tight"; font-weight: 800; letter-spacing: -.035em; line-height: .99; color: var(--head); white-space: nowrap; }
+.sub { font-family: "Plus Jakarta Sans"; font-weight: 600; font-size: calc(49 * var(--u)); line-height: 1.32; letter-spacing: -.005em; color: var(--body); margin-top: calc(38 * var(--u)); text-wrap: balance; max-width: calc(1120 * var(--u)); }
+
+/* A plain phone: no maker's shape, no notch. */
+.phone { position: absolute; left: calc(160 * var(--u)); width: calc(1000 * var(--u)); padding: calc(20 * var(--u)); border-radius: calc(132 * var(--u)); background: var(--deep); box-shadow: 0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(4, 24, 14, .30); }
+.lime .phone, .mint .phone { box-shadow: 0 calc(30 * var(--u)) calc(80 * var(--u)) rgba(13, 61, 40, .26); }
+.forest .phone { background: #03170e; }
+.phone img { display: block; width: 100%; border-radius: calc(112 * var(--u)); }
+
+/* One real card of the screen, enlarged over its own place. */
+.pop { position: absolute; left: calc(56 * var(--u)); width: calc(1208 * var(--u)); border-radius: calc(59 * var(--u)); overflow: hidden; box-shadow: 0 calc(26 * var(--u)) calc(70 * var(--u)) rgba(4, 24, 14, .34), 0 0 0 calc(1.5 * var(--u)) rgba(13, 61, 40, .07); background: #fff; }
+.pop img { display: block; width: 100%; }
+
+/* Paper. Torn edges are a mask; the shadow sits on the wrapper so the teeth cast it too. */
+.paper { position: absolute; filter: drop-shadow(0 calc(14 * var(--u)) calc(26 * var(--u)) rgba(4, 24, 14, .26)); }
+.sheet { --z: calc(15 * var(--u)); background: #fffefb; color: #12261c; font-family: "IBM Plex Mono"; font-weight: 400; font-variant-numeric: tabular-nums; }
+.sheet.torn-top { -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 100% repeat-x; }
+.sheet.torn-both { -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--z)) 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--z)) 51% repeat-x; }
+.sheet .line { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.sheet hr { border: 0; border-top: calc(4 * var(--u)) dashed #b9c4bd; }
+.slot { position: absolute; left: calc(208 * var(--u)); width: calc(904 * var(--u)); height: calc(15 * var(--u)); border-radius: calc(8 * var(--u)); background: #000a05; }
+.tick { flex: none; display: inline-block; width: 1.12em; height: 1.12em; border-radius: 50%; background: var(--emerald); align-self: center; position: relative; }
+.tick::after { content: ""; position: absolute; left: .37em; top: .2em; width: .28em; height: .52em; border: solid #fff; border-width: 0 .13em .13em 0; transform: rotate(43deg); }
+
+/* Slide 1: the refund slip the phone prints. */
+.slip .sheet { padding: calc(62 * var(--u)) calc(58 * var(--u)) calc(44 * var(--u)); font-size: calc(45 * var(--u)); line-height: 1.5; }
+.slip hr { margin: calc(20 * var(--u)) 0 calc(18 * var(--u)); }
+.slip .due { display: flex; justify-content: space-between; align-items: center; font-weight: 700; line-height: 1.12; }
+.slip .due b { font-size: calc(128 * var(--u)); letter-spacing: -.055em; line-height: 1; color: #0b7a52; white-space: nowrap; }
+.slip .due i { font-style: normal; margin-left: .14em; }
+.slip .due u { text-decoration: none; margin: 0 -.13em; }
+:lang(fr) .slip .due { font-size: .9em; }
+:lang(fr) .slip .due b { font-size: calc(114 * var(--u)); }
+
+/* Slide 6: a store receipt going in, each line read. */
+.feed .sheet { padding: calc(58 * var(--u)) calc(54 * var(--u)) calc(40 * var(--u)); font-size: calc(41 * var(--u)); line-height: 1.74; }
+.feed .line { justify-content: flex-start; }
+.feed .line span:nth-child(2) { flex: 1; white-space: nowrap; }
+.feed .top { text-align: center; line-height: 1.35; margin-bottom: calc(10 * var(--u)); }
+.feed .top + hr { margin: calc(14 * var(--u)) 0; }
+
+/* Last slide: everything in the app on one receipt. */
+.bill { left: calc(84 * var(--u)); width: calc(1152 * var(--u)); }
+.bill .sheet { padding: calc(74 * var(--u)) calc(70 * var(--u)) calc(70 * var(--u)); }
+.bill .line { font-size: var(--lf); line-height: var(--lh); }
+.bill .line b { font-weight: 700; }
+.bill .tag { font-weight: 700; font-size: .8em; letter-spacing: 0; color: #0b7a52; }
+.bill hr { margin: calc(24 * var(--u)) 0; }
+.bill .legal { font-size: calc(29 * var(--u)); line-height: 1.45; color: #40544a; }
+.bars { height: calc(118 * var(--u)); margin-top: calc(40 * var(--u)); }
+
+/* Wide pictures. --w = 1/3840 of the width. */
+.wide { --w: calc(100vw / 3840); }
+.wide .phrase { position: absolute; }
+.tagcard { position: absolute; transform-origin: 50% 0; filter: drop-shadow(0 calc(26 * var(--w)) calc(38 * var(--w)) rgba(2, 16, 9, .42)); }
+.tagcard svg { display: block; }
+</style>
+</head>
+<body><div id="stage"></div><script src="slides.js"></script></body>
+</html>

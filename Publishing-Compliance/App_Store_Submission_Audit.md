@@ -13,11 +13,14 @@ RevenueCat key, permissions, and sign-in flow are unchanged.
 Read this alongside `PUBLISH_CHECKLIST.md` (the full launch runbook) and
 `REVIEWER_NOTES.md` (the source for both halves of App Review Information — the
 abridged copy pasted into Notes, and the full copy rendered to
-`PriceBack_App_Review_Guide.pdf` and attached; see §2.9).
+`PriceBack_App_Review_Guide.pdf`, no longer attached since 4.3.0; see §2.9).
 
 **§2.9 added 2026-08-03**, covering the three optional version fields — Routing
 App Coverage File, App Clip, Attachment — that this audit's original pass never
 evaluated.
+
+**Updated 2026-12-31 for 4.3.0, the version with ads on both stores:** §2.4 (App Privacy), §2.5 (age rating), §2.7
+(pictures), §2.9 (attachment) and §4 (stores). What to check before pressing Submit is `App_Store_Rejections.md` §0.
 
 ---
 
@@ -324,22 +327,25 @@ labels honest.
 
 ### 2.4 App Store Connect — App Privacy answers
 
-They must match `ios.privacyManifests` in `app.json` (§1.5). Declare collected,
-linked to identity, **not** used for tracking:
+They must match `ios.privacyManifests` in `app.json` (§1.5). **Published for the ads build and read back in "See
+Details" on 2026-12-31**, 14 types:
 
-| Category | Types | Purpose |
-|---|---|---|
-| Contact Info | Email Address, Name | App Functionality |
-| Identifiers | User ID, Device ID | App Functionality |
-| Purchases | Purchase History | App Functionality |
-| User Content | Photos or Videos, Emails or Text Messages, Other User Content | App Functionality |
-| Location | Coarse Location | App Functionality |
-| Usage Data | Product Interaction | App Functionality, Analytics |
-| Search History | Search History (⚠️ missing until 2026-12-16: searches are stored since 2026-12-03; plan 19 D12) | Analytics |
-| Diagnostics | Crash Data, Performance Data | App Functionality (**not** linked) |
+| On the label | Types |
+|---|---|
+| Used to track you | Coarse Location, Product Interaction, Advertising Data, Device ID |
+| Linked to you | the four above, and User ID, Email Address, Name, Physical Address (the postal code), Purchase History, Photos or Videos, Other User Content, Emails or Text Messages |
+| Not linked to you | Crash Data, Performance Data |
 
-Answer **No** to tracking and to third-party advertising. Privacy Policy URL:
-`https://priceback.ca/privacy-policy`.
+- The four tracking types also carry the purpose **Third-Party Advertising**.
+- "Emails or Text Messages" is on the label and not in `app.json`; it was already in the first version of this table
+  (July 2026).
+- Search History is not declared: Maxim's decision of 2026-12-22.
+- **The trap:** adding a purpose to a type that is already "linked" saves it as *not* linked. Choose No, then Yes again,
+  publish, and read "See Details".
+- A build **without** ads must answer "no tracking", and App Store Connect refuses to drop the last tracking type
+  while an uploaded build still carries the tracking text (`App_Store_Rejections.md` §5).
+
+Privacy Policy URL: `https://priceback.ca/privacy-policy`; French: `https://priceback.ca/privacy-fr`.
 
 ### 2.5 App Store Connect — App Information
 
@@ -347,7 +353,7 @@ Answer **No** to tracking and to third-party advertising. Privacy Policy URL:
   Required for auto-renewable subscriptions; the paywall already carries both
   links in-binary, and Apple checks the metadata field too.
 - Support URL `https://priceback.ca/support`, marketing URL `https://priceback.ca`.
-- Age rating 12+ (matches the Play IARC answer).
+- Age rating: **13+**, with **Advertising = Yes** since 4.3.0 (Apple's newer questionnaire; it was 12+).
 - App Review Information: paste `REVIEWER_NOTES.md`, and give a phone number and
   an email Apple can actually reach.
 
@@ -360,9 +366,10 @@ sends a verification email after the first SIWA build — click through it.
 
 ### 2.7 Screenshots
 
-6.7" iPhone required; adding 6.5" is safer. **No iPad screenshots** —
-`supportsTablet` is `false`, so an iPad screenshot contradicts the binary. No
-retailer logos or wordmarks in any screenshot or the app icon.
+One set at 6.9" (1320×2868), at most ten; the smaller iPhones use it. **No iPad and no "iPhone Duo" pictures**:
+`supportsTablet` is `false`. Since iOS 27 there are two more: a **Header** (3840×1646) and a **Search Results** picture
+(3840×2560). Nothing in a picture may claim what the build does not do; no retailer logo. The pictures, the tool and the
+rules: `Marketing-Plan/app-renders-4.3.0/README.md`.
 
 ### 2.8 Verify before submitting
 
@@ -397,7 +404,9 @@ must first upload a build to App Store Connect that contains a clip."* There is
 no App Clip target in the project, and the build list agrees — build 21 reads
 `HAS APP CLIP = NO`. Nothing here can block submission.
 
-**Attachment — this one was a real gap, now filled.** The Notes field is capped
+**Attachment — since 4.3.0 it holds the screen recording of Apple's tracking question on a real iPhone**, because a
+reviewer refused the 2026-11-30 build for not finding it. There is one slot, so the PDF guide is no longer attached. The
+paragraphs below are the history of the PDF (2026-08-03). The Notes field is capped
 at 4,000 characters and was sitting at 3,967, so roughly two thirds of
 `REVIEWER_NOTES.md` (13,000 characters) had nowhere to go: the
 permission-by-permission rationale, the stripped-permission explanation
@@ -449,7 +458,8 @@ submission, re-render and re-upload.**
 
 ## 4. Flagged, left as a product decision
 
-- **The 19 "Coming soon" retailers** in the Stores tab. Each row has a working
+- **The 19 "Coming soon" retailers** in the Stores tab. *(Not in 4.3.0: only Costco and Best Buy are named to a
+  shopper, and the review notes no longer mention other stores.)* Each row has a working
   per-store "notify me when it launches" opt-in and real policy data, which is
   functioning behaviour rather than a placeholder — but a reviewer can read a
   list of nineteen unavailable stores as an incomplete app (2.1). The reviewer

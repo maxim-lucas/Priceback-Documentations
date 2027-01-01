@@ -10,6 +10,10 @@ AdMob fail the design doesnt show any gabs … before ad activation it should re
 > Review could not find it. `ADS_ENABLED` is now `false` in the EAS production environment; from 4.0.3 the binary has
 > no AdMob, no ATT string and a privacy manifest that claims no tracking (`plugins/withIosAdsPrivacyLane.js`). Bringing
 > ads back is §4, **including step 0b** (`Publishing-Compliance/App_Store_Rejections.md` §5).
+>
+> **2026-12-31 — the ads SDK is BACK in the store builds of both stores, from 4.3.0 (84).** Priceback #1021. Google
+> approved it the same day; Apple's version is ready and waits for the recording of step 0b (c). The server switch stays
+> off until both are public, and Maxim publishes both by hand.
 
 Status: **mechanism shipped OFF** (app, branch into `main-test-features`). Nothing changes on screen until the build
 switch, the server switch and the AdMob units are turned on — that is Maxim's call (CLAUDE.md, ground rules §6: a
@@ -53,7 +57,11 @@ Changing a rate (`firstAfter`, `every`, `max`) is one line in the table; every s
 5. **Remote tuning**: move the placement table to `/api/me` (`ads.placements`) so rates change without a release;
    the phone table stays the fallback.
 
-## 3b. Next: Android + web ads, ON HOLD until the next app version (Maxim, 2026-12-12)
+## 3b. Android + web ads, on hold until the next app version (Maxim, 2026-12-12): CLOSED by 4.3.0
+
+> **2026-12-31:** the hold is over and the plan below changed: the ads version is 4.3.0 on **both** stores, iPhone
+> included (#1021, not #915). Steps 1 to 4 are done; the privacy policy covers the iPhone too. Step 5, the server switch,
+> waits until both versions are public and for Maxim's go. Step 6 has not started.
 
 > "hold the ads now, we should build the latest updates in the next version (app) before enabling ads to avoid being
 > blocked upon approval it takes weeks … add it to the roadmap to be done in the next days"
@@ -94,6 +102,9 @@ Priceback #915: the ads build switch is Android-only; iOS never links AdMob (sta
    showing (a) and (b) goes in App Review Information → Attachment; (d) App Privacy declares the tracking types again;
    (e) the reviewer notes' "No ads, no tracking" paragraph is replaced. Never set `ADS_ENABLED=true` in the EAS
    production environment before (a)–(c) are in the binary.
+   **4.3.0, 2026-12-31:** (a) and (b) are in the binary (Priceback #934, `adsService.requestAttAtLaunch`); (d) published and
+   read back; (e) replaced, and the notes now open with the way to the question. **(c) is missing: it needs Maxim and a
+   real iPhone.**
 
 1. AdMob: one banner unit per slot (`dealsFeed` MREC, `dealsFooter`, `warehousePricesFooter`), app-ads.txt crawled.
 2. Build: `ADS_ENABLED=true` in the EAS production environment (no lab lane), unit ids in `extra.admobBannerUnitId` (today one id serves every

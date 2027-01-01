@@ -1,15 +1,26 @@
 # AdMob Setup and Store Declarations
 
-**Status (2026-12-12): Android only.** Since Priceback #915 an iOS EAS build never links the SDK, whatever
-`ADS_ENABLED` says (`config/profiles/eas.js` `adsBuildSwitch`); an Android build links it when `ADS_ENABLED=true` in
-the EAS production environment. iOS stays as 4.0.3 (no ads, no ATT, App Privacy: no tracking). iOS ads come back only
-with a code change there, after `Roadmap/Ads_Revenue_Concept.md` §4 step 0b.
+**Status (2026-12-31, version 4.3.0, build 84): the ads SDK is in the store builds of BOTH stores, and ads are OFF.**
 
-**Status (2026-11-25):** the SDK links in a production build made with `ADS_ENABLED=true` (`config/adsSdkLane.js`, Phase E step 19); without it, absent as before. Original status: code merged and **ABSENT from production builds** (not merely inert —
-the lab lane keeps the SDK out of the binary entirely). Buildable and testable
-on `eas build --profile lab` as of 2026-08-31.
-**Owner:** Maxim Lucas · **Date:** 2026-08-23, last revised 2026-08-31
-**App version:** targeting 2.9.0
+| Step | State |
+| --- | --- |
+| SDK in the iPhone and Android builds (`ADS_ENABLED=true` in the EAS production environment) | done for 4.3.0. Priceback #1021 ended the "Android only" rule of #915. **The switch was put back to `false` after these builds: set it to `true` before the next store build** (`Operations/Release_Tagging_And_Repo_Management.md` §4f) |
+| Apple's tracking question, asked once at the first launch for every account, after one screen with a single Continue | in the build |
+| Play Console: Ads, Advertising ID, Data safety | done, approved with 4.3.0 |
+| App Store Connect: App Privacy, age rating (Advertising = Yes, 13+), review notes | done |
+| Screen recording of the tracking question on a real iPhone, attached to the review information | **waits for Maxim** |
+| Privacy policy § 3a (EN and FR): ads on the free plan, and the question asked on iPhone | live, read on 2026-12-31 |
+| Publishing | by Maxim, by hand, on both stores |
+| Server switch `ADS_ENABLED` in production `app_config` | **off**. Only after both builds are live, and only on Maxim's go |
+
+**To decide before the server switch goes on** (`Marketing-Plan/19-ads-engagement-conversion-plan-2026-12-16.md` §12):
+D2 the slots, D4 the days without ads for a new account, D8 personalised ads on Android by default (Quebec's Law 25),
+and whether older installed versions that already carry the SDK (3.6.9, 4.0.0 to 4.0.2) should show ads too, because
+the same switch turns them on.
+
+Earlier states, for history: 2026-11-25 first store build with the SDK (3.6.9); 2026-11-30 refused by Apple (4.0.1),
+SDK taken out of 4.0.3; 2026-12-12 Android only; 2026-12-31 both.
+**Owner:** Maxim Lucas · **Date:** 2026-08-23, last revised 2026-12-31
 
 This is the runbook for the parts of the ads rollout that **cannot be done from
 the repo**: creating the AdMob account, registering the apps, minting the ad
@@ -236,13 +247,13 @@ These are **mandatory** and Play will block the release without D2/D3.
     the *Contains ads* badge to the listing.
 14. **App content → Data safety** — the change the restored `AD_ID` permission
     forces:
-    - **Device or other IDs** → Collected **Yes**, Shared **Yes**, purpose
-      **Advertising or marketing**, not ephemeral.
-    - **App activity → App interactions** → add **Advertising or marketing** as
-      a purpose.
+    - **Four types are shared**, not one: **Approximate location, Diagnostics,
+      App interactions, Device or other IDs**, each for **Analytics, Fraud
+      prevention and Advertising**. This is what Google says its ads SDK takes
+      (corrected 2026-12-31; before, only two types and one purpose).
     - Re-confirm the *encrypted in transit* and deletion-request answers.
-    > Cross-check against `Publishing-Compliance/Play_Data_Safety_Answers.md`
-    > and update that file in the same pass so the two do not drift.
+    > The exact lines are in `Publishing-Compliance/Play_Data_Safety_Answers.md`,
+    > section B. Compare it with the form's Preview page each time.
 15. **App content → Advertising ID declaration** → declare the permission and
     select **Advertising or marketing**. ⚠️ Play **blocks the release** if
     `com.google.android.gms.permission.AD_ID` is in the manifest without this.
@@ -250,30 +261,20 @@ These are **mandatory** and Play will block the release without D2/D3.
 
 ### App Store Connect
 
-16. **App Privacy** → add:
-    - **Identifiers → Device ID** — Used for Tracking ✔, linked to identity,
-      purpose *Third-Party Advertising*.
-    - **Usage Data → Advertising Data** — Used for Tracking ✔, same purpose.
-    - Answer **Yes** to *"Does this app use data for tracking?"*
-    > These must match `app.json`'s `ios.privacyManifests` exactly — Apple
-    > cross-checks the declaration against the shipped manifest.
-17. **Version → App Review notes** — state plainly:
-    > The free tier shows AdMob banner ads. App Tracking Transparency is
-    > requested on the first ad-eligible screen (Home, below the tracked
-    > products list, or any scan screen) before any IDFA access. Subscribers
-    > see no ads and are never shown the ATT prompt.
-    > Pay-as-you-go users can also choose to watch a rewarded video ad
-    > (Profile → "Watch a short ad") for free in-app credits; it is optional,
-    > capped per day, and never shown to subscribers.
+16. **App Privacy** → four types are **used for tracking**: **Device ID, Coarse Location, Product Interaction,
+    Advertising Data**, with the purpose *Third-Party Advertising*, linked to the person.
+    > These must match `app.json`'s `ios.privacyManifests`: Apple compares the two.
+    > ⚠️ **A trap in App Store Connect (2026-12-31):** adding a purpose to a type that was already "linked" saves it as
+    > **not linked**. Choose No, then Yes again on that step, publish, then open **See Details** and read every type.
+17. **Version → App Review notes**: paste the block of `REVIEWER_NOTES.md`. It opens with the tracking question (the
+    first launch, before sign-in), and section 5 says who sees ads and that none shows during the review. Attach the
+    screen recording. Do not write that the question comes "on the first ad-eligible screen": that was the 4.0.1 build,
+    and the reviewer could not find it.
 
-    Rewarded ads granting **in-app credits** are allowed on both stores (the
-    credit is a consumable the app already sells; nothing is paid out in real
-    money). Do not word it as "free money" or a cash reward.
-
-    Reviewers reject ATT implementations they cannot reproduce — give them the
-    exact path.
-18. Re-check the **age rating** answers on both stores now that ads are present.
-    The app requests `MaxAdContentRating.PG`.
+    Rewarded ads granting **in-app credits** are allowed on both stores, but no build offers them today: never
+    mention them in the notes or the listings until they are on.
+18. Re-check the **age rating** answers on both stores now that ads are present: Apple → App Information → Age
+    Rating → **Advertising: Yes** (done 2026-12-31, result 13+). The app requests `MaxAdContentRating.PG`.
 
 ## Phase E — Ship dark, then light
 
@@ -416,22 +417,12 @@ translated privacy-options entry in Profile are missing.
 
 ## Still owed (not blocking the dark ship)
 
-- [ ] **Privacy policy** on `priceback.ca` (separate repo), EN + FR: disclose
-      advertising, the advertising identifier, and Google as a recipient.
-      **This must land before the store declarations in Phase D.**
+- [x] **Privacy policy** on `priceback.ca`, EN + FR: ads, the advertising identifier and Google are named (§ 3a).
 - [ ] `NSPrivacyTrackingDomains` in `app.json` currently holds a **documented
       placeholder list**. Replace it from the SDK's own manifest after an iOS
       prebuild: `find ios/Pods -name PrivacyInfo.xcprivacy`, then take the
       union declared by `GoogleMobileAds` and `UserMessagingPlatform`.
       ⚠️ When ATT is denied, iOS *fails* requests to listed domains — never
       list a domain the app itself needs.
-- [ ] `skAdNetworkItems` in `app.json` holds **13** of Google's 50+ ids.
-      Refresh from
-      <https://developers.google.com/admob/ios/privacy/strategies> before the
-      store build. Missing ids cost attribution coverage only, never runtime
-      behaviour.
-- [ ] **Unverified:** that `react-native-google-mobile-ads@16.5.0` builds
-      cleanly under Expo SDK 55 prebuild. Gate this with `npx expo prebuild
-      --clean` plus a `preview` EAS build on both platforms **before** the
-      production build. Fallback ladder: 16.4.0 → 16.3.4; do not go below
-      16.3.x, where the New-Architecture/bridgeless fixes landed.
+- [x] `skAdNetworkItems`: Google's 50 ids since Priceback #946.
+- [x] The SDK (16.0.0) builds on both platforms: 4.3.0 / 84, Android from the tag `v4.3.0`, iPhone from `main` `df396f8c`.
