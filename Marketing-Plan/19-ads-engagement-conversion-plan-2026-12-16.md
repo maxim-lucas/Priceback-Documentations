@@ -4,6 +4,13 @@
 
 > Updated by each working session. The hourly continuation job resumes from here.
 
+- **2026-12-31, R2 (the ads release) is 4.3.0, on both stores.** Maxim decided that the iPhone app shows ads too: D9 is
+  closed, and §6.5 point 3 no longer applies (Priceback #1021). **Google Play:** sent and approved the same day. **Apple:**
+  the page is complete; it waits for the screen recording of the tracking question (§10). Both are published by Maxim,
+  by hand. Declarations, notes, texts and pictures: `Publishing-Compliance/` (`AdMob_Setup_And_Store_Declarations.md` has
+  the state of each step). **Still to decide before the server switch:** D2, D4, D8, and the older installed versions that
+  already carry the ads SDK.
+
 - **Branches:** app `feat/ads-conversion-audit-2026-12-16` (worktree `D:\Workspace\Repository\Priceback\pb-ads`),
   docs `docs/ads-conversion-plan-2026-12-16` (worktree `D:\Workspace\Repository\Priceback\docs-wt-ads`).
 - **Phase 0, context:** done. **Phase 1, measure:** done (§2, queries in §13). **Phase 2, store and ad rules:** done
@@ -382,7 +389,8 @@ The new `productPage` slot is not built: it needs a build (an `<AdBanner slot="p
 1. Android first (Priceback #915 already makes the build switch Android-only), with §6.3 as server rows from day one.
 2. Two weeks of measurement per slot (fill, eCPM, and the guard metrics: scans per new shopper, paywall views,
    day-7 return), against the same weeks without ads for new shoppers (the grace period is the natural holdout).
-3. iOS only if Android earns enough to justify the ATT prompt and a review cycle (decision D9). iOS shoppers pay
+3. ~~iOS only if Android earns enough to justify the ATT prompt and a review cycle (decision D9).~~ **Changed by Maxim,
+   2026-12-31: both stores together, from 4.3.0.** Still true, and the reason to start with few ads: iOS shoppers pay
    1.6× more often than Android ones; the iOS first run is the most valuable minute in the app.
 
 ## 7. Engagement
@@ -499,7 +507,13 @@ yes. The server `ADS_ENABLED` row is turned on only after R2 is live in the stor
 - [ ] Server `ADS_ENABLED=true` only once the build is live; `ads.placements` and `ADS_GRACE_DAYS` set first.
 - [ ] Play reviewer account is complimentary Unlimited, so it sees no ads; nothing in Sign-in details needs to change.
 
-### App Store (only when decision D9 brings iOS ads back)
+**Done for 4.3.0 on 2026-12-31, Google Play part:** Ads, Advertising ID, Data safety (four shared types), texts, pictures, sign-in
+details; approved. Left on this list: the device check of the banners, and the server switch.
+
+### App Store (D9 answered yes on 2026-12-31)
+
+**Done for 4.3.0:** the question at the first launch, App Privacy, EN and FR texts of the question, the review notes, the
+age rating. **Missing: the screen recording.**
 
 - [ ] Rule 0b in the binary (C4 below): ATT requested on a fresh install for every account, the reviewer's
       included, whatever the server switch or the plan; one "Continue" before it, no "Not now".
@@ -539,7 +553,7 @@ and A7 (`skAdNetworkItems` from Google's current list).
 | D6 | Welcome period (stage 3): length, what stays free after | 14 days; free keeps this week's savings at the shopper's warehouse, drops with credits, ads |
 | D7 | Rewarded ads on (Profile, Plan & credits; SSV and `ADMOB_REWARDED_AD_UNITS` first) | Yes, after two weeks of banners |
 | D8 | Quebec Law 25: personalized ads | Non-personalized by default, a "Personalized ads" switch in Profile to turn them on; ask counsel |
-| D9 | iOS ads | Not before Android ads earn $100 a month; iOS stays ad-free and ATT-free |
+| D9 | iOS ads | **Decided 2026-12-31 (Maxim): yes, with 4.3.0.** The recommendation was: not before Android ads earn $100 a month |
 | D10 | Paid installs | Stop rule §4: not above $2 per install until a cohort reaches 8 % paid by day 35 |
 | D11 | Annual plan selected by default at the money moment (1.5) | Yes |
 | D12 | **Privacy declarations vs the app (found 2026-12-16, §10; the four rows of the D12 table below).** Row 1, policy § 4: (A) Make the policy say what the app does: contributions are part of the service, not a setting; deleted with the account (true: `DELETE /api/me/account` → `crowdRepo.revokeForDevice`, scoped to this owner) or on request; drop "Crowdsourced sharing" from the opt-in list. (B) Bring the switch back (an app build; `DELETE /api/me/observations` still exists for it, kept for this reason) | **A now** (a website change, live in seconds once approved; draft below), and ask counsel whether Law 25 wants a separate consent for anonymised contributions: if yes, B in the next build. Nothing published until Maxim approves |

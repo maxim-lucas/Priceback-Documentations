@@ -159,6 +159,10 @@ later" discipline as the tag itself.
   the i18n rule) — a French shopper reading English release notes is the same
   category of defect as an English-only button label.
 
+- **Check every sentence of the store pages against the code of the tag**, not only the What's New: the description, the
+  pictures, the review notes. Features get renamed, parked or removed, and the old sentence stays
+  (`Publishing-Compliance/App_Store_Listing_Copy.md`, "Claim → code").
+
 ### 4d. Once the build is live to 100%: the minimum build
 
 After the rollout reaches 100% on a store, decide whether older builds may keep
@@ -169,6 +173,30 @@ build's number in **Admin · App version**. Phones on older builds that report
 themselves (3.0.7+) then show the blocking "Update required" screen. **Never
 before 100%**: a minimum past the newest published build locks everyone out.
 Procedure and safety rails: `Technical/Backend_Backward_Compatibility.md`.
+
+### 4e. Submitting, then publishing by hand (Maxim, 2026-12-31)
+
+*"both submission should not be published auto after review, i need to do it manualy"*
+
+| | The setting | After the approval | Maxim presses |
+|---|---|---|---|
+| App Store | version page → App Store Version Release → **Manually release this version** | "Pending Developer Release" | **Release This Version** |
+| Google Play | Publishing overview → **Managed publishing: on** | "Changes ready to publish" | **Publish changes** |
+
+- Check both settings before every submission. Never switch them back, and never press the last button for him.
+- With Managed publishing on, **every** Play change waits for him, a text or a picture too: tell him when one is ready.
+- Version 4.3.0 is the first one published this way.
+
+### 4f. A build with ads
+
+- The ads SDK goes into a store build only when `ADS_ENABLED` is `true` in the EAS **production** environment at the
+  moment of the build. It was set to `true` for 4.3.0 and put back to `false` after it.
+- **Since 4.3.0 both stores declare ads and tracking.** So set it to `true` before building the next store version, or
+  the version goes out without ads while its notes, label and pages describe them. Proposed: leave it on `true` from now
+  on. Maxim's decision.
+- Check the file, not the setting: `AD_ID` in the Android manifest, `NSUserTrackingUsageDescription` in the iPhone app.
+- The banners themselves are switched on by the server (`app_config` `ADS_ENABLED`), only once the version is public on
+  both stores, and only on Maxim's go (`Publishing-Compliance/AdMob_Setup_And_Store_Declarations.md`).
 
 ## 5. Rolling back
 

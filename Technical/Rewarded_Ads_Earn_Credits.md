@@ -1,8 +1,8 @@
 # Rewarded ads — earn free credits (Pay-as-you-go only)
 
-**Status:** built on `feat/ads-rewarded-credits` (app repo), 2026-11-09. Rides the
-**lab lane** like every ads feature: production binaries still compile no ads SDK.
-Server side ships dark (`AD_REWARD_ENABLED = false`, `ADMOB_REWARDED_AD_UNITS = ""`).
+**Status:** built on `feat/ads-rewarded-credits` (app repo), 2026-11-09. Since 4.3.0 (2026-12-31) the ads SDK is in the
+store builds of both stores, but **the video offer is off** and stays off until Maxim decides (plan 19, D7): server
+`AD_REWARD_ENABLED = false`, `ADMOB_REWARDED_AD_UNITS = ""`. So no store page, picture or review note may mention it.
 **Asked (Maxim, 2026-11-09):** *"start integrating the ads in the app as a earn free
 credit option based on ads cost and choose the places where we can add some ads in
 small blanks spaces for Pay as you go only plan, subscribers should never get ads."*

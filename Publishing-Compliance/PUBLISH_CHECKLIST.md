@@ -1,7 +1,7 @@
 # PriceBack — Publish Checklist
 
-Last updated: 2026-08-05 · App version **2.8.4** (versionCode/buildNumber 24, tag
-`v2.8.4`) · Backend 2.7.0
+Last updated: 2026-12-31 for 4.3.0 (ads on both stores): **§9, §10, §13, §14 and §15 were replaced.** The other
+sections date from 2026-08-05 and version 2.8.4 (versionCode/buildNumber 24, tag `v2.8.4`, backend 2.7.0).
 
 > **Version currency.** `app.json` is the only record of what version a binary
 > carries (`eas.json` sets `appVersionSource: "local"`), so every store-side
@@ -38,6 +38,10 @@ Order matters. Suggested sequencing at the bottom (Section 18).
 ---
 
 ## Pre-launch Status Summary
+
+> **This table is the state of August 2026, before the first launch, kept for history.** Everything about the store pages
+> (texts, pictures, French, review notes, Data safety, purchases) has been done since: see §9, §10, §13, §14 and §15,
+> and `App_Store_Rejections.md` §0 for what to check before a submission.
 
 Quick-scan table — update as items are completed.
 
@@ -536,114 +540,38 @@ DATABASE_URL=postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com
 
 ## 9. App Store Connect — iOS metadata
 
-You need a Mac with Xcode (or use the App Store Connect web UI for most fields).
+| What | Value or where it is |
+|---|---|
+| Name, subtitle, keywords, promotional text, description, What's New, in English (Canada), French and French (Canada) | `App_Store_Listing_Copy.md` |
+| Pictures | `Marketing-Plan/app-renders-4.3.0/README.md` |
+| Category | **Finance**, then **Shopping** |
+| Age rating | **13+**, with Advertising = Yes |
+| Price and countries | free, **Canada only** |
+| App Privacy | `App_Store_Submission_Audit.md` §2.4 |
+| Review notes, access code, attachment | `REVIEWER_NOTES.md` |
+| Support, marketing and privacy addresses | `https://priceback.ca/support`, `https://priceback.ca`, `https://priceback.ca/privacy-policy`, and their French pages |
+| Release | **Manually release this version**: Maxim publishes by hand |
+| Sign in with Apple | the capability is on for the bundle (Section 4) |
 
-**App information:**
-- [ ] Name: **PriceBack** — *not* "PriceBack Canada". This field is the name
-  shown on the product page and the home screen; only internal slugs still carry
-  the old name. Verify it against `app.json` → `expo.name` rather than typing it.
-- [ ] Version number: **must match `app.json` → `expo.version`** (2.8.4 today).
-  The record currently reads 2.8.2 — rename it before uploading a build.
-- [ ] Subtitle: (max 30 chars) e.g. "Track price drops, get refunds"
-- [ ] Bundle ID: `com.priceback` (already set)
-- [ ] Primary category: **Finance**
-- [ ] Secondary category: **Shopping**
-- [ ] Age rating: **12+** (Infrequent/Mild Mature/Suggestive Themes). Rationale: PriceBack displays OCR'd receipt content as free text — product names from any retailer can contain alcohol, tobacco, medications, or other 12+ themes. 4+ implies all content is screened, which we can't guarantee.
-
-**Pricing and availability:**
-- [ ] Price: Free (with in-app purchases)
-- [ ] Available in: **Canada** only at v1 (matches store coverage). Optionally add USA later.
-
-**App privacy (the "nutrition label"):**
-- [ ] Click "Get Started" on App Privacy.
-- [ ] Data linked to user: **Email Address** (sign-in), **Name** (sign-in), **Photos** (receipt scans, on-device only — opt out if not synced).
-- [ ] Data not linked to user: **Device ID** (hashed for anti-abuse), **Product Interaction** (analytics events), **Crash Data** (Sentry).
-- [ ] Data used to track you: **None**.
-
-**Screenshots:** 6.7" iPhone (1290×2796) — bare minimum 3, recommended 5–8. Use Onboarding → Home (price drop) → Detail (claim) → Profile → Receipts.
-
-**App preview video:** Optional but boosts conversion. 15–30s.
-
-**Description:** Drafted 2026-07-11 in `marketing/app-store-description.md` (subtitle, promo text, full description, keywords, what's-new). Apple allows up to 4000 chars. Review/edit the draft, then paste into App Store Connect.
-
-> **v2.3.0 launch posture:** the app ships with Costco as the only
-> active store; the other 19 Canadian retailers are visible in the
-> Stores tab with a "Coming soon" pill so reviewers can see the
-> roadmap. Lead the description with Costco and use a closing line
-> like "More Canadian retailers rolling out — opt in per-store from
-> the Stores tab to be notified at launch" so screenshots showing
-> greyed rows don't look like a bug to App Review.
-
-**Keywords:** (100 char limit, comma-separated, no spaces)
-`costco,receipt,refund,price drop,price adjustment,canada,scan,grocery,deals,savings`
-
-**Support URL:** Required. `https://priceback.ca/support` — even a simple page with your contact email works.
-
-**Marketing URL:** Optional. `https://priceback.ca`.
-
-**Sign In with Apple:** Confirm the capability is on (Section 4).
+The version number of the record must be the one in `app.json`, or the build cannot be attached to it. Before pressing
+Submit, walk `App_Store_Rejections.md` §0.
 
 ---
 
 ## 10. Google Play Console — Android metadata
 
-> 🔴 **Before any metadata work: the live 2.8.3 build sells no subscriptions.**
-> It resolves Play subscriptions by `<subscriptionId>` while Play returns
-> `<subscriptionId>:<basePlanId>`, so every purchase attempt fails on the live
-> listing. Fixed in PR #230 and shipped in **2.8.4 / versionCode 24** (tag
-> `v2.8.4`) — which has not been released. Releasing it is the highest-priority
-> Play item. Also note **Maxim is no longer a license tester**, so his own
-> purchase tests are now real charges against a real card.
+| What | Value or where it is |
+|---|---|
+| Title, short and full description, release notes, tags, in English and French | `Play_Store_Listing_Copy.md` |
+| Pictures and feature graphic | `Marketing-Plan/app-renders-4.3.0/README.md` |
+| Category | **Finance** |
+| Countries | Canada and Egypt |
+| Data safety, content rating, Ads, Advertising ID, target audience | `Play_Data_Safety_Answers.md` |
+| Sign in details | `REVIEWER_NOTES.md` |
+| Publishing | **Managed publishing: on**. Maxim publishes by hand |
 
-**Store listing:**
-- [ ] App name: **PriceBack** — *not* "PriceBack Canada". The user-facing name is
-  plain "PriceBack" everywhere; only internal slugs still carry the old name.
-- [ ] Short description (80 chars): "Scan receipts, track price drops, get refunds from Canadian stores"
-- [ ] Full description (4000 chars): drafted 2026-07-11 in `marketing/play-store-description.md` — review/edit before pasting into Play Console.
-- [ ] App icon: `assets/icon.png` (Expo provides; verify 512×512 PNG variant).
-- [ ] Feature graphic: 1024×500 PNG.
-- [ ] Screenshots: 1080×1920 minimum, 4–8 recommended.
-
-**Categorization:**
-- [ ] Category: **Finance**
-- [ ] Tags: budget, deals, refunds, shopping (max 5).
-
-**Content rating:** Submit the IARC questionnaire — Finance / no violence / no user-generated content → expect "Everyone" rating.
-
-**Data safety form (BLOCKER):**
-
-> **✅ Copy-paste answers ready — `./Play_Data_Safety_Answers.md`.** That sheet
-> has the exact per-data-type Data Safety rows (Collected/Shared/purpose/required),
-> the advertising-ID = No answer, the IARC content-rating answers, and the other
-> App-content declarations, all derived from `backend/db/schema.js` + the shipped
-> permission set. Enter them verbatim. The list below is the summary.
-
-Declare data collection/sharing accurately — both stores cross-check it against
-observed behavior. The authoritative list is derived from `backend/db/schema.js`:
-
-Data collected and linked to the user (account-bound):
-- [ ] **Identity:** email, name, OAuth `sub`, profile picture URL (Google/Apple sign-in).
-- [ ] **Location (coarse):** postal code / province (user-entered).
-- [ ] **Purchases:** receipt metadata (store, date, totals, item names, SKUs), subscription/credit state (via RevenueCat). *(Costco membership number is out of scope — see §1 — do not declare it.)*
-- [ ] **Identifiers:** Expo push token; hashed device fingerprint.
-- [ ] **Diagnostics:** crash data via Sentry (PII-scrubbed before send).
-
-Third-party processors to disclose (all US except where noted):
-- [ ] Google Cloud **Vision** (receipt OCR — images sent, not retained by us),
-      Google **Gemini** (opt-in OCR text reconciliation), Google/Apple **OAuth**,
-      **Expo/APNs/FCM** push, **RevenueCat** (subscriptions), **Sentry** (crash),
-      **Supabase** (production DB, AWS), **Cloudflare R2** (price-tag photos),
-      **Railway** (hosting), **Resend** (admin alert email only).
-- [ ] Note cross-border transfer to the US. Already covered in the privacy policy;
-      reflect it in the store forms.
-- [ ] Each entry needs: collected y/n, shared y/n, optional y/n, purpose.
-- [ ] Encryption in transit: **Yes** (HTTPS everywhere).
-- [ ] User can request data deletion: **Yes** — in-app (Profile → Delete my account → `DELETE /api/me/account`) **and** the web URL `https://priceback.ca/delete-account`. The web page (EN+FR) is **built** — `Priceback-Website` PR #7; merge it (Cloudflare deploys `main`), then paste the URL into Play Console → App content → **Data deletion**.
-- [ ] **Advertising ID: No.** The `com.google.android.gms.permission.AD_ID`
-      permission is **stripped from the manifest** (see "Permissions hygiene"
-      below), so answer "No" to *"Does your app use an advertising ID?"* — this
-      matches the shipped APK and avoids the auto-flag Play raises when AD_ID is
-      present but undeclared.
+**Play Console stages edits.** Nothing is sent before Publishing overview → "Send for review", and with Managed
+publishing nothing is public before "Publish changes". Reload a page and read it again before you say it is done.
 
 **Permissions hygiene (rejection-proofing) — ✅ done in-repo 2026-07-24:**
 
@@ -654,18 +582,15 @@ permissions with no matching feature is a top Play-review rejection cause.
 
 | Permission stripped | Pulled in by | Why it's safe to remove |
 |---|---|---|
-| `com.google.android.gms.permission.AD_ID` | FCM / Play Services (measurement) | No ads, never reads the advertising ID → Data Safety answers "No" |
+| `com.google.android.gms.permission.AD_ID` | FCM / Play Services (measurement), and the ads SDK | **Removed only from a build without ads.** An ads build keeps it, and Play needs "Advertising ID: Yes" before the upload |
 | `android.permission.RECORD_AUDIO` | expo-camera (video+audio capability) | Only still photos of receipts/tags are captured — no mic use |
 | `android.permission.ACCESS_FINE_LOCATION` | expo-location (adds fine alongside coarse) | "Nearest Costco" needs only coarse; `locationService` requests `Accuracy.Low` |
 
 - [ ] Verify on the built AAB/APK before submitting:
       `aapt dump permissions <apk> | grep -E "AD_ID|RECORD_AUDIO|FINE_LOCATION"`
-      → **no output** (confirmed against a fresh `expo prebuild` manifest 2026-07-24).
-- [ ] The final declared permission set is then: `CAMERA`,
-      `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`,
-      `WAKE_LOCK`, `VIBRATE`, `INTERNET`, and the photo-picker media reads —
-      each maps to a visible feature, so no Play "Permissions declaration" form
-      (foreground-service / SMS / mic / all-files) is triggered.
+      → `AD_ID` only, and only on a build with ads. Checked on 4.3.0 (2026-12-31): new since 4.2.5 are `AD_ID`, the three
+      `ACCESS_ADSERVICES_*` permissions and `FOREGROUND_SERVICE`, all from Google's ads SDK; no Play declaration form
+      opened for them.
 
 > **Sign-in robustness:** `authService.signInWithGoogle` now classifies every
 > documented Google Play Services status code per Google's guidance — transient
@@ -710,7 +635,7 @@ after the app is in users' hands.
 - [ ] **Designate a Privacy Officer.** Currently named in the template as Maxim Lucas. The role is required by PIPEDA Principle 1 and Quebec Law 25 §3.1. The mailbox at `privacy@priceback.ca` must be monitored — replies expected within 30 days.
 - [x] **Maintain PIAs.** ✅ `legal/pia/` created 2026-07-11 with the flyer-pipeline, crowdsourced-pricing, and Sentry PIAs (see §1 above). Write a new one for each future material feature that processes personal info. **2026-10-28:** fourth PIA, the Best Buy price feed, at `Publishing-Compliance/PIA/bestbuy-price-feed.md` in the docs hub (catalogue data only; written before the production flag is turned on).
 - [ ] **Breach response runbook.** When a confirmed privacy breach happens, the policy commits us to notify within 72 hours. Make sure you actually have a runbook — at minimum: (1) contain the breach, (2) identify affected individuals, (3) draft notification text, (4) notify the relevant commissioner via their online form, (5) email affected users.
-- [ ] **DSAR / rights-request workflow.** Users can email `privacy@priceback.ca` to request access, correction, deletion, or portability. Have a process: respond within 30 days (Quebec Law 25 §32, PIPEDA Principle 9). The in-app *Download my data* and *Delete my account* tools handle the common cases automatically.
+- [ ] **DSAR / rights-request workflow.** Users can email `privacy@priceback.ca` to request access, correction, deletion, or portability. Have a process: respond within 30 days (Quebec Law 25 §32, PIPEDA Principle 9). The in-app *Delete account* handles the most common case. A copy of the data is a request by email in 4.3.0.
 - [ ] **Consent log.** When users toggle opt-in features on/off (crowdsourced sharing, AI OCR, notifications, camera-roll), the toggles are stored locally. If a regulator asks, you should be able to point to that audit trail. The mobile `prefs` object in AsyncStorage is the source of truth.
 
 **Quebec Law 25 specifics:**
@@ -733,26 +658,9 @@ after the app is in users' hands.
 
 ## 13. Store-listing assets (must produce before submission)
 
-Both stores need marketing artwork that doesn't exist anywhere in the
-repo. Producing these is typically the longest tail of the release.
-
-**App Store:**
-- [ ] **App icon** — 1024×1024 PNG, no transparency, no rounded corners (Apple rounds them). Verify `./assets/icon.png` exports correctly at this size.
-- [ ] **iPhone 6.7" screenshots** (1290×2796) — required, 3 minimum, 10 max. Capture Onboarding, Home (price drop), Detail (claim), Profile, Tracking.
-- [ ] **iPhone 6.5" screenshots** (1242×2688) — Apple may auto-derive from 6.7" but uploading both is safer.
-- [ ] **App preview video** (optional but boosts conversion) — 15–30s, recorded in-app.
-- [ ] **Promotional text** (170 char) — changes without resubmission, good for "Just launched! Free for early users".
-- [ ] **Description** (4000 char). First 3 lines matter most — Apple truncates above the fold.
-
-**Google Play:**
-- [ ] **App icon** — 512×512 PNG, 32-bit.
-- [ ] **Feature graphic** — 1024×500 PNG, no text overlay (Play renders the app name on top).
-- [ ] **Phone screenshots** (1080×1920 minimum) — 2 minimum, 8 max.
-- [ ] **Short description** (80 char).
-- [ ] **Full description** (4000 char).
-
-Tip: Apple and Play accept the same screenshots if you crop the iPhone
-versions to the Play aspect ratio. Saves a day of work.
+All of it exists since 4.3.0: the pictures of both stores, in both languages, and the tool that draws them again from the
+app's own code, are in `Marketing-Plan/app-renders-4.3.0/`. The app icon is `assets/icon.png` (1024×1024, no
+transparency; Google Play takes it at 512×512). A short video is optional on both stores.
 
 ---
 
@@ -760,75 +668,27 @@ versions to the Play aspect ratio. Saves a day of work.
 
 A reviewer who can't get past the sign-in gate rejects within minutes.
 
-**iOS needs no demo account.** Sign in with Apple creates a real account from
-the reviewer's own Apple ID, and `REVIEWER_NOTES.md` now instructs them to use
-it. A shared *Google* account is actively worse than none: signing into an
-unfamiliar device routinely triggers Google's device-verification challenge (a
-code sent to the account owner's phone) that the reviewer can't clear, and that
-reads as a broken sign-in. See `App_Store_Submission_Audit.md` §1.10.
+- **Both stores get the access code**, never "use your own Apple ID or Google account": neither can complete on a review
+  device, and Google Play's reviewers may not use their own account. The texts for both forms are in `REVIEWER_NOTES.md`; `GET /health` must
+  say that the reviewer access is available.
+- **The notes name every tap**: to the tracking question, to the purchases, to the main screens. Check each button name
+  on the release tag.
+- **The attachment** on Apple's page is the recording of the tracking question on a real iPhone.
+- **Countries:** Canada only on the App Store. A reviewer with another storefront sees no product: the notes say to use
+  a Canadian Sandbox account.
+- **Contact:** a name, a phone number and an email that someone answers.
+- Routing App Coverage File and App Clip stay empty: the app has neither.
 
-- [x] **Review Notes** — `REVIEWER_NOTES.md` is complete and paste-ready as of
-  2026-07-26: no placeholders, Apple-sign-in instructions, the Canadian postal
-  code + province the setup step requires (`M5V 3L9` / Ontario — without these a
-  Cupertino reviewer is stuck on a validated Canada-only form), a note that any
-  receipt photo exercises the scan flow, the retailer-independence statement,
-  and an explanation of the account-gated maintainer screens. Paste into App
-  Store Connect → App version → App Review Information → Notes. Apple's field is
-  4000 chars; the "Short version" at the bottom fits.
-- [x] **Attachment** (App Review Information) — done 2026-08-03. Notes is capped
-  at 4000 chars and sits at 3,995, so the full 13k-char `REVIEWER_NOTES.md` is
-  attached as `PriceBack_App_Review_Guide.pdf` (6 pages) and Notes ends with
-  `Full guide: see attachment.` The PDF is a point-in-time render — **if the
-  notes change materially, re-render and re-upload it**; nothing syncs the two.
-- [x] **Routing App Coverage File** — deliberately left empty. Only applies to
-  apps registering `MKDirectionsApplication`; PriceBack has no maps or routing
-  feature. Optional field, no action.
-- [x] **App Clip** — deliberately left empty and not actionable. Apple gates the
-  metadata behind a build containing a clip; there is no App Clip target (build
-  21 reads `HAS APP CLIP = NO`). Not a blocker.
-- [ ] (Play only) **Demo account** — Android has no Apple-sign-in equivalent. If
-  the Play reviewer won't use their own Google account, provision a dedicated
-  one and pre-populate it: complete onboarding, scan a few sample receipts, set a
-  postal code.
-- [ ] **App Store availability → Canada only.** The app hard-codes Canada and
-  requires a Canadian postal code, so a reviewer on a non-Canadian storefront
-  hits "we were unable to use the app in our region" (2.1). Audit §2.3.
-- [ ] **Contact info** — your real phone in App Review Information (email
-  is filled: maxim.lucas@viacesi.fr). Apple may call if they have urgent
-  questions.
-- [ ] **Sign In with Apple capability** — confirm enabled on the bundle
-  ID (already covered in §4) and confirm the iOS build offers it on the
-  sign-in step.
-- [ ] **EU compliance** — Apple sometimes asks for EU compliance even for
-  Canadian apps. GDPR section in the policy covers this; point them to
-  Privacy Policy §11 if pressed.
-
-For Play: testing instructions go in **Play Console → App content → App
-access**. Same demo account.
+The list to walk, with the reason of every refusal so far: `App_Store_Rejections.md` §0.
 
 ---
 
 ## 15. French localization for store listings (Quebec users)
 
-You have French translations in-app and a French privacy policy. The
-store listings themselves are separate localizations.
-
-**App Store Connect:**
-- [ ] Add **French (Canada)** in App Information → Localizable Information.
-- [ ] Translate: app subtitle (30 char), description (4000 char),
-  keywords (100 char), promotional text (170 char), what's new.
-- [ ] French screenshots (same dimensions as English; can be the same
-  images with French UI captures).
-
-**Google Play:**
-- [ ] Main store listing → **Manage translations** → add French (Canada).
-- [ ] Translate: short description, full description, screenshots.
-
-**Why this matters:** Quebec Law 25 §43 expects services offered to Quebec
-residents to be available in French. The in-app translations cover the
-service itself; the marketing surface (store listing) is a grey area but
-Quebec users notice. Skipping French localization risks bad word-of-mouth
-in Quebec rather than a legal block.
+Done. **App Store:** French, and French (Canada) since 4.3.0, each with its own texts; the pictures are in French too.
+**Google Play:** French (Canada) and French (France), with French pictures. Every later change is made in every language
+on the same day: a French page in English is a defect, and for Quebec it is a legal one (Charter of the French
+Language).
 
 ---
 

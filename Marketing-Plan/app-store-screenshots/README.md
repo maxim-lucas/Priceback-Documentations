@@ -7,4 +7,8 @@
 - Mock data is invented. Screens are illustrative, not captures. No Costco logo, no free-period wording, no guaranteed-refund claims.
 - Slide 10 carries the "independent app, not affiliated with Costco" line.
 
-> New design (4.0.2): see `../app-renders-4.0.2/` for exact app renders and the new 7-slide App Store / Google Play set. This folder is the set published before 4.0.2.
+> **Replaced on 2026-12-31 by `../app-renders-4.3.0/`** (drawn by the app's own components). This set stays on the
+> public App Store page until Maxim publishes 4.3.0. Do not upload it again: slide 10 said "no tracking" and "coming
+> soon", which 4.3.0 makes false (the source was corrected, the pictures here were not redrawn).
+>
+> This folder is the set published before 4.0.2.

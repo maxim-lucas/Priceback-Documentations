@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="rv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c676e"/><stop offset="1" stop-color="#333b40"/></linearGradient></defs><ellipse cx="100" cy="150" rx="82" ry="5" fill="#0d3d28" opacity=".12"/>
+<ellipse cx="100" cy="116" rx="84" ry="34" fill="#1c2124"/>
+<ellipse cx="100" cy="102" rx="84" ry="34" fill="url(#rv)"/>
+<ellipse cx="100" cy="96" rx="26" ry="10.5" fill="#1a1f22"/><ellipse cx="100" cy="91" rx="26" ry="10.5" fill="#4a545b"/>
+<rect x="86" y="118" width="28" height="7" rx="3.5" fill="#6ee7b7"/></svg>

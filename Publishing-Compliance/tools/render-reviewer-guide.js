@@ -1,18 +1,8 @@
-// Renders REVIEWER_NOTES.md to the PDF attached to App Store Connect →
-// App version → App Review Information → Attachment.
+// Renders the reviewer guide to HTML. Do not call it by hand: make_reviewer_guide.py cuts REVIEWER_NOTES.md down to
+// the parts a reviewer may read, calls this file, and prints the PDF with Chrome.
 //
-//   node tools/render-reviewer-guide.js guide.md guide.html
-//   chrome --headless --no-pdf-header-footer \
-//     --print-to-pdf=<abs>/PriceBack_App_Review_Guide.pdf file://<abs>/guide.html
-//
-// guide.md is REVIEWER_NOTES.md with two parts stripped: the "copy-paste this
-// into" preamble (internal) and the trailing "Short version" section (that one
-// already lives in the 4000-char Notes field, so repeating it wastes pages).
-//
-// A deliberately small Markdown subset — headings, lists, tables, blockquotes,
-// inline code/bold/em/links. Enough for this one document; not a general
-// converter. Re-run it whenever REVIEWER_NOTES.md changes materially, then
-// re-upload: nothing syncs the PDF to its source.
+// A deliberately small Markdown subset (headings, lists, tables, blockquotes, inline code, bold, links). Enough for
+// this one document; not a general converter.
 
 const fs = require('fs');
 
@@ -142,8 +132,7 @@ const html = `<!doctype html>
   .lede { color: #55555c; font-size: 10pt; margin: 0 0 14pt; }
 </style></head><body>
 <h1>PriceBack — App Review Guide</h1>
-<p class="lede">iOS 2.8.2 &middot; Prosoft Inc &middot; Attachment to App Review Information.
-This is the full version of the reviewer notes; the Notes field carries an abridged copy.</p>
+<p class="lede">Prosoft Inc &middot; The long version of the notes in App Review Information.</p>
 ${out.join('\n')}
 </body></html>`;
 

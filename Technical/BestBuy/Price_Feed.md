@@ -179,9 +179,9 @@ into "no price".
 
 1. **At shopper launch, not before** (Maxim, 2026-10-28: admin-only features are never mentioned to App Store or Play). **`REVIEWER_NOTES.md` declares exactly one scraping source** (Costco
    Same-Day Delivery, "read-only price scrapes"). Enabling this adds a second
-   and needs a row. That file renders to `PriceBack_App_Review_Guide.pdf` via
-   `Publishing-Compliance/tools/render-reviewer-guide.js` and **nothing syncs
-   the PDF to its source** — re-render and re-upload.
+   and needs a row. That file renders to `PriceBack_App_Review_Guide.pdf` with
+   `python Publishing-Compliance/tools/make_reviewer_guide.py`; **nothing syncs
+   the PDF to its source**. Since 4.3.0 it is not attached at Apple.
 2. ✅ **Done 2026-10-28:** `Publishing-Compliance/PIA/bestbuy-price-feed.md`. **A PIA.** `PUBLISH_CHECKLIST.md` (Quebec Law 25 §3.3) claims a PIA exists
    for every ingestion pipeline the privacy policy references. This is a third
    one. Note it reads *catalogue* data only — no personal information — which

@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+out/bundle.js
+out/png/
+art/_sheet.html

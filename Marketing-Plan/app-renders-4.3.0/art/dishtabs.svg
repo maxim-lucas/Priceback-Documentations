@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="dt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#245f9c"/><stop offset="0.5" stop-color="#3b82c4"/><stop offset="1" stop-color="#1d5187"/></linearGradient></defs><ellipse cx="100" cy="182" rx="54" ry="5" fill="#0d3d28" opacity=".12"/>
+<path d="M48 44h104c4 0 6 3 6 7l-4 122c0 6-4 10-10 10H56c-6 0-10-4-10-10L42 51c0-4 2-7 6-7z" fill="url(#dt)"/>
+<path d="M48 44h104c4 0 6 3 6 7v7H42v-7c0-4 2-7 6-7z" fill="#173f6b"/><rect x="82" y="49" width="36" height="5" rx="2.5" fill="#fff" opacity=".6"/>
+<g><rect x="64" y="84" width="40" height="30" rx="6" fill="#fff"/><rect x="64" y="84" width="40" height="13" rx="6" fill="#55b6dd"/><circle cx="84" cy="99" r="6" fill="#f59e0b"/></g>
+<g transform="translate(34 46)"><rect x="64" y="84" width="40" height="30" rx="6" fill="#fff"/><rect x="64" y="84" width="40" height="13" rx="6" fill="#55b6dd"/><circle cx="84" cy="99" r="6" fill="#f59e0b"/></g>
+<path d="M130 76l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM72 138l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/></svg>

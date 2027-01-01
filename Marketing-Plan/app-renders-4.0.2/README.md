@@ -1,5 +1,8 @@
 # PriceBack 4.0.2 app renders and store screenshots
 
+> **The store pictures here are replaced since 2026-12-31 by `../app-renders-4.3.0/`.** The ad and video renders
+> (`out/png`, `ads/`) stay usable; check each text against the current app first.
+
 Exact renders of the 4.0.2 design, for ads, video overlays and the store listings. They are not
 mock-ups: each screen is drawn by the app's **own components** (`src/components/spaces/*`, and for
 Best Buy and the onboarding the real `StoreSpaceScreen` and `SlideStep`) in a browser through
